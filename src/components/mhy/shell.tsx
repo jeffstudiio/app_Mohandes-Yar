@@ -41,7 +41,7 @@ const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
 type StudyView =
   | { kind: "root" }
   | { kind: "regulations" }
-  | { kind: "regulation-reader"; mabhas: number }
+  | { kind: "regulation-reader"; mabhas: number; jumpBand?: string }
   | { kind: "lesson-reader"; mabhas: number };
 
 export type PoolItem = QLite & { major: string };
@@ -103,6 +103,15 @@ export default function MhyShell() {
     useMhy.getState().requestPracticeMabhas(null);
     setTab("practice");
   }, [pendingPractice]);
+
+  // پرش ارجاع → کتابخانه (شکاف ۷ بریف): دکمهٔ کارت منبع رانر، همین‌جا مصرف می‌شود
+  const pendingJump = useMhy((s) => s.pendingBandJump);
+  useEffect(() => {
+    if (!pendingJump) return;
+    setStudyView({ kind: "regulation-reader", mabhas: pendingJump.mabhas, jumpBand: pendingJump.band ?? undefined });
+    useMhy.getState().requestBandJump(null);
+    setTab("study");
+  }, [pendingJump]);
 
   const nav: Nav = useMemo(
     () => ({

@@ -60,6 +60,10 @@ type MhyState = {
   wrongCounts: Record<number, number>;
   /** درخواست پرش به تمرین یک مبحث (از کارنامه/دام‌دارها) — shell مصرف می‌کند */
   pendingPracticeMabhas: number | null;
+  /** درخواست پرش به یک بند در کتابخانه (از کارت منبع رانر) — shell مصرف می‌کند */
+  pendingBandJump: { mabhas: number; band: string | null } | null;
+  /** مورخِ مطالعات اخیر (حداکثر ۸، یکتا به‌ازای مبحث+نوع) — ردیف «اخیراً مشاهده‌شده» */
+  recentStudies: StudyPosition[];
 
   setTheme: (t: "light" | "dark") => void;
   completeOnboarding: (p: Partial<Profile>) => void;
@@ -69,6 +73,7 @@ type MhyState = {
   setNote: (qid: number, note: string) => void;
   addAttempt: (a: ExamAttempt) => void;
   setLastStudy: (p: StudyPosition) => void;
+  requestBandJump: (j: { mabhas: number; band: string | null } | null) => void;
   toggleStudiedBand: (bandId: number) => void;
   markSessionSeen: (s: string) => void;
   reportQuestion: (qid: number) => void;
@@ -107,6 +112,8 @@ export const useMhy = create<MhyState>()(
       examDraft: null,
       wrongCounts: {},
       pendingPracticeMabhas: null,
+      pendingBandJump: null,
+      recentStudies: [],
 
       setTheme: (t) => set({ theme: t }),
       completeOnboarding: (p) => set((st) => ({ profile: { ...st.profile, ...p, onboarded: true } })),
@@ -125,7 +132,16 @@ export const useMhy = create<MhyState>()(
         })),
       setNote: (qid, note) => set((st) => ({ notes: { ...st.notes, [qid]: note } })),
       addAttempt: (a) => set((st) => ({ attempts: [a, ...st.attempts].slice(0, 60) })),
-      setLastStudy: (p) => set({ lastStudy: p }),
+      setLastStudy: (p) =>
+        set((st) => ({
+          lastStudy: p,
+          // ردیف «اخیراً مشاهده‌شده» — یکتا به‌ازای مبحث+نوع، بدون bandId (شکاف ۸ بریف)
+          recentStudies: [
+            { mabhas: p.mabhas, bandId: null, kind: p.kind, at: p.at },
+            ...st.recentStudies.filter((r) => !(r.mabhas === p.mabhas && r.kind === p.kind)),
+          ].slice(0, 8),
+        })),
+      requestBandJump: (j) => set({ pendingBandJump: j }),
       toggleStudiedBand: (bandId) =>
         set((st) => ({
           studiedBands: st.studiedBands.includes(bandId)

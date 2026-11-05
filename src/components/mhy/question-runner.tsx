@@ -18,6 +18,7 @@ import {
   StickyNote,
   X,
   Check,
+  BookOpen,
 } from "lucide-react";
 
 type RelatedQ = { id: number; text: string; sourceType: string; examSession: string | null; topic: string; mabhas: number | null };
@@ -221,7 +222,7 @@ export function QuestionRunner({
 
 /* ═══ Post-answer panels — own state, reset naturally via key (§24/§25/§55) ═══ */
 function PostAnswerPanels({ question }: { question: MhyQuestion }) {
-  const { notes, setNote, reported, reportQuestion } = useMhy();
+  const { notes, setNote, reported, reportQuestion, requestBandJump } = useMhy();
   const [sourceOpen, setSourceOpen] = useState(false);
   const [related, setRelated] = useState<RelatedQ[]>([]);
   const [relatedLoaded, setRelatedLoaded] = useState(false);
@@ -267,9 +268,15 @@ function PostAnswerPanels({ question }: { question: MhyQuestion }) {
                 {question.citation.page && ` › صفحه ${faNum(question.citation.page)}`}
               </p>
               {question.mabhas != null && (
-                <p className="t-caption mt-2.5" style={{ color: "var(--primary)" }}>
-                  ← متن کامل بند در تب مطالعه، مباحث مقررات، مبحث {faNum(question.mabhas)}
-                </p>
+                <button
+                  onClick={() => requestBandJump({ mabhas: question.mabhas as number, band: question.citation.band })}
+                  className="press mt-2.5 flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl text-[12px] font-extrabold"
+                  style={{ background: "var(--primary-soft)", color: "var(--primary)" }}
+                  aria-label="مشاهده متن بند در کتابخانه فنی"
+                >
+                  <BookOpen size={14} />
+                  مشاهده بند در کتابخانه فنی ←
+                </button>
               )}
             </div>
           </div>

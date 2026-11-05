@@ -21,7 +21,7 @@ import {
 type StudyView =
   | { kind: "root" }
   | { kind: "regulations" }
-  | { kind: "regulation-reader"; mabhas: number }
+  | { kind: "regulation-reader"; mabhas: number; jumpBand?: string }
   | { kind: "lesson-reader"; mabhas: number }
   | { kind: "special-books" }
   | { kind: "special-book"; bookId: string };
@@ -37,7 +37,7 @@ export default function Study({
   onViewConsumed: () => void;
   nav: { startMabhasPractice: (m: number) => void; go: (t: "dashboard" | "study" | "practice" | "exam" | "shop" | "settings") => void };
 }) {
-  const { lastStudy, studiedBands } = useMhy();
+  const { lastStudy, studiedBands, recentStudies } = useMhy();
   const [view, setView] = useState<StudyView>(initialView ?? { kind: "root" });
 
   useEffect(() => {
@@ -61,6 +61,7 @@ export default function Study({
     return (
       <RegulationReader
         mabhas={view.mabhas}
+        jumpBand={view.jumpBand}
         onBack={() => setView({ kind: "root" })}
         hasLesson={lessonSet.has(view.mabhas)}
         onOpenLesson={() => setView({ kind: "lesson-reader", mabhas: view.mabhas })}
@@ -235,6 +236,35 @@ export default function Study({
         </div>
       </SnapRail>
 
+      {/* RAIL 1.5 — اخیراً مشاهده‌شده (شکاف ۸ بریف): بازگشت یک‌ضربه‌ای */}
+      {recentStudies.length > 1 && (
+        <>
+          <SectionHeader title="اخیراً مشاهده‌شده" />
+          <SnapRail ariaLabel="مطالعات اخیر — مرور افقی دوطرفه" arrows>
+            {recentStudies.map((r) => (
+              <div className="rail-item" key={`${r.kind}-${r.mabhas}`}>
+                <MabhasCover
+                  mabhas={r.mabhas}
+                  variant="mini"
+                  onClick={() =>
+                    setView(r.kind === "lesson" ? { kind: "lesson-reader", mabhas: r.mabhas } : { kind: "regulation-reader", mabhas: r.mabhas })
+                  }
+                  ariaLabel={`بازگشت به ${r.kind === "lesson" ? "درسنامه" : "متن بندهای"} مبحث ${faNum(r.mabhas)}`}
+                />
+                <p
+                  className="mt-1.5 w-[78px] truncate text-[10px] font-bold leading-4"
+                  style={{ color: "var(--foreground)" }}
+                  title={mabhasTitle(r.mabhas)}
+                >
+                  {r.kind === "lesson" ? "درسنامه · " : ""}
+                  {mabhasTitle(r.mabhas)}
+                </p>
+              </div>
+            ))}
+          </SnapRail>
+        </>
+      )}
+
       {/* RAIL 2 — کتاب‌های تخصصی: same rail behavior as مباحث (user spec) — 7 real books */}
       <SectionHeader
         title="کتاب‌های تخصصی"
@@ -342,11 +372,13 @@ const cleanChapterTitle = (t: string | null) => {
 
 function RegulationReader({
   mabhas,
+  jumpBand,
   onBack,
   hasLesson,
   onOpenLesson,
 }: {
   mabhas: number;
+  jumpBand?: string;
   onBack: () => void;
   hasLesson: boolean;
   onOpenLesson: () => void;
@@ -356,6 +388,7 @@ function RegulationReader({
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [chapterNav, setChapterNav] = useState(false);
+  const [flashId, setFlashId] = useState<number | null>(null);
   const { studiedBands, toggleStudiedBand, setLastStudy } = useMhy();
 
   useEffect(() => {
@@ -366,6 +399,20 @@ function RegulationReader({
   }, [mabhas, setLastStudy]);
 
   const chapters = useMemo(() => buildChapters(data?.bands ?? []), [data]);
+
+  // پرش ارجاع (شکاف ۷) — با رسیدن داده، به بند کدِ داده‌شده اسکرول + فلش
+  useEffect(() => {
+    if (!data || !jumpBand) return;
+    const target = data.bands.find((b) => b.band === jumpBand);
+    if (!target) return;
+    const t1 = setTimeout(() => {
+      document.getElementById(`band-${target.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setFlashId(target.id);
+      const t2 = setTimeout(() => setFlashId(null), 2400);
+      return () => clearTimeout(t2);
+    }, 180);
+    return () => clearTimeout(t1);
+  }, [data, jumpBand]);
 
   const bands = useMemo(
     () =>
@@ -546,7 +593,18 @@ function RegulationReader({
             const isFirstOfChapter = chKey ? chapters.find((c) => c.key === chKey)?.bands[0]?.id === b.id : false;
             const chapter = chKey ? chapters.find((c) => c.key === chKey) : null;
             return (
-              <section key={b.id} id={`band-${b.id}`} aria-label={`بند ${b.band}`} style={{ transition: "opacity 0.25s ease" }}>
+              <section
+                key={b.id}
+                id={`band-${b.id}`}
+                aria-label={`بند ${b.band}`}
+                className="rounded-2xl"
+                style={{
+                  transition: "opacity 0.25s ease, background 0.6s ease, box-shadow 0.6s ease",
+                  background: flashId === b.id ? "var(--primary-soft)" : "transparent",
+                  boxShadow: flashId === b.id ? "0 0 0 1.5px var(--primary)" : "none",
+                  scrollMarginTop: "8px",
+                }}
+              >
                 {isFirstOfChapter && chapter && !query.trim() ? (
                   <div id={`chapter-${chapter.key}`} className="mb-4 mt-7 scroll-mt-4 first:mt-0">
                     <div className="construction mb-3" />
