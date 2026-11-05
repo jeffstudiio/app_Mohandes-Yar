@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { Bootstrap } from "@/lib/mhy/server";
 import { useMhy, groupDisciplines, competencyOfCode, mabhasTitle } from "@/lib/mhy/store";
 import { faNum, daysUntil } from "@/lib/mhy/engines";
@@ -20,11 +21,13 @@ import {
   SunMoon,
   Layers,
   Check,
+  Network,
 } from "lucide-react";
 
 const CONTENT_VERSION = "محتوای واقعی APK نسخه ۱.۰.۰ (mohandesyar_v7)";
 
 export default function Settings({ bootstrap, dark, onToggleDark }: { bootstrap: Bootstrap | null; dark: boolean; onToggleDark: (v: boolean) => void }) {
+  const router = useRouter();
   const { profile, license, answers, bookmarks, mistakes, attempts, studiedBands, updateProfile, activateLicense, resetAll } = useMhy();
   const [showReset, setShowReset] = useState(false);
   const [tokenInput, setTokenInput] = useState("");
@@ -245,6 +248,17 @@ export default function Settings({ bootstrap, dark, onToggleDark }: { bootstrap:
 
       {/* about */}
       <SectionHeader title="درباره" />
+      <div className="mb-3 rounded-2xl border px-4" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+        <DenseList>
+          <DenseRow
+            icon={Network}
+            tone="var(--primary)"
+            title="نقشهٔ بخش‌های نرم‌افزار"
+            desc="چارت کامل ۹ بخش، زیرمجموعه‌ها و صف کارها"
+            onClick={() => router.push("/app-map")}
+          />
+        </DenseList>
+      </div>
       <Card>
         <div className="flex items-start gap-2.5">
           <ShieldCheck size={17} style={{ color: "var(--success)" }} className="mt-0.5 shrink-0" />
