@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="fa" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<style>
+  @font-face { font-family: 'Vazirmatn'; src: url('file:///home/z/my-project/public/fonts/Vazirmatn-Regular.ttf'); font-weight: 400; }
+  @font-face { font-family: 'Vazirmatn'; src: url('file:///home/z/my-project/public/fonts/Vazirmatn-Medium.ttf'); font-weight: 500; }
+  @font-face { font-family: 'Vazirmatn'; src: url('file:///home/z/my-project/public/fonts/Vazirmatn-Bold.ttf'); font-weight: 700; }
+  @font-face { font-family: 'Vazirmatn'; src: url('file:///home/z/my-project/public/fonts/Vazirmatn-ExtraBold.ttf'); font-weight: 800; }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #06090d; font-family: 'Vazirmatn', sans-serif; }
+
+  #mindmap {
+    padding: 52px 60px 44px;
+    display: inline-block; min-width: 100%; position: relative;
+    background: radial-gradient(1400px 700px at 70% -10%, #0e211a 0%, #06090d 55%);
+  }
+  #mindmap > svg.lines {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ─── Header ─── */
+  .map-head { direction: rtl; text-align: right; margin-bottom: 34px; padding: 0 8px; }
+  .map-title { font-size: 25px; font-weight: 800; color: #eef4f0; }
+  .map-title .v { color: #7ce3a4; }
+  .map-subtitle { font-size: 13px; color: #93a39a; margin-top: 5px; font-weight: 400; }
+  .legend { display: flex; gap: 18px; margin-top: 12px; align-items: center; }
+  .lg { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #aebbb3; }
+  .lg .dot { margin: 0; }
+
+  /* ─── Status dots & pills ─── */
+  .dot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    flex-shrink: 0; margin-left: 8px; vertical-align: middle;
+  }
+  .d-done { background: #34d399; opacity: .85; }
+  .d-part { background: #fbbf24; }
+  .d-todo { background: transparent; border: 1.5px solid #94a3b8; width: 6.5px; height: 6.5px; }
+  .st {
+    display: inline-block; font-size: 10.5px; font-weight: 700;
+    padding: 2.5px 9px; border-radius: 999px; margin-right: 10px; vertical-align: middle;
+  }
+  .st-done { background: rgba(52,211,153,.13); color: #6ee7b7; border: 1px solid rgba(52,211,153,.35); }
+  .st-part { background: rgba(251,191,36,.12); color: #fcd34d; border: 1px solid rgba(251,191,36,.4); }
+
+  /* ─── Root ─── */
+  .root-node {
+    background: linear-gradient(135deg, #0a3d2b, #0e7a52);
+    box-shadow: 0 8px 30px rgba(14,122,82,.4);
+    color: white; border-radius: 16px;
+    padding: 20px 30px; white-space: nowrap; flex-shrink: 0; align-self: center;
+    text-align: center; direction: rtl;
+    border: 1px solid rgba(124,227,164,.45);
+  }
+  .root-node .r-name { font-size: 21px; font-weight: 800; }
+  .root-node .r-sub { font-size: 11.5px; font-weight: 400; color: rgba(255,255,255,.78); margin-top: 4px; }
+
+  /* ─── Layout (Style B) ─── */
+  /* row-reverse: اولین فرزند DOM (.right-branches) سمت راست بصری می‌نشیند — خواندن RTL از راست */
+  .lr-tree { display: flex; flex-direction: row-reverse; align-items: center; gap: 0; position: relative; }
+  .lr-tree .root-node { margin: 0 56px; }
+
+  .sub-branch { display: flex; align-items: flex-start; gap: 0; }
+  .left-branches { display: flex; flex-direction: column; gap: 18px; }
+  .left-branch { display: flex; align-items: flex-start; flex-direction: row-reverse; gap: 0; }
+  .left-branch .children {
+    display: flex; flex-direction: column; gap: 7px;
+    margin-right: 48px; align-items: flex-end;
+  }
+  .right-branches { display: flex; flex-direction: column; gap: 18px; }
+  .right-branch { display: flex; align-items: flex-start; gap: 0; }
+  .right-branch .children {
+    display: flex; flex-direction: column; gap: 7px; margin-left: 48px; align-items: flex-start;
+  }
+
+  /* ─── Branch node (L1) ─── */
+  .branch-node {
+    font-size: 15.5px; font-weight: 700; color: #eef4f0;
+    padding: 10px 18px; border-radius: 10px;
+    white-space: nowrap; flex-shrink: 0;
+    border: 1.5px solid color-mix(in srgb, var(--bh) 55%, transparent);
+    background: color-mix(in srgb, var(--bh) 9%, rgba(255,255,255,.02));
+    direction: rtl; display: flex; align-items: center;
+    box-shadow: 0 2px 14px rgba(0,0,0,.35);
+  }
+  .bn-note { font-size: 11px; font-weight: 400; color: #93a39a; margin-right: 8px; }
+
+  .b-mint   { --bh: #7ce3a4; }
+  .b-cyan   { --bh: #67e8f9; }
+  .b-sky    { --bh: #7dd3fc; }
+  .b-teal   { --bh: #5eead4; }
+  .b-violet { --bh: #c4b5fd; }
+  .b-amber  { --bh: #fcd34d; }
+  .b-slate  { --bh: #94a3b8; }
+  .b-indigo { --bh: #a5b4fc; }
+  .b-rose   { --bh: #fda4af; }
+
+  /* ─── Leaf ─── */
+  .leaf {
+    font-size: 13px; font-weight: 400; color: #cfd8d3;
+    padding: 5px 13px; background: rgba(255,255,255,.03);
+    border-radius: 11px; border: 1px solid rgba(255,255,255,.09);
+    white-space: nowrap; line-height: 1.7; direction: rtl;
+    display: flex; align-items: center;
+  }
+  .leaf small { color: #84958c; font-size: 11px; margin-right: 7px; font-weight: 400; }
+  .leaf.todo { border-style: dashed; border-color: rgba(148,163,184,.4); color: #aab6ae; }
+
+  /* ─── Queue band ─── */
+  .queue { direction: rtl; margin-top: 40px; padding: 0 8px; }
+  .q-title { font-size: 15px; font-weight: 700; color: #eef4f0; display: flex; align-items: center; gap: 8px; }
+  .q-title::before { content: ''; width: 4px; height: 16px; border-radius: 2px; background: #7ce3a4; }
+  .q-row { display: flex; gap: 12px; margin-top: 14px; }
+  .q-card {
+    flex: 1; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.09);
+    border-radius: 12px; padding: 11px 13px;
+  }
+  .q-num {
+    width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 11.5px; font-weight: 800; margin-bottom: 7px;
+    background: rgba(124,227,164,.14); color: #7ce3a4;
+  }
+  .q-card.need-user .q-num { background: rgba(252,211,77,.13); color: #fcd34d; }
+  .q-name { font-size: 12.5px; font-weight: 600; color: #e5ece8; line-height: 1.6; }
+  .q-note { font-size: 11px; color: #84958c; margin-top: 3px; }
+
+  .map-foot { direction: rtl; text-align: right; margin-top: 22px; padding: 0 8px; font-size: 11px; color: #6b7a72; }
+</style>
+</head>
+<body>
+<div id="mindmap">
+
+  <div class="map-head">
+    <div class="map-title">نقشه بخش‌های نرم‌افزار — مهندس‌یار <span class="v">V2</span></div>
+    <div class="map-subtitle">هر بخش به‌اضافه زیرمجموعه‌هایش · وضعیت لایو پس از Task 16 · هویت «دفتر فنی مهندس»</div>
+    <div class="legend">
+      <span class="lg"><span class="dot d-done"></span>کامل و لایو</span>
+      <span class="lg"><span class="dot d-part"></span>نیمه‌کاره</span>
+      <span class="lg"><span class="dot d-todo"></span>باقی‌مانده</span>
+    </div>
+  </div>
+
+  <div class="lr-tree">
+
+    <!-- ══════════ RIGHT SIDE — بخش‌های اصلی ۱ تا ۴ ══════════ -->
+    <div class="right-branches">
+
+      <div class="right-branch">
+        <div class="branch-node b-mint">۱. ورود — ۵ مرحله<span class="st st-done">کامل</span></div>
+        <div class="children">
+          <div class="leaf"><span class="dot d-done"></span>خوش‌آمد و هویت «دفتر فنی»</div>
+          <div class="leaf"><span class="dot d-done"></span>معرفی حالت آفلاین</div>
+          <div class="leaf"><span class="dot d-done"></span>انتخاب رشته (والد)</div>
+          <div class="leaf"><span class="dot d-done"></span>انتخاب چند صلاحیت<small>با شمارش واقعی سؤال</small></div>
+          <div class="leaf"><span class="dot d-done"></span>توکن فعال‌سازی</div>
+        </div>
+      </div>
+
+      <div class="right-branch">
+        <div class="branch-node b-cyan">۲. داشبورد<span class="st st-done">کامل</span></div>
+        <div class="children">
+          <div class="leaf"><span class="dot d-done"></span>شمارش معکوس آزمون ۱۴۰۵<small>روز/ساعت/دقیقه/ثانیه</small></div>
+          <div class="leaf"><span class="dot d-done"></span>وضعیت آمادگی<small>از تسلط واقعی مباحث</small></div>
+          <div class="leaf"><span class="dot d-done"></span>پیوستگی مطالعه هفته</div>
+          <div class="leaf"><span class="dot d-done"></span>برنامه امروز پویا</div>
+          <div class="leaf"><span class="dot d-done"></span>روند عملکرد و پیشرفت صلاحیت‌ها</div>
+          <div class="leaf"><span class="dot d-done"></span>اکشن‌های سریع</div>
+        </div>
+      </div>
+
+      <div class="right-branch">
+        <div class="branch-node b-sky">۳. مطالعه — کتابخانه فنی<span class="st st-done">کامل</span></div>
+        <div class="children">
+          <div class="leaf"><span class="dot d-done"></span>۲۳ کتاب مقررات ملی<small>عنوان رسمی + ویرایش + کاور</small></div>
+          <div class="leaf"><span class="dot d-done"></span>ریل ۴تایی دوطرفه + دیوار «همه»</div>
+          <div class="leaf"><span class="dot d-done"></span>قفسه ۷ کتاب تخصصی با کاور</div>
+          <div class="leaf todo"><span class="dot d-todo"></span>محتوای مطالعاتی کتاب‌های تخصصی<small>در صف — اولویت ۱</small></div>
+          <div class="leaf"><span class="dot d-done"></span>نمای کتاب: فهرست فصل، بند، پرش، جستجو</div>
+          <div class="leaf"><span class="dot d-done"></span>درسنامه به‌عنوان پیوست کتاب</div>
+        </div>
+      </div>
+
+      <div class="right-branch">
+        <div class="branch-node b-teal">۴. تمرین<span class="st st-done">کامل</span></div>
+        <div class="children">
+          <div class="leaf"><span class="dot d-done"></span>۶ مسیر شروع<small>رسمی · تألیفی · مبحثی · اشتباهات · ذخیره‌ها</small></div>
+          <div class="leaf"><span class="dot d-done"></span>ریل ۲۳ مبحث دوطرفه با فلش</div>
+          <div class="leaf"><span class="dot d-done"></span>فیلتر سختی و منبع</div>
+          <div class="leaf"><span class="dot d-done"></span>رانر: پاسخ فوری + نشانک + منبع سؤال</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="root-node">
+      <div class="r-name">مهندس‌یار V2</div>
+      <div class="r-sub">دفتر فنی آمادگی آزمون نظام مهندسی</div>
+      <div class="r-sub">هدف نهایی: APK اندروید + iOS</div>
+    </div>
+
+    <!-- ══════════ LEFT SIDE — ۵ تا ۷ + پشتیبان ══════════ -->
+    <div class="left-branches">
+
+      <div class="left-branch">
+        <div class="branch-node b-violet">۵. آزمون<span class="st st-done">کامل</span></div>
+        <div class="children">
+          <div class="leaf"><span class="dot d-done"></span>رسمی: جلسات واقعی + آرشیو</div>
+          <div class="leaf"><span class="dot d-done"></span>سریع ۵ تا ۲۰ سؤالی</div>
+          <div class="leaf"><span class="dot d-done"></span>جامع / سفارشی<small>پوشش متوازن</small></div>
+          <div class="leaf"><span class="dot d-done"></span>کارنامه: مقایسه، تحلیل مبحثی، مرور</div>
+          <div class="leaf"><span class="dot d-done"></span>تایمر واقعی + ناوبری سؤال</div>
+        </div>
+      </div>
+
+      <div class="left-branch">
+        <div class="branch-node b-amber">۶. فروشگاه<span class="st st-part">نیمه‌کاره</span></div>
+        <div class="children">
+          <div class="leaf"><span class="dot d-done"></span>۱۵۰ محصول واقعی<small>رشته × نیاز</small></div>
+          <div class="leaf"><span class="dot d-done"></span>لینک رسمی هر محصول</div>
+          <div class="leaf todo"><span class="dot d-todo"></span>تصاویر پایدار روی CDN<small>در صف — اولویت ۲</small></div>
+          <div class="leaf todo"><span class="dot d-todo"></span>سبد خرید و پرداخت<small>در صف — اولویت ۲</small></div>
+        </div>
+      </div>
+
+      <div class="left-branch">
+        <div class="branch-node b-slate">۷. تنظیمات<span class="st st-done">کامل</span></div>
+        <div class="children">
+          <div class="leaf"><span class="dot d-done"></span>نام، دارک‌مود، توکن</div>
+          <div class="leaf"><span class="dot d-done"></span>تاریخ آزمون هدف</div>
+          <div class="leaf"><span class="dot d-done"></span>آمار پیشرفت دستگاه</div>
+          <div class="leaf"><span class="dot d-done"></span>بازنشانی داده‌ها</div>
+        </div>
+      </div>
+
+      <div class="left-branch">
+        <div class="branch-node b-indigo">۸. سیستم‌های مشترک<span class="st st-done">کامل</span></div>
+        <div class="children">
+          <div class="leaf"><span class="dot d-done"></span>جستجوی سراسری<small>بند + سؤال</small></div>
+          <div class="leaf"><span class="dot d-done"></span>موتورهای تسلط، آمادگی، برنامه، آزمون</div>
+          <div class="leaf"><span class="dot d-done"></span>داده واقعی: ۲۱۹۱ سؤال، ۱۷۳۳ بند</div>
+          <div class="leaf"><span class="dot d-done"></span>ذخیره‌سازی آفلاین (Zustand)</div>
+          <div class="leaf"><span class="dot d-done"></span>دارک‌مود + RTL + وزیرمتن</div>
+        </div>
+      </div>
+
+      <div class="left-branch">
+        <div class="branch-node b-rose">۹. زیرساخت و بومی‌سازی<span class="st st-part">نیمه‌کاره</span></div>
+        <div class="children">
+          <div class="leaf"><span class="dot d-done"></span>دموی زنده GitHub Pages</div>
+          <div class="leaf todo"><span class="dot d-todo"></span>Capacitor → APK اندروید<small>در صف — اولویت ۳</small></div>
+          <div class="leaf todo"><span class="dot d-todo"></span>اپ iOS<small>بعد از اندروید</small></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="queue">
+    <div class="q-title">صف کارها — اولویت اجرا</div>
+    <div class="q-row">
+      <div class="q-card need-user">
+        <div class="q-num">۱</div>
+        <div class="q-name">محتوای مطالعاتی ۷ کتاب تخصصی</div>
+        <div class="q-note">نیاز: متن/فایل/فهرست فصل‌ها از شما</div>
+      </div>
+      <div class="q-card need-user">
+        <div class="q-num">۲</div>
+        <div class="q-name">تکمیل فروشگاه — تصاویر + پرداخت</div>
+        <div class="q-note">نیاز: تصمیم روش پرداخت</div>
+      </div>
+      <div class="q-card">
+        <div class="q-num">۳</div>
+        <div class="q-name">شروع بومی‌سازی APK با Capacitor</div>
+        <div class="q-note">آماده اجرا — بدون نیاز به ورودی</div>
+      </div>
+      <div class="q-card">
+        <div class="q-num">۴</div>
+        <div class="q-name">بازخورد بخش‌به‌بخش داشبورد و تنظیمات</div>
+        <div class="q-note">نیاز: بازخورد شما</div>
+      </div>
+      <div class="q-card">
+        <div class="q-num">۵</div>
+        <div class="q-name">مبحث ۲۴ — انطباق شهری ۱۴۰۴</div>
+        <div class="q-note">با آمدن داده واقعی</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="map-foot">به‌روزرسانی: بعد از Task 16 · دموی زنده: jeffstudiio.github.io/app_Mohandes-Yar · سند مرجع: docs/APP-MAP.md</div>
+</div>
+
+<script>
+function drawAllLines() {
+  const map = document.getElementById('mindmap');
+  if (!map) { console.error('no #mindmap'); return; }
+  const cRect = map.getBoundingClientRect();
+
+  const old = map.querySelector('svg.lines');
+  if (old) old.remove();
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.classList.add('lines');
+  svg.setAttribute('width', cRect.width);
+  svg.setAttribute('height', cRect.height);
+  svg.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;z-index:1;';
+  let lineCount = 0;
+
+  function rel(el) {
+    const r = el.getBoundingClientRect();
+    return {
+      cx: r.left - cRect.left + r.width/2,
+      cy: r.top - cRect.top + r.height/2,
+      left: r.left - cRect.left,
+      right: r.right - cRect.left,
+    };
+  }
+
+  function drawLine(x1, y1, x2, y2, color, width) {
+    const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    l.setAttribute('x1', Math.round(x1)); l.setAttribute('y1', Math.round(y1));
+    l.setAttribute('x2', Math.round(x2)); l.setAttribute('y2', Math.round(y2));
+    l.setAttribute('stroke', color); l.setAttribute('stroke-width', width);
+    l.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(l);
+    lineCount++;
+  }
+
+  const lineStyles = [
+    { color: '#7c8fa0', width: 2.5 },
+    { color: '#5b6b7a', width: 2 },
+    { color: '#4c5a68', width: 1.5 },
+  ];
+  function getLineStyle(branchColor, depth) {
+    const s = lineStyles[Math.min(depth, lineStyles.length - 1)];
+    return { color: s.color, width: s.width };
+  }
+
+  function connect(parentEl, childEls, color, width, dir) {
+    if (!childEls.length) return;
+    const p = rel(parentEl);
+    const startX = dir === 'left' ? p.left : p.right;
+    const startY = p.cy;
+
+    if (childEls.length === 1) {
+      const c = rel(childEls[0]);
+      const endX = dir === 'left' ? c.right : c.left;
+      const midY = Math.round((startY + c.cy) / 2);
+      drawLine(startX, midY, endX, midY, color, width);
+      return;
+    }
+
+    let closestEdge;
+    if (dir === 'left') {
+      closestEdge = Math.max(...childEls.map(ch => rel(ch).right));
+    } else {
+      closestEdge = Math.min(...childEls.map(ch => rel(ch).left));
+    }
+    const childClearance = 16;
+    const midpoint = startX + (closestEdge - startX) / 2;
+    const midFromChild = dir === 'left' ? closestEdge + childClearance : closestEdge - childClearance;
+    const midX = dir === 'left'
+      ? Math.min(midpoint, midFromChild)
+      : Math.max(midpoint, midFromChild);
+
+    drawLine(startX, startY, midX, startY, color, width);
+
+    const allCYs = childEls.map(ch => rel(ch).cy);
+    const minY = Math.min(startY, ...allCYs);
+    const maxY = Math.max(startY, ...allCYs);
+    drawLine(midX, minY, midX, maxY, color, width);
+
+    childEls.forEach(ch => {
+      const c = rel(ch);
+      const endX = dir === 'left' ? c.right : c.left;
+      const endY = c.cy;
+      drawLine(midX, endY, endX, endY, color, width);
+    });
+  }
+
+  const NODE_SEL = '.branch-node, .sub-node, .leaf, .deep-node';
+  const CONTAINER_SEL = ':scope > .children, :scope > .leaf-group, :scope > .deep-group';
+
+  function processChildren(parentNodeEl, containerEl, branchColor, depth, dir) {
+    if (!containerEl) return;
+    const childNodeEls = [];
+    for (const wrapper of containerEl.children) {
+      const nodeEl = wrapper.matches?.(NODE_SEL) ? wrapper : wrapper.querySelector(NODE_SEL);
+      if (nodeEl) childNodeEls.push(nodeEl);
+    }
+    if (!childNodeEls.length) return;
+    const style = getLineStyle(branchColor, depth);
+    connect(parentNodeEl, childNodeEls, style.color, style.width, dir);
+
+    for (const wrapper of containerEl.children) {
+      const nodeEl = wrapper.matches?.(NODE_SEL) ? wrapper : wrapper.querySelector(NODE_SEL);
+      if (!nodeEl) continue;
+      wrapper.querySelectorAll(CONTAINER_SEL).forEach(nc =>
+        processChildren(nodeEl, nc, branchColor, depth + 1, dir)
+      );
+    }
+  }
+
+  const rootNode = map.querySelector('.root-node');
+  if (!rootNode) { console.error('no .root-node'); return; }
+
+  const rightSel = '.right-branches > .right-branch';
+  const rightBranches = map.querySelectorAll(rightSel);
+  const rightBranchNodes = [];
+  rightBranches.forEach(branch => {
+    const bNode = branch.querySelector('.branch-node');
+    if (bNode) rightBranchNodes.push(bNode);
+  });
+  if (rightBranchNodes.length) {
+    connect(rootNode, rightBranchNodes, lineStyles[0].color, lineStyles[0].width, 'right');
+  }
+  rightBranches.forEach(branch => {
+    const bNode = branch.querySelector('.branch-node');
+    if (!bNode) return;
+    processChildren(bNode, branch.querySelector(':scope > .children'), null, 1, 'right');
+  });
+
+  const leftSel = '.left-branches > .left-branch';
+  const leftBranches = map.querySelectorAll(leftSel);
+  const leftBranchNodes = [];
+  leftBranches.forEach(branch => {
+    const bNode = branch.querySelector('.branch-node');
+    if (bNode) leftBranchNodes.push(bNode);
+  });
+  if (leftBranchNodes.length) {
+    connect(rootNode, leftBranchNodes, lineStyles[0].color, lineStyles[0].width, 'left');
+  }
+  leftBranches.forEach(branch => {
+    const bNode = branch.querySelector('.branch-node');
+    if (!bNode) return;
+    processChildren(bNode, branch.querySelector(':scope > .children'), null, 1, 'left');
+  });
+
+  map.insertBefore(svg, map.firstChild);
+  console.log('lines: ' + lineCount);
+}
+window.addEventListener('load', () => setTimeout(drawAllLines, 300));
+</script>
+</body>
+</html>
