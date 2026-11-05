@@ -1147,6 +1147,8 @@ export function TrendChart({
   color = "var(--primary)",
   ariaLabel,
   callout,
+  /** خط افقی حدنصاب (مثلاً مرز قبولی ۵۰٪) — فقط وقتی داخل دامنه نمودار باشد رسم می‌شود */
+  threshold,
 }: {
   data: number[];
   width?: number;
@@ -1154,6 +1156,7 @@ export function TrendChart({
   color?: string;
   ariaLabel?: string;
   callout?: { index: number; label: string } | null;
+  threshold?: number | null;
 }) {
   if (data.length < 2) return null;
   const min = Math.min(...data);
@@ -1171,6 +1174,8 @@ export function TrendChart({
   const area = `${path} L${pts[pts.length - 1][0].toFixed(1)},${height} L${pts[0][0].toFixed(1)},${height} Z`;
   const hiIdx = callout ? Math.min(Math.max(callout.index, 0), pts.length - 1) : pts.length - 1;
   const hi = pts[hiIdx];
+  // y position of the threshold line in the same min/max scale as the data
+  const ty = threshold != null ? padTop + (1 - (threshold - min) / span) * (height - padTop - padBottom) : null;
   const hiLabel = callout?.label;
   const cw = hiLabel ? Math.max(52, hiLabel.length * 6.4 + 20) : 0;
   const cx = Math.min(Math.max(hi[0] - cw / 2, 4), width - cw - 4);
@@ -1179,6 +1184,15 @@ export function TrendChart({
     <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full" role="img" aria-label={ariaLabel}>
       {/* hairline mid grid */}
       <line x1={4} y1={height / 2} x2={width - 4} y2={height / 2} stroke="var(--border)" strokeWidth={1} strokeDasharray="3 6" />
+      {/* threshold line — مرز قبولی */}
+      {ty != null && ty >= padTop - 6 && ty <= height - padBottom + 6 && (
+        <>
+          <line x1={4} y1={ty} x2={width - 4} y2={ty} stroke="var(--copper)" strokeWidth={1.4} strokeDasharray="5 4" />
+          <text x={width - 6} y={Math.max(ty - 4, 10)} textAnchor="end" fontSize={9} fontWeight={800} fill="var(--copper)">
+            حدنصاب
+          </text>
+        </>
+      )}
       <path d={area} fill={color} opacity={0.06} />
       <path d={path} fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
       {/* guide line to highlighted point */}

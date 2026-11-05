@@ -6,7 +6,7 @@ import { api } from "@/lib/mhy/api";
 import { useMhy, mabhasTitle, type ExamDraft } from "@/lib/mhy/store";
 import { useExamRuntime } from "@/lib/mhy/exam-runtime";
 import { faNum, scoreAttempt, generateComprehensive, remainingSec, type ExamAttempt, type AttemptItem, type QLite } from "@/lib/mhy/engines";
-import { Card, SectionHeader, EmptyState, Btn, SourceBadge, ReviewFlagBadge, MabhasChip, SearchField, LoadingBlock, MeterRows, ProgressRing, SegmentedControl, TechFrame, Eyebrow, CompareCard, DenseRow, DenseList, MabhasCover, Modal, BottomSheet } from "./ui";
+import { Card, SectionHeader, EmptyState, Btn, SourceBadge, ReviewFlagBadge, MabhasChip, SearchField, LoadingBlock, MeterRows, ProgressRing, SegmentedControl, TechFrame, Eyebrow, CompareCard, DenseRow, DenseList, MabhasCover, Modal, BottomSheet, TrendChart } from "./ui";
 import { QuestionRunner } from "./question-runner";
 import {
   ShieldCheck,
@@ -847,8 +847,12 @@ function ExamResult({ attempt, onHome, onReview }: { attempt: ExamAttempt; onHom
   }, [attempts, attempt]);
   const delta = prev ? s.accuracyPct - prev.accuracyPct : null;
 
-  const pass = s.accuracyPct >= 60;
+  const pass = s.accuracyPct >= PASS_MARK;
   const durMin = Math.max(1, Math.round(attempt.durationSec / 60));
+
+  // برچسب وضعیت هر مبحث — <۴۰٪ ضعیف، ۴۰–۵۵ مرزی، >۵۵ قوی (شکاف ۵ بریف)
+  const mabhasStatus = (pct: number) =>
+    pct < 40 ? { label: "ضعیف", color: "var(--danger)" } : pct <= 55 ? { label: "مرزی", color: "var(--warning)" } : { label: "قوی", color: "var(--success)" };
 
   const perMabhasRows = useMemo(
     () =>
@@ -862,6 +866,7 @@ function ExamResult({ attempt, onHome, onReview }: { attempt: ExamAttempt; onHom
     [s]
   );
   const weakAreas = perMabhasRows.filter((r) => r.pct < 60 && r.correct + r.wrong > 0).slice(0, 3);
+  const requestPractice = useMhy((st) => st.requestPracticeMabhas);
 
   return (
     <div className="phone-scroll flex-1 overflow-y-auto pb-6 screen-in">
@@ -883,8 +888,18 @@ function ExamResult({ attempt, onHome, onReview }: { attempt: ExamAttempt; onHom
           </div>
           <h1 className="t-title mt-3">{pass ? "آفرین! عملکرد حرفه‌ای بود" : "پایه‌ها را محکم‌تر کنید"}</h1>
           <p className="num t-caption mt-1" style={{ color: "var(--muted-foreground)" }}>
-            {attempt.title} · {faNum(durMin)} دقیقه · {new Date(attempt.finishedAt).toLocaleDateString("fa-IR")}
+            {attempt.title} · {faNum(durMin)} دقیقه · {new Date(attempt.finishedAt).toLocaleDateString("fa-IR")} · مرز قبولی ٪{faNum(PASS_MARK)}
           </p>
+          <span
+            className="num mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold"
+            style={{
+              background: pass ? "var(--success-soft)" : "var(--danger-soft)",
+              color: pass ? "var(--success)" : "var(--danger)",
+            }}
+          >
+            {pass ? <Check size={12} strokeWidth={3} /> : <X size={12} strokeWidth={3} />}
+            {pass ? `بالای مرز قبولی — ٪${faNum(s.accuracyPct - PASS_MARK)} فاصله` : `پایین مرز قبولی — ٪${faNum(PASS_MARK - s.accuracyPct)} تا قبولی`}
+          </span>
           {delta !== null && (
             <span
               className="num mt-2.5 inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-extrabold"
@@ -934,17 +949,23 @@ function ExamResult({ attempt, onHome, onReview }: { attempt: ExamAttempt; onHom
         </section>
       )}
 
-      {/* per-mabhas analysis — dense bars, no card */}
+      {/* per-mabhas analysis — dense bars with status labels + pass mark note */}
       <section className="mx-4 mt-5" aria-label="تحلیل بر اساس مبحث">
-        <Eyebrow>تحلیل بر اساس مبحث</Eyebrow>
+        <div className="flex items-center justify-between">
+          <Eyebrow>تحلیل بر اساس مبحث</Eyebrow>
+          <span className="num t-meta" style={{ color: "var(--muted-foreground)" }}>مرز قبولی ٪{faNum(PASS_MARK)}</span>
+        </div>
         <div className="mt-3">
           <MeterRows
-            items={perMabhasRows.map((r) => ({
-              label: r.m === 0 ? "عمومی" : mabhasTitle(r.m),
-              pct: r.pct,
-              color: r.pct >= 60 ? "var(--primary)" : "var(--danger)",
-              meta: `${faNum(r.correct)} درست · ${faNum(r.wrong)} نادرست${r.unanswered ? ` · ${faNum(r.unanswered)} بی‌پاسخ` : ""}`,
-            }))}
+            items={perMabhasRows.map((r) => {
+              const st = mabhasStatus(r.pct);
+              return {
+                label: r.m === 0 ? "عمومی" : mabhasTitle(r.m),
+                pct: r.pct,
+                color: st.color,
+                meta: `${st.label} · ${faNum(r.correct)} درست · ${faNum(r.wrong)} نادرست${r.unanswered ? ` · ${faNum(r.unanswered)} بی‌پاسخ` : ""}`,
+              };
+            })}
           />
         </div>
       </section>
@@ -954,22 +975,31 @@ function ExamResult({ attempt, onHome, onReview }: { attempt: ExamAttempt; onHom
         <section className="mx-4 mt-6" aria-label="نیاز به مرور">
           <Eyebrow tone="copper">نیاز به مرور</Eyebrow>
           <div className="mt-2 divide-y" style={{ borderColor: "var(--border)" }}>
-            {weakAreas.map((r) => (
-              <div key={r.m} className="flex items-center gap-2.5 py-2.5">
-                <MabhasCover mabhas={r.m} variant="thumb" className="shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-bold" style={{ color: "var(--foreground)" }}>
-                    {mabhasTitle(r.m)}
-                  </p>
-                  <p className="t-meta" style={{ color: "var(--muted-foreground)" }}>
-                    {faNum(r.correct)} درست از {faNum(r.correct + r.wrong)} پاسخ
-                  </p>
+            {weakAreas.map((r) => {
+              const st = mabhasStatus(r.pct);
+              return (
+                <div key={r.m} className="flex items-center gap-2.5 py-2.5">
+                  <MabhasCover mabhas={r.m} variant="thumb" className="shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13px] font-bold" style={{ color: "var(--foreground)" }}>
+                      {mabhasTitle(r.m)}
+                    </p>
+                    <p className="num t-meta" style={{ color: "var(--muted-foreground)" }}>
+                      <span style={{ color: st.color }}>{st.label}</span> · {faNum(r.correct)} درست از {faNum(r.correct + r.wrong)} پاسخ
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => requestPractice(r.m)}
+                    className="press flex h-9 shrink-0 items-center gap-1 rounded-xl px-2.5 text-[11px] font-extrabold"
+                    style={{ background: "var(--primary-soft)", color: "var(--primary)" }}
+                    aria-label={`تمرین مبحث ${mabhasTitle(r.m)}`}
+                  >
+                    <RotateCcw size={12} />
+                    تمرین این مبحث
+                  </button>
                 </div>
-                <span className="num flex h-9 w-11 shrink-0 items-center justify-center rounded-xl text-[11px] font-extrabold" style={{ background: "var(--warning-soft)", color: "var(--warning)" }}>
-                  ٪{faNum(r.pct)}
-                </span>
-              </div>
-            ))}
+              );
+            })}
           </div>
           <p className="t-caption mt-2" style={{ color: "var(--muted-foreground)" }}>
             مرور اشتباهات همین آزمون، سریع‌ترین راه ترمیم این مباحث است.
@@ -1001,33 +1031,49 @@ function AttemptHistory() {
       />
     );
   }
+  // روند آزمون‌های اخیر (قدیمی → جدید) با خط حدنصاب ۵۰٪ (شکاف ۴ بریف)
+  const trend = [...attempts.slice(0, 8)].reverse().map((a) => scoreAttempt(a).accuracyPct);
   return (
-    <div className="divide-y" style={{ borderColor: "var(--border)" }}>
-      {attempts.slice(0, 5).map((a) => {
-        const s = scoreAttempt(a);
-        return (
-          <div key={a.id} className="flex items-center gap-3 py-3">
-            <div
-              className="num flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[11px] font-extrabold"
-              style={{
-                background: s.accuracyPct >= 60 ? "var(--success-soft)" : "var(--danger-soft)",
-                color: s.accuracyPct >= 60 ? "var(--success)" : "var(--danger)",
-              }}
-            >
-              ٪{faNum(s.accuracyPct)}
+    <div>
+      {trend.length >= 2 && (
+        <div className="mb-3">
+          <TrendChart data={trend} ariaLabel="روند دقت آزمون‌های اخیر" threshold={PASS_MARK} />
+          <p className="num t-meta mt-1.5" style={{ color: "var(--muted-foreground)" }}>
+            روند {faNum(trend.length)} آزمون اخیر · خط مسی: مرز قبولی ٪{faNum(PASS_MARK)}
+          </p>
+        </div>
+      )}
+      <div className="divide-y" style={{ borderColor: "var(--border)" }}>
+        {attempts.slice(0, 5).map((a) => {
+          const s = scoreAttempt(a);
+          const passed = s.accuracyPct >= PASS_MARK;
+          return (
+            <div key={a.id} className="flex items-center gap-3 py-3">
+              <div
+                className="num flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[11px] font-extrabold"
+                style={{
+                  background: passed ? "var(--success-soft)" : "var(--danger-soft)",
+                  color: passed ? "var(--success)" : "var(--danger)",
+                }}
+              >
+                ٪{faNum(s.accuracyPct)}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[13px] font-bold" style={{ color: "var(--foreground)" }}>
+                  {a.title}
+                </p>
+                <p className="num t-meta" style={{ color: "var(--muted-foreground)" }}>
+                  {faNum(s.correct)} درست از {faNum(s.total)} · {new Date(a.finishedAt).toLocaleDateString("fa-IR")} ·{" "}
+                  <span style={{ color: passed ? "var(--success)" : "var(--danger)" }}>
+                    {passed ? "بالای مرز قبولی" : "پایین مرز قبولی"}
+                  </span>
+                </p>
+              </div>
+              <ChevronLeft size={16} style={{ color: "var(--muted-foreground)" }} />
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-bold" style={{ color: "var(--foreground)" }}>
-                {a.title}
-              </p>
-              <p className="num t-meta" style={{ color: "var(--muted-foreground)" }}>
-                {faNum(s.correct)} درست از {faNum(s.total)} · {new Date(a.finishedAt).toLocaleDateString("fa-IR")}
-              </p>
-            </div>
-            <ChevronLeft size={16} style={{ color: "var(--muted-foreground)" }} />
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 }

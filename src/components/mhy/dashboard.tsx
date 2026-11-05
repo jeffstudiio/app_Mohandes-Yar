@@ -37,6 +37,7 @@ import {
   Layers,
   ArrowUpRight,
   ArrowDownRight,
+  FileWarning,
 } from "lucide-react";
 
 export type Nav = {
@@ -64,7 +65,7 @@ export default function Dashboard({
   pool: (QLite & { major?: string })[];
   nav: Nav;
 }) {
-  const { profile, answers, mistakes, lastStudy, attempts } = useMhy();
+  const { profile, answers, mistakes, lastStudy, attempts, wrongCounts, requestPracticeMabhas } = useMhy();
 
   const majorOf: MajorOf = useMemo(() => {
     const map = new Map<number, string>();
@@ -84,6 +85,11 @@ export default function Dashboard({
   const weak = ranked[ranked.length - 1];
 
   const answeredCount = Object.values(answers).filter((a) => a.choice !== null).length;
+  // سؤالات دام‌دار — بیش از یک‌بار پاسخ نادرست (شکاف ۶ بریف)
+  const trapQids = useMemo(
+    () => Object.entries(wrongCounts).filter(([, c]) => c >= 2).map(([q, ]) => Number(q)),
+    [wrongCounts]
+  );
   const accuracyAll = useMemo(() => {
     const vals = Object.values(answers).filter((a) => a.correct !== null);
     if (!vals.length) return null;
@@ -447,6 +453,29 @@ export default function Dashboard({
                 </>
               )}
             </p>
+          </section>
+        )}
+
+        {/* ── L7.5 · trap questions — دام‌دارها (شکاف ۶ بریف) ── */}
+        {trapQids.length > 0 && (
+          <section className="mt-5" aria-label="سؤالات دام‌دار">
+            <button
+              onClick={() => nav.go("practice")}
+              className="press flex w-full items-center gap-3 rounded-2xl border p-3.5 text-right"
+              style={{ background: "var(--card)", borderColor: "var(--border)" }}
+              aria-label="مرور سؤالات دام‌دار"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ background: "var(--warning-soft)", color: "var(--warning)" }}>
+                <FileWarning size={18} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13px] font-extrabold" style={{ color: "var(--foreground)" }}>سؤالات دام‌دار</span>
+                <span className="num t-caption" style={{ color: "var(--muted-foreground)" }}>
+                  {faNum(trapQids.length)} سؤال بیش از یک‌بار پاسخ نادرست — برای تمرین دوباره بزنید
+                </span>
+              </span>
+              <ChevronLeft size={16} style={{ color: "var(--muted-foreground)" }} />
+            </button>
           </section>
         )}
 

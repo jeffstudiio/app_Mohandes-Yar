@@ -58,6 +58,8 @@ type MhyState = {
   examDraft: ExamDraft | null;
   /** تعداد دفعات پاسخ نادرست به هر سؤال — پایهٔ «سؤالات دام‌دار» (بیش از یک‌بار غلط) */
   wrongCounts: Record<number, number>;
+  /** درخواست پرش به تمرین یک مبحث (از کارنامه/دام‌دارها) — shell مصرف می‌کند */
+  pendingPracticeMabhas: number | null;
 
   setTheme: (t: "light" | "dark") => void;
   completeOnboarding: (p: Partial<Profile>) => void;
@@ -72,6 +74,7 @@ type MhyState = {
   reportQuestion: (qid: number) => void;
   activateLicense: (token: string) => void;
   setExamDraft: (d: ExamDraft | null) => void;
+  requestPracticeMabhas: (m: number | null) => void;
   resetAll: () => void;
 };
 
@@ -103,6 +106,7 @@ export const useMhy = create<MhyState>()(
       license: { token: null, activatedAt: null },
       examDraft: null,
       wrongCounts: {},
+      pendingPracticeMabhas: null,
 
       setTheme: (t) => set({ theme: t }),
       completeOnboarding: (p) => set((st) => ({ profile: { ...st.profile, ...p, onboarded: true } })),
@@ -136,6 +140,7 @@ export const useMhy = create<MhyState>()(
         set((st) => ({ reported: st.reported.includes(qid) ? st.reported : [...st.reported, qid] })),
       activateLicense: (token) => set({ license: { token, activatedAt: Date.now() } }),
       setExamDraft: (d) => set({ examDraft: d }),
+      requestPracticeMabhas: (m) => set({ pendingPracticeMabhas: m }),
       resetAll: () =>
         set((st) => ({
           profile: { ...emptyProfile },

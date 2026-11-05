@@ -95,6 +95,15 @@ export default function MhyShell() {
     document.documentElement.classList.toggle("dark", theme === "dark");
   }, [theme]);
 
+  // درخواست پرش به تمرین یک مبحث (از کارنامه/سؤالات دام‌دار) — shell مصرف و پاک می‌کند
+  const pendingPractice = useMhy((s) => s.pendingPracticeMabhas);
+  useEffect(() => {
+    if (pendingPractice == null) return;
+    setPracticePreset(pendingPractice);
+    useMhy.getState().requestPracticeMabhas(null);
+    setTab("practice");
+  }, [pendingPractice]);
+
   const nav: Nav = useMemo(
     () => ({
       go: (t) => setTab(t),
