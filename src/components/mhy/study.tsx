@@ -803,37 +803,240 @@ function LessonReader({ mabhas, onBack }: { mabhas: number; onBack: () => void }
   );
 }
 
-/* ═══ Special Book Reader — کتاب‌های تخصصی (covers + honest detail until reading content lands) ═══ */
+/* ═══ Special Book Reader — E-series books with real chaptered content (فهرست + فصل + بند) ═══ */
+
+/** chapter grouping for special books — their band codes are «chapter-band» (no mabhas prefix) */
+function buildBookChapters(bands: MhyBand[]): BookChapter[] {
+  const out: BookChapter[] = [];
+  const byKey = new Map<string, BookChapter>();
+  for (const b of bands) {
+    const parts = (b.band || "").split("-");
+    const key = parts[0] || "0";
+    let ch = byKey.get(key);
+    if (!ch) {
+      ch = { key, num: key, title: null, bands: [] };
+      byKey.set(key, ch);
+      out.push(ch);
+    }
+    if (ch.title == null && b.title) ch.title = b.title;
+    ch.bands.push(b);
+  }
+  out.sort((a, b) => (parseInt(a.num, 10) || 999) - (parseInt(b.num, 10) || 999));
+  return out;
+}
+
 function SpecialBookReader({ book, onBack }: { book: (typeof SPECIAL_BOOKS)[number]; onBack: () => void }) {
+  const [data, setData] = useState<{ bands: MhyBand[] } | null | "none">(null);
+  const [query, setQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [chapterNav, setChapterNav] = useState(false);
+  const { studiedBands, toggleStudiedBand } = useMhy();
+
+  useEffect(() => {
+    api.specialBook(book.id)
+      .then((j) => setData(j && j.bands.length ? j : "none"))
+      .catch(() => setData("none"));
+    // note: special books don't touch lastStudy — the «ادامه مطالعه» hero keeps
+    // pointing at the last مبحث position, not at a shelf book
+  }, [book.id]);
+
+  const bands = data && data !== "none" ? data.bands : [];
+  const chapters = useMemo(() => buildBookChapters(bands), [bands]);
+  const filtered = useMemo(
+    () => (query.trim() ? bands.filter((b) => (b.title ?? "").includes(query) || b.band.includes(query) || (b.text ?? "").includes(query)) : bands),
+    [bands, query]
+  );
+  const orderedBands = useMemo(() => (query.trim() ? filtered : chapters.flatMap((c) => c.bands)), [chapters, filtered, query]);
+  const studiedCount = useMemo(() => bands.filter((b) => studiedBands.includes(b.id)).length, [bands, studiedBands]);
+  const pct = bands.length ? Math.round((studiedCount / bands.length) * 100) : 0;
+
+  const jumpTo = (id: string) => {
+    setChapterNav(false);
+    const t = setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      clearTimeout(t);
+    }, 60);
+  };
+
+  if (data === null) return <LoadingBlock label="بارگذاری کتاب…" />;
+
+  if (data === "none") {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col screen-in">
+        <div className="flex items-center gap-1.5 border-b px-3 pb-2.5 pt-4" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
+          <button onClick={onBack} aria-label="بازگشت" className="press flex h-11 w-11 items-center justify-center rounded-xl" style={{ color: "var(--muted-foreground)" }}>
+            <ChevronLeft size={20} style={{ transform: "rotate(180deg)" }} />
+          </button>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-[14px] font-extrabold" style={{ color: "var(--foreground)" }}>{book.title}</h1>
+            <p className="t-meta" style={{ color: "var(--muted-foreground)" }}>{book.meta ?? "کتاب تخصصی"}</p>
+          </div>
+        </div>
+        <div className="phone-scroll min-h-0 flex-1 overflow-y-auto px-5 py-4">
+          <div className="mx-auto max-w-[560px]">
+            <BookCover book={book} variant="banner" title={book.title} meta={book.meta ?? undefined} />
+            <p className="t-body mt-4 leading-8" style={{ color: "var(--foreground)" }}>{book.desc}</p>
+            <div className="construction my-5" />
+            <EmptyState
+              icon={BookOpen}
+              title="محتوای مطالعه این کتاب به‌زودی تکمیل می‌شود"
+              desc="مثل مباحث مقررات ملی، متن این کتاب با فهرست، فصل‌ها و بندها به کتابخانه اضافه خواهد شد."
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-0 flex-1 flex-col screen-in">
+      {/* reader top bar — same anatomy as RegulationReader */}
       <div className="flex items-center gap-1.5 border-b px-3 pb-2.5 pt-4" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
         <button onClick={onBack} aria-label="بازگشت" className="press flex h-11 w-11 items-center justify-center rounded-xl" style={{ color: "var(--muted-foreground)" }}>
           <ChevronLeft size={20} style={{ transform: "rotate(180deg)" }} />
         </button>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[14px] font-extrabold" style={{ color: "var(--foreground)" }}>
-            {book.title}
-          </h1>
-          <p className="t-meta" style={{ color: "var(--muted-foreground)" }}>
-            {book.meta ?? "کتاب تخصصی"}
+          <h1 className="truncate text-[14px] font-extrabold" style={{ color: "var(--foreground)" }}>{book.title}</h1>
+          <p className="num t-meta" style={{ color: "var(--muted-foreground)" }}>
+            {faNum(chapters.length)} فصل · {faNum(bands.length)} بند · ٪{faNum(pct)} مطالعه‌شده
           </p>
         </div>
+        <button onClick={() => setChapterNav(true)} aria-label="فهرست کتاب" className="press flex h-10 w-10 items-center justify-center rounded-xl" style={{ color: "var(--primary)", background: "var(--primary-soft)" }}>
+          <BookMarked size={18} />
+        </button>
+        <button onClick={() => setSearchOpen((v) => !v)} aria-label="جستجو در بندها" aria-expanded={searchOpen} className="press flex h-10 w-10 items-center justify-center rounded-xl" style={{ color: "var(--muted-foreground)" }}>
+          {searchOpen ? <X size={18} /> : <SearchIcon />}
+        </button>
       </div>
+
+      <div className="px-4 pt-2.5">
+        <ProgressBar pct={pct} height={4} gradient />
+      </div>
+      {searchOpen && (
+        <div className="fade-in px-4 pt-2.5">
+          <SearchField value={query} onChange={setQuery} placeholder="جستجو در بندهای این کتاب…" ariaLabel="جستجو در بندهای کتاب" autoFocus />
+        </div>
+      )}
+
       <div className="phone-scroll min-h-0 flex-1 overflow-y-auto px-5 py-4">
         <div className="mx-auto max-w-[560px]">
-          <BookCover book={book} variant="banner" title={book.title} meta={book.meta ?? undefined} />
-          <p className="t-body mt-4 leading-8" style={{ color: "var(--foreground)" }}>
-            {book.desc}
-          </p>
-          <div className="construction my-5" />
-          <EmptyState
-            icon={BookOpen}
-            title="محتوای مطالعه این کتاب به‌زودی تکمیل می‌شود"
-            desc="مثل مباحث مقررات ملی، متن این کتاب با فهرست، فصل‌ها و بندها به کتابخانه اضافه خواهد شد."
-          />
+          <BookCover book={book} variant="banner" title={book.title} meta={`${faNum(chapters.length)} فصل · ${faNum(bands.length)} بند`} />
+          {!query.trim() && (
+            <section aria-label="فهرست کتاب" className="mb-6 mt-5">
+              <Eyebrow tone="accent">فهرست کتاب</Eyebrow>
+              <div className="mt-2 divide-y rounded-2xl border" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
+                {chapters.map((ch) => (
+                  <button key={ch.key} onClick={() => jumpTo(`sband-${ch.bands[0]?.id}`)} className="press flex min-h-[48px] w-full items-center gap-3 px-3.5 py-2.5 text-right" aria-label={`پرش به فصل ${faNum(ch.num)}`}>
+                    <span className="num flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[11px] font-extrabold" style={{ background: "var(--primary-soft)", color: "var(--primary)" }}>
+                      {faNum(ch.num)}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13px] font-bold" style={{ color: "var(--foreground)" }}>
+                        فصل {faNum(ch.num)}{cleanChapterTitle(ch.title) ? ` — ${cleanChapterTitle(ch.title)}` : ""}
+                      </span>
+                      <span className="num t-meta" style={{ color: "var(--muted-foreground)" }}>{faNum(ch.bands.length)} بند</span>
+                    </span>
+                    <ChevronLeft size={15} style={{ color: "var(--muted-foreground)", flexShrink: 0 }} />
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {orderedBands.map((b) => {
+            const studied = studiedBands.includes(b.id);
+            const chKey = (b.band || "").split("-")[0];
+            const chapter = chapters.find((c) => c.key === chKey);
+            const isFirstOfChapter = chapter?.bands[0]?.id === b.id;
+            return (
+              <section key={b.id} id={`sband-${b.id}`} aria-label={`بند ${b.band}`}>
+                {isFirstOfChapter && chapter && !query.trim() ? (
+                  <div className="mb-4 mt-7 scroll-mt-4 first:mt-0">
+                    <div className="construction mb-3" />
+                    <div className="flex items-baseline gap-2">
+                      <span className="num text-[11px] font-extrabold tracking-[0.1em]" style={{ color: "var(--primary)" }}>فصل {faNum(chapter.num)}</span>
+                      {cleanChapterTitle(chapter.title) && (
+                        <h2 className="min-w-0 flex-1 truncate text-[13px] font-bold" style={{ color: "var(--foreground)" }}>{cleanChapterTitle(chapter.title)}</h2>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="construction my-5" />
+                )}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="num inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-extrabold" style={{ background: studied ? "var(--success-soft)" : "var(--primary-soft)", color: studied ? "var(--success)" : "var(--primary)" }}>
+                      بند {faNum(b.band)}
+                    </span>
+                    {b.page ? (
+                      <span className="num t-meta" style={{ color: "var(--muted-foreground)" }}>ص {faNum(b.page)}</span>
+                    ) : null}
+                  </div>
+                  <button
+                    onClick={() => toggleStudiedBand(b.id)}
+                    aria-pressed={studied}
+                    aria-label={studied ? "حذف از مطالعه‌شده" : "علامت‌گذاری مطالعه‌شده"}
+                    className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
+                    style={{ color: studied ? "var(--success)" : "var(--muted-foreground)", background: studied ? "var(--success-soft)" : "transparent" }}
+                  >
+                    {studied ? <CheckCircle2 size={19} /> : <CheckCheck size={19} />}
+                  </button>
+                </div>
+                {b.title && (
+                  <h3 className="mt-2.5 text-[14px] font-bold leading-7" style={{ color: "var(--foreground)" }}>{b.title}</h3>
+                )}
+                {b.text && <p className="reader-body mt-2" style={{ color: "var(--foreground)", opacity: studied ? 0.62 : 1 }}>{b.text}</p>}
+              </section>
+            );
+          })}
+          {filtered.length === 0 && (
+            <p className="py-10 text-center t-body-sm" style={{ color: "var(--muted-foreground)" }}>بندی با این عبارت پیدا نشد.</p>
+          )}
         </div>
       </div>
+
+      {/* فهرست sheet */}
+      {chapterNav && (
+        <div className="absolute inset-0 z-40 flex flex-col justify-end" role="dialog" aria-modal="true" aria-label="فهرست کتاب">
+          <div className="fade-in absolute inset-0" style={{ background: "var(--scrim)" }} onClick={() => setChapterNav(false)} aria-hidden />
+          <div className="sheet-up relative flex max-h-[75%] flex-col rounded-t-3xl border-t" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+            <div className="flex items-center justify-between px-5 pb-2 pt-4">
+              <h2 className="t-section">فهرست کتاب</h2>
+              <button onClick={() => setChapterNav(false)} aria-label="بستن" className="press flex h-9 w-9 items-center justify-center rounded-xl" style={{ color: "var(--muted-foreground)" }}>
+                <X size={18} />
+              </button>
+            </div>
+            <p className="num px-5 t-caption" style={{ color: "var(--muted-foreground)" }}>
+              {faNum(studiedCount)} از {faNum(bands.length)} بند مطالعه‌شده · {faNum(chapters.length)} فصل
+            </p>
+            <div className="phone-scroll min-h-0 flex-1 overflow-y-auto px-4 py-3">
+              {chapters.map((ch) => (
+                <div key={ch.key} className="mb-2">
+                  <button onClick={() => jumpTo(`sband-${ch.bands[0]?.id}`)} className="press flex min-h-[42px] w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-right" style={{ background: "var(--surface)" }} aria-label={`پرش به فصل ${faNum(ch.num)}`}>
+                    <span className="num text-[11px] font-extrabold" style={{ color: "var(--primary)" }}>فصل {faNum(ch.num)}</span>
+                    <span className="t-caption min-w-0 flex-1 truncate" style={{ color: "var(--muted-foreground)" }}>
+                      {cleanChapterTitle(ch.title) ?? `${faNum(ch.bands.length)} بند`}
+                    </span>
+                    <ChevronLeft size={14} style={{ color: "var(--muted-foreground)", flexShrink: 0 }} />
+                  </button>
+                  <div className="mt-1 divide-y" style={{ borderColor: "var(--border)" }}>
+                    {ch.bands.map((b) => {
+                      const studied = studiedBands.includes(b.id);
+                      return (
+                        <button key={b.id} onClick={() => jumpTo(`sband-${b.id}`)} className="press flex min-h-[44px] w-full items-center gap-3 py-2 pl-2 pr-4 text-right">
+                          <CheckBadge on={studied} />
+                          <span className="num text-[12px] font-bold" style={{ color: "var(--foreground)" }}>بند {faNum(b.band)}</span>
+                          <span className="t-caption min-w-0 flex-1 truncate" style={{ color: "var(--muted-foreground)" }}>{b.title ?? b.text?.slice(0, 44) ?? ""}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

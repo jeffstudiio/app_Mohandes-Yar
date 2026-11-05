@@ -135,6 +135,27 @@ export const api = {
     return fetchJson(`${BASE}/api/mhy/regulations?mabhas=${mabhas}`) as Promise<{ mabhas: number; bands: MhyBand[] }>;
   },
 
+  /** Special books (کتاب‌های تخصصی E-series) — null when the book has no reading content yet. */
+  async specialBook(bookId: string): Promise<{ bookId: string; title: string; bands: MhyBand[] } | null> {
+    try {
+      if (STATIC) {
+        const all = await fetch(`${BASE}/data/special-books.json`).then((r) => {
+          if (!r.ok) throw new Error("special-books.json load failed");
+          return r.json();
+        });
+        const b = all?.[bookId];
+        return b ? { bookId, title: b.title, bands: b.bands } : null;
+      }
+      return (await fetchJson(`${BASE}/api/mhy/special-book?bookId=${encodeURIComponent(bookId)}`)) as {
+        bookId: string;
+        title: string;
+        bands: MhyBand[];
+      };
+    } catch {
+      return null;
+    }
+  },
+
   async lesson(mabhas: number): Promise<{ lesson: MhyLesson | null }> {
     if (STATIC) return { lesson: core.getLesson(await store(), mabhas) };
     return fetchJson(`${BASE}/api/mhy/lesson?mabhas=${mabhas}`) as Promise<{ lesson: MhyLesson | null }>;
