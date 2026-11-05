@@ -43,7 +43,8 @@ export type ExamDraft = {
 };
 
 type MhyState = {
-  theme: "light" | "dark";
+  /** تم ۳حالته (شکاف ۹ بریف): روشن / تیره / هم‌گام با سیستم — resolve در shell */
+  theme: "light" | "dark" | "system";
   profile: Profile;
   answers: Record<number, AnswerState>;
   bookmarks: number[];
@@ -65,7 +66,7 @@ type MhyState = {
   /** مورخِ مطالعات اخیر (حداکثر ۸، یکتا به‌ازای مبحث+نوع) — ردیف «اخیراً مشاهده‌شده» */
   recentStudies: StudyPosition[];
 
-  setTheme: (t: "light" | "dark") => void;
+  setTheme: (t: "light" | "dark" | "system") => void;
   completeOnboarding: (p: Partial<Profile>) => void;
   updateProfile: (p: Partial<Profile>) => void;
   recordAnswer: (qid: number, choice: number | null, correct: boolean | null) => void;

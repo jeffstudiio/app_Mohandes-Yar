@@ -528,6 +528,7 @@ function ExamRunner({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [exitOpen, setExitOpen] = useState(false);
   const submittedRef = useRef(false);
+  const submitRef = useRef<(() => void) | null>(null);
   const { addAttempt, markSessionSeen, setExamDraft } = useMhy();
   const setExamActive = useExamRuntime((s) => s.setActive);
 
@@ -581,6 +582,14 @@ function ExamRunner({
     });
   }, [selections, marked, idx, questions, durationMin, qids, mode, title, startedAt, setExamDraft]);
 
+  // پایان زمان → ثبت خودکار کارنامه (ثانیه‌شمار به صفر رسید) — بالای early-returnها
+  useEffect(() => {
+    if (durationMin === 0 || left > 0 || submittedRef.current) return;
+    if (!questions || questions.length === 0) return;
+    const t = setTimeout(() => submitRef.current?.(), 400);
+    return () => clearTimeout(t);
+  }, [left, durationMin, questions]);
+
   if (questions === null) return <LoadingBlock label="آماده‌سازی آزمون…" />;
   if (!questions.length) {
     return <EmptyState icon={AlertCircle} title="سؤالی برای این آزمون یافت نشد" desc="فیلترها یا جلسه دیگری را انتخاب کنید." action={{ label: "بازگشت", onClick: onExit }} />;
@@ -616,17 +625,7 @@ function ExamRunner({
     addAttempt(attempt);
     onFinish(attempt);
   };
-
-  // پایان زمان → ثبت خودکار کارنامه (ثانیه‌شمار به صفر رسید)
-  const submitRef = useRef(submit);
   submitRef.current = submit;
-  useEffect(() => {
-    if (durationMin === 0 || questions === null || questions.length === 0) return;
-    if (left === 0 && !submittedRef.current) {
-      const t = setTimeout(() => submitRef.current(), 400);
-      return () => clearTimeout(t);
-    }
-  }, [left, durationMin, questions]);
 
   const q = questions[idx];
   const answeredN = Object.keys(selections).length;

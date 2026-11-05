@@ -5,7 +5,7 @@ import type { Bootstrap, MhyBand, LessonJson } from "@/lib/mhy/server";
 import { api } from "@/lib/mhy/api";
 import { useMhy, mabhasTitle, mabhasEdition, SPECIAL_BOOKS } from "@/lib/mhy/store";
 import { faNum, type QLite } from "@/lib/mhy/engines";
-import { SectionHeader, ProgressBar, EmptyState, Btn, SearchField, LoadingBlock, ProgressRing, Eyebrow, CheckBadge, MabhasCover, BookCover, SnapRail } from "./ui";
+import { SectionHeader, ProgressBar, EmptyState, Btn, SearchField, LoadingBlock, ProgressRing, Eyebrow, CheckBadge, MabhasCover, BookCover, SnapRail, BidiText } from "./ui";
 import {
   BookOpen,
   BookMarked,
@@ -656,7 +656,7 @@ function RegulationReader({
                 )}
                 {b.text && (
                   <p className="reader-body mt-2" style={{ color: "var(--foreground)", opacity: studied ? 0.62 : 1 }}>
-                    {b.text}
+                    <BidiText text={b.text} />
                   </p>
                 )}
               </section>

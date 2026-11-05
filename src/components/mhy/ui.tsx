@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { faNum } from "@/lib/mhy/engines";
 import { mabhasTitle, mabhasEdition } from "@/lib/mhy/store";
 import { mabhasCoverSrc } from "@/lib/mhy/covers";
@@ -943,6 +943,49 @@ export function MeterRows({
 }
 
 /* ═══════════ misc shared ═══════════ */
+
+/**
+ * BidiText — bidi-isolate عبارات لاتین/اعداد اعشاری داخل متن فارسی (شکاف ۱۱ بریف).
+ * Runs لاتین/فنی (ASTM ، FE-400 ، 1.5 ، MPa) در اسپن مستقل با unicode-bidi: isolate
+ * رندر می‌شوند تا ترتیب نمایش در RTL به‌هم نریزد. فقط برای متن واقعی محتوا، نه UI.
+ */
+const LTR_RUN = new RegExp(
+  [
+    "[A-Za-z][A-Za-z0-9._/+\\-*×÷=<>±%^()#,]{1,}[A-Za-z0-9)%]",
+    "[A-Za-z]{2,}",
+    "\\d+(?:[.,]\\d+)+",
+  ].join("|"),
+  "g"
+);
+
+export function BidiText({ text, className, style }: { text: string; className?: string; style?: React.CSSProperties }) {
+  const parts = useMemo(() => {
+    const out: { t: string; ltr: boolean }[] = [];
+    let last = 0;
+    for (const m of text.matchAll(LTR_RUN)) {
+      const i = m.index ?? 0;
+      if (i > last) out.push({ t: text.slice(last, i), ltr: false });
+      out.push({ t: m[0], ltr: true });
+      last = i + m[0].length;
+    }
+    if (last < text.length) out.push({ t: text.slice(last), ltr: false });
+    return out;
+  }, [text]);
+  if (parts.length <= 1 && (parts.length === 0 || !parts[0].ltr)) return <span className={className} style={style}>{text}</span>;
+  return (
+    <span className={className} style={style}>
+      {parts.map((p, i) =>
+        p.ltr ? (
+          <span key={i} dir="ltr" style={{ unicodeBidi: "isolate" }}>
+            {p.t}
+          </span>
+        ) : (
+          <span key={i}>{p.t}</span>
+        )
+      )}
+    </span>
+  );
+}
 
 export function CheckBadge({ on }: { on: boolean }) {
   return (

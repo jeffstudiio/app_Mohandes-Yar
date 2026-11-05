@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { Bootstrap } from "@/lib/mhy/server";
 import { useMhy, groupDisciplines, competencyOfCode, mabhasTitle } from "@/lib/mhy/store";
 import { faNum, daysUntil } from "@/lib/mhy/engines";
-import { Card, SectionHeader, Btn, EmptyState, Toggle, BottomSheet, Modal, CheckBadge, DisciplineGlyph, CountdownRing, SearchField, DenseRow, DenseList, Eyebrow } from "./ui";
+import { Card, SectionHeader, Btn, EmptyState, Toggle, BottomSheet, Modal, CheckBadge, DisciplineGlyph, CountdownRing, SearchField, DenseRow, DenseList, Eyebrow, SegmentedControl } from "./ui";
 import {
   KeyRound,
   RefreshCw,
@@ -24,11 +24,12 @@ import {
   Network,
 } from "lucide-react";
 
-const CONTENT_VERSION = "محتوای واقعی APK نسخه ۱.۰.۰ (mohandesyar_v7)";
+const CONTENT_VERSION = "محتوای واقعی APK نسخه ۱.۰.۰ + متن کامل ۲۳ مبحث مقررات (۱۴۰۴) + ۳ کتاب تخصصی";
+const APP_VERSION = "V2.1.0 · Build ۱۴۰۴.۱۱";
 
-export default function Settings({ bootstrap, dark, onToggleDark }: { bootstrap: Bootstrap | null; dark: boolean; onToggleDark: (v: boolean) => void }) {
+export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null }) {
   const router = useRouter();
-  const { profile, license, answers, bookmarks, mistakes, attempts, studiedBands, updateProfile, activateLicense, resetAll } = useMhy();
+  const { profile, license, answers, bookmarks, mistakes, attempts, studiedBands, updateProfile, activateLicense, resetAll, theme, setTheme } = useMhy();
   const [showReset, setShowReset] = useState(false);
   const [tokenInput, setTokenInput] = useState("");
   const [tokenState, setTokenState] = useState<"idle" | "invalid" | "ok">("idle");
@@ -142,12 +143,25 @@ export default function Settings({ bootstrap, dark, onToggleDark }: { bootstrap:
             }
             onClick={openExamEditor}
           />
-          <DenseRow
-            icon={SunMoon}
-            title="حالت تیره"
-            desc="تم یکپارچه در کل برنامه"
-            right={<Toggle on={dark} onChange={onToggleDark} label="حالت تیره" />}
-          />
+          <div>
+            <DenseRow
+              icon={SunMoon}
+              title="حالت نمایش"
+              desc="روشن، تیره یا هم‌گام با سیستم — اعمال آنی در کل برنامه"
+            />
+            <div className="pb-3.5 pl-12">
+              <SegmentedControl
+                ariaLabel="حالت نمایش"
+                value={theme}
+                onChange={(v) => setTheme(v)}
+                options={[
+                  { value: "light" as const, label: "روشن" },
+                  { value: "dark" as const, label: "تیره" },
+                  { value: "system" as const, label: "سیستم" },
+                ]}
+              />
+            </div>
+          </div>
         </DenseList>
       </div>
 
@@ -250,6 +264,17 @@ export default function Settings({ bootstrap, dark, onToggleDark }: { bootstrap:
       <SectionHeader title="درباره" />
       <div className="mb-3 rounded-2xl border px-4" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
         <DenseList>
+          <DenseRow
+            icon={ShieldCheck}
+            tone="var(--primary)"
+            title="نسخه برنامه"
+            desc={APP_VERSION}
+          />
+          <DenseRow
+            icon={Database}
+            title="محتوای آفلاین"
+            desc="سؤالات، بندهای مقررات، درسنامه‌ها و کتاب‌های تخصصی همگی روی دستگاه ذخیره‌اند — بدون اینترنت کامل کار می‌کند"
+          />
           <DenseRow
             icon={Network}
             tone="var(--primary)"

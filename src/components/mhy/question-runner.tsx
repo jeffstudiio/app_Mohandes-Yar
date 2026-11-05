@@ -5,7 +5,7 @@ import type { MhyQuestion } from "@/lib/mhy/server";
 import { api } from "@/lib/mhy/api";
 import { useMhy, mabhasTitle } from "@/lib/mhy/store";
 import { faNum } from "@/lib/mhy/engines";
-import { SourceBadge, DifficultyBadge, ReviewFlagBadge, MabhasChip, Btn, IconButton, SegmentedProgress, Eyebrow, MabhasCover } from "./ui";
+import { SourceBadge, DifficultyBadge, ReviewFlagBadge, MabhasChip, Btn, IconButton, SegmentedProgress, Eyebrow, MabhasCover, BidiText } from "./ui";
 import {
   Bookmark,
   BookmarkCheck,
@@ -118,7 +118,7 @@ export function QuestionRunner({
 
         {/* question — focus by subtraction: typography, no box */}
         <p className="text-[15px] font-medium leading-8" style={{ color: "var(--foreground)" }}>
-          {question.text}
+          <BidiText text={question.text} />
         </p>
         <div className="construction my-4" />
 
@@ -153,7 +153,7 @@ export function QuestionRunner({
                   {faNum(i + 1)}
                 </span>
                 <span className="flex-1 text-[14px] leading-7" style={{ color: "var(--foreground)" }}>
-                  {opt}
+                  <BidiText text={opt} />
                 </span>
                 {showState && isAnswer && <Check size={18} style={{ color: "var(--success)" }} strokeWidth={2.5} />}
                 {showState && isPicked && !isAnswer && <X size={17} style={{ color: "var(--danger)" }} strokeWidth={2.5} />}

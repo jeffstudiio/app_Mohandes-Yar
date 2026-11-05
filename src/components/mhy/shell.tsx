@@ -49,6 +49,22 @@ export type PoolItem = QLite & { major: string };
 export default function MhyShell() {
   const { theme, setTheme, profile } = useMhy();
   const examActive = useExamRuntime((s) => s.active);
+
+  // تم ۳حالته — «سیستم» با matchMedia زنده رصد می‌شود (شکاف ۹ بریف)
+  const [systemDark, setSystemDark] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const update = () => setSystemDark(mq.matches);
+    update();
+    mq.addEventListener?.("change", update);
+    return () => mq.removeEventListener?.("change", update);
+  }, []);
+  const resolvedTheme = theme === "system" ? (systemDark ? "dark" : "light") : theme;
+
+  // پایداری داده آفلاین در APK — درخواست ماندگاری حافظه از مرزوبین (gap G بریف)
+  useEffect(() => {
+    navigator.storage?.persist?.().catch(() => {});
+  }, []);
   const [tab, setTab] = useState<Tab>("dashboard");
   const [bootstrap, setBootstrap] = useState<Bootstrap | null>(null);
   const [pool, setPool] = useState<PoolItem[]>([]);
@@ -92,25 +108,31 @@ export default function MhyShell() {
   }, [profile.competencies]);
 
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-  }, [theme]);
+    document.documentElement.classList.toggle("dark", resolvedTheme === "dark");
+  }, [resolvedTheme]);
 
   // درخواست پرش به تمرین یک مبحث (از کارنامه/سؤالات دام‌دار) — shell مصرف و پاک می‌کند
   const pendingPractice = useMhy((s) => s.pendingPracticeMabhas);
   useEffect(() => {
     if (pendingPractice == null) return;
-    setPracticePreset(pendingPractice);
-    useMhy.getState().requestPracticeMabhas(null);
-    setTab("practice");
+    const t = setTimeout(() => {
+      setPracticePreset(pendingPractice);
+      useMhy.getState().requestPracticeMabhas(null);
+      setTab("practice");
+    }, 0);
+    return () => clearTimeout(t);
   }, [pendingPractice]);
 
   // پرش ارجاع → کتابخانه (شکاف ۷ بریف): دکمهٔ کارت منبع رانر، همین‌جا مصرف می‌شود
   const pendingJump = useMhy((s) => s.pendingBandJump);
   useEffect(() => {
     if (!pendingJump) return;
-    setStudyView({ kind: "regulation-reader", mabhas: pendingJump.mabhas, jumpBand: pendingJump.band ?? undefined });
-    useMhy.getState().requestBandJump(null);
-    setTab("study");
+    const t = setTimeout(() => {
+      setStudyView({ kind: "regulation-reader", mabhas: pendingJump.mabhas, jumpBand: pendingJump.band ?? undefined });
+      useMhy.getState().requestBandJump(null);
+      setTab("study");
+    }, 0);
+    return () => clearTimeout(t);
   }, [pendingJump]);
 
   const nav: Nav = useMemo(
@@ -187,7 +209,7 @@ export default function MhyShell() {
       case "shop":
         return <Shop />;
       case "settings":
-        return <Settings bootstrap={bootstrap} dark={dark} onToggleDark={(v) => setTheme(v ? "dark" : "light")} />;
+        return <Settings bootstrap={bootstrap} />;
     }
   };
 
