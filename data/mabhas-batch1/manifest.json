@@ -1,0 +1,71 @@
+{
+  "batch": 1,
+  "received": "1404/08/15 (session)",
+  "count": 9,
+  "total_mb": 44.8,
+  "items": [
+    {
+      "num": 2,
+      "title": "نظامات-اداری",
+      "src": "/home/z/my-project/upload/folder/b1da4928/02-نظامات-اداری.docx",
+      "boxed": "/home/z/my-project/data/mabhas-batch1/mabhas-02 — نظامات-اداری.docx",
+      "size_mb": 2.05
+    },
+    {
+      "num": 3,
+      "title": "حفاظت-ساختمان-در-مقابل-حریق",
+      "src": "/home/z/my-project/upload/folder/6acf6712/03-حفاظت-ساختمان-در-مقابل-حریق.docx",
+      "boxed": "/home/z/my-project/data/mabhas-batch1/mabhas-03 — حفاظت-ساختمان-در-مقابل-حریق.docx",
+      "size_mb": 2.32
+    },
+    {
+      "num": 4,
+      "title": "الزامات-عمومی-ساختمان",
+      "src": "/home/z/my-project/upload/folder/3744659e/04-الزامات-عمومی-ساختمان.docx",
+      "boxed": "/home/z/my-project/data/mabhas-batch1/mabhas-04 — الزامات-عمومی-ساختمان.docx",
+      "size_mb": 0.8
+    },
+    {
+      "num": 5,
+      "title": "مصالح-و-فرآورده‌های-ساختمانی",
+      "src": "/home/z/my-project/upload/folder/80deae10/05-مصالح-و-فرآورده‌های-ساختمانی.docx",
+      "boxed": "/home/z/my-project/data/mabhas-batch1/mabhas-05 — مصالح-و-فرآورده‌های-ساختمانی.docx",
+      "size_mb": 0.48
+    },
+    {
+      "num": 6,
+      "title": "بارهای-وارد-بر-ساختمان",
+      "src": "/home/z/my-project/upload/folder/4821299a/06-بارهای-وارد-بر-ساختمان.docx",
+      "boxed": "/home/z/my-project/data/mabhas-batch1/mabhas-06 — بارهای-وارد-بر-ساختمان.docx",
+      "size_mb": 3.44
+    },
+    {
+      "num": 7,
+      "title": "ژئوتکنیک-و-مهندسی-پی",
+      "src": "/home/z/my-project/upload/folder/0620162c/07-ژئوتکنیک-و-مهندسی-پی.docx",
+      "boxed": "/home/z/my-project/data/mabhas-batch1/mabhas-07 — ژئوتکنیک-و-مهندسی-پی.docx",
+      "size_mb": 2.16
+    },
+    {
+      "num": 8,
+      "title": "ساختمان‌های-با-مصالح-بنایی",
+      "src": "/home/z/my-project/upload/folder/9189057a/08-ساختمان‌های-با-مصالح-بنایی.docx",
+      "boxed": "/home/z/my-project/data/mabhas-batch1/mabhas-08 — ساختمان‌های-با-مصالح-بنایی.docx",
+      "size_mb": 2.03
+    },
+    {
+      "num": 9,
+      "title": "ساختمان‌های-بتن-آرمه",
+      "src": "/home/z/my-project/upload/folder/4b0d675d/09-ساختمان‌های-بتن-آرمه.docx",
+      "boxed": "/home/z/my-project/data/mabhas-batch1/mabhas-09 — ساختمان‌های-بتن-آرمه.docx",
+      "size_mb": 16.19
+    },
+    {
+      "num": 10,
+      "title": "ساختمان‌های-فولادی",
+      "src": "/home/z/my-project/upload/folder/a77e682f/10-ساختمان‌های-فولادی.docx",
+      "boxed": "/home/z/my-project/data/mabhas-batch1/mabhas-10 — ساختمان‌های-فولادی.docx",
+      "size_mb": 15.31
+    }
+  ]
+}
