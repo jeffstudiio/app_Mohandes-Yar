@@ -5,6 +5,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import type { Bootstrap } from "@/lib/mhy/server";
 import { api } from "@/lib/mhy/api";
 import { useMhy } from "@/lib/mhy/store";
+import { useExamRuntime } from "@/lib/mhy/exam-runtime";
 import type { QLite } from "@/lib/mhy/engines";
 import Onboarding from "./onboarding";
 import Dashboard, { type Nav } from "./dashboard";
@@ -47,6 +48,7 @@ export type PoolItem = QLite & { major: string };
 
 export default function MhyShell() {
   const { theme, setTheme, profile } = useMhy();
+  const examActive = useExamRuntime((s) => s.active);
   const [tab, setTab] = useState<Tab>("dashboard");
   const [bootstrap, setBootstrap] = useState<Bootstrap | null>(null);
   const [pool, setPool] = useState<PoolItem[]>([]);
@@ -249,6 +251,10 @@ export default function MhyShell() {
               </div>
             ) : (
               <>
+                {/* attention bar — isolated exam surface (شکاف ۳ بریف) */}
+                {examActive && (
+                  <div aria-hidden style={{ height: 3, background: "linear-gradient(90deg, var(--warning), var(--danger), var(--warning))", flexShrink: 0 }} />
+                )}
                 {/* tab content — fast meaningful transition (§4/§22) */}
                 <div className="relative flex-1 overflow-hidden">
                   <AnimatePresence mode="wait" initial={false}>
@@ -265,12 +271,13 @@ export default function MhyShell() {
                   </AnimatePresence>
                 </div>
 
-                {/* bottom tab bar — animated indicator (§4) */}
-                <nav
-                  aria-label="ناوبری اصلی"
-                  className="shrink-0 border-t backdrop-blur"
-                  style={{ background: "var(--tabbar)", borderColor: "var(--border)" }}
-                >
+                {/* bottom tab bar — animated indicator (§4) — hidden during exam isolation */}
+                {!examActive && (
+                  <nav
+                    aria-label="ناوبری اصلی"
+                    className="shrink-0 border-t backdrop-blur"
+                    style={{ background: "var(--tabbar)", borderColor: "var(--border)" }}
+                  >
                   <div className="flex items-stretch justify-around px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5">
                     {TABS.map(({ id, label, icon: Icon }) => {
                       const active = id === tab;
@@ -310,7 +317,8 @@ export default function MhyShell() {
                       );
                     })}
                   </div>
-                </nav>
+                  </nav>
+                )}
               </>
             )}
 

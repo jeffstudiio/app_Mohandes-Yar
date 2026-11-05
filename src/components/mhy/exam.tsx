@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Bootstrap, MhyQuestion } from "@/lib/mhy/server";
 import { api } from "@/lib/mhy/api";
-import { useMhy, mabhasTitle } from "@/lib/mhy/store";
+import { useMhy, mabhasTitle, type ExamDraft } from "@/lib/mhy/store";
+import { useExamRuntime } from "@/lib/mhy/exam-runtime";
 import { faNum, scoreAttempt, generateComprehensive, remainingSec, type ExamAttempt, type AttemptItem, type QLite } from "@/lib/mhy/engines";
-import { Card, SectionHeader, EmptyState, Btn, SourceBadge, ReviewFlagBadge, MabhasChip, SearchField, LoadingBlock, MeterRows, ProgressRing, SegmentedControl, TechFrame, Eyebrow, CompareCard, DenseRow, DenseList, MabhasCover } from "./ui";
+import { Card, SectionHeader, EmptyState, Btn, SourceBadge, ReviewFlagBadge, MabhasChip, SearchField, LoadingBlock, MeterRows, ProgressRing, SegmentedControl, TechFrame, Eyebrow, CompareCard, DenseRow, DenseList, MabhasCover, Modal, BottomSheet } from "./ui";
 import { QuestionRunner } from "./question-runner";
 import {
   ShieldCheck,
@@ -22,13 +23,18 @@ import {
   ArrowUpRight,
   ArrowDownRight,
   History,
+  Play,
+  FileWarning,
 } from "lucide-react";
+
+/** مرز قبولی آزمون‌های نظام مهندسی — ۵۰٪ (مستند بریف/تحلیل معماری) */
+export const PASS_MARK = 50;
 
 type EView =
   | { kind: "root" }
   | { kind: "official-list" }
   | { kind: "custom" }
-  | { kind: "run"; qids: number[]; mode: "OFFICIAL" | "QUICK" | "CUSTOM" | "COMPREHENSIVE"; title: string; durationMin: number }
+  | { kind: "run"; qids: number[]; mode: "OFFICIAL" | "QUICK" | "CUSTOM" | "COMPREHENSIVE"; title: string; durationMin: number; resume?: ExamDraft }
   | { kind: "result"; attempt: ExamAttempt };
 
 export default function Exam({
@@ -43,6 +49,8 @@ export default function Exam({
   onPresetConsumed: () => void;
 }) {
   const [view, setView] = useState<EView>({ kind: "root" });
+  const examDraft = useMhy((s) => s.examDraft);
+  const setExamDraft = useMhy((s) => s.setExamDraft);
 
   useEffect(() => {
     if (!presetKind) return;
@@ -85,6 +93,55 @@ export default function Exam({
       <p className="t-caption mt-0.5" style={{ color: "var(--muted-foreground)" }}>
         آیا برای آزمون آماده‌ام؟
       </p>
+
+      {/* بازیابی آزمون ناتمام — ذخیره لحظه‌ای (شکاف ۲ بریف) */}
+      {examDraft && examDraft.qids.length > 0 && (
+        <div
+          className="mt-4 rounded-3xl border p-4"
+          role="status"
+          style={{ background: "var(--card)", borderColor: "var(--warning)", borderWidth: 1 }}
+        >
+          <div className="flex items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl" style={{ background: "var(--warning-soft)", color: "var(--warning)" }}>
+              <FileWarning size={19} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] font-extrabold" style={{ color: "var(--foreground)" }}>
+                آزمون ناتمام شناسایی شد
+              </p>
+              <p className="num t-caption mt-0.5 leading-5" style={{ color: "var(--muted-foreground)" }}>
+                {examDraft.title} · سؤال {faNum(examDraft.idx + 1)} از {faNum(examDraft.qids.length)} ·{" "}
+                {faNum(Object.keys(examDraft.selections).length)} پاسخ ثبت‌شده
+                {examDraft.durationMin > 0 ? ` · ${faNum(Math.max(0, Math.round((examDraft.durationMin * 60000 - (Date.now() - examDraft.startedAt)) / 60000)))} دقیقه زمان باقی‌مانده` : ""}
+              </p>
+              <div className="mt-3 flex gap-2">
+                <div className="flex-1">
+                  <Btn
+                    full
+                    size="sm"
+                    onClick={() =>
+                      setView({
+                        kind: "run",
+                        qids: examDraft.qids,
+                        mode: examDraft.mode,
+                        title: examDraft.title,
+                        durationMin: examDraft.durationMin,
+                        resume: examDraft,
+                      })
+                    }
+                  >
+                    <Play size={14} />
+                    ادامه آزمون
+                  </Btn>
+                </div>
+                <Btn variant="secondary" size="sm" onClick={() => setExamDraft(null)} ariaLabel="کنار گذاشتن آزمون ناتمام">
+                  کنار گذاشتن
+                </Btn>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="mt-4 space-y-2.5">
         <Card onClick={() => setView({ kind: "official-list" })} ariaLabel="آزمون‌های رسمی" elevated>
@@ -439,7 +496,7 @@ function CustomExam({
   );
 }
 
-/* ═══ Exam runner with timestamp-based timer (§89) ═══ */
+/* ═══ Exam runner — isolated, autosaved, timestamp-based timer (§89 + شکاف‌های ۱/۲/۳ بریف) ═══ */
 function ExamRunner({
   qids,
   mode,
@@ -448,6 +505,7 @@ function ExamRunner({
   majors,
   onExit,
   onFinish,
+  resume,
 }: {
   qids: number[];
   mode: "OFFICIAL" | "QUICK" | "CUSTOM" | "COMPREHENSIVE";
@@ -456,14 +514,28 @@ function ExamRunner({
   majors: string[];
   onExit: () => void;
   onFinish: (a: ExamAttempt) => void;
+  resume?: ExamDraft | null;
 }) {
   const [questions, setQuestions] = useState<MhyQuestion[] | null>(null);
-  const [idx, setIdx] = useState(0);
-  const [selections, setSelections] = useState<Record<number, number>>({});
-  const [marked, setMarked] = useState<Set<number>>(new Set());
-  const [startedAt] = useState(() => Date.now());
-  const [left, setLeft] = useState(durationMin * 60);
-  const { addAttempt, markSessionSeen } = useMhy();
+  const [idx, setIdx] = useState(resume?.idx ?? 0);
+  const [selections, setSelections] = useState<Record<number, number>>(resume?.selections ?? {});
+  const [marked, setMarked] = useState<Set<number>>(new Set(resume?.marked ?? []));
+  const [startedAt] = useState(() => resume?.startedAt ?? Date.now());
+  const [left, setLeft] = useState(
+    durationMin === 0 ? 0 : resume ? Math.max(0, durationMin * 60 - Math.floor((Date.now() - resume.startedAt) / 1000)) : durationMin * 60
+  );
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [exitOpen, setExitOpen] = useState(false);
+  const submittedRef = useRef(false);
+  const { addAttempt, markSessionSeen, setExamDraft } = useMhy();
+  const setExamActive = useExamRuntime((s) => s.setActive);
+
+  // ایزوله‌سازی محیط آزمون (شکاف ۳) — hide bottom nav + attention bar while mounted
+  useEffect(() => {
+    setExamActive(true);
+    return () => setExamActive(false);
+  }, [setExamActive]);
 
   useEffect(() => {
     if (!qids.length) {
@@ -471,8 +543,14 @@ function ExamRunner({
       return () => clearTimeout(t);
     }
     api.questions({ ids: qids, limit: qids.length })
-      .then((j) => setQuestions(j.items ?? []))
+      .then((j) => {
+        const items = (j.items ?? []).filter((q: MhyQuestion) => q != null);
+        // بازیابی: اگر سؤال‌های پیش‌نویس دیگر قابل واکشی نبودند، پیش‌نویس بی‌اعتبار است
+        if (resume && items.length < Math.min(qids.length, 1)) setExamDraft(null);
+        setQuestions(items);
+      })
       .catch(() => setQuestions([]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [qids]);
 
   // timestamp-derived countdown
@@ -486,12 +564,31 @@ function ExamRunner({
     return () => clearInterval(t);
   }, [durationMin, startedAt]);
 
+  // ذخیرهٔ لحظه‌ای هر انتخاب/نشان/پرش (شکاف ۲) — فقط برای آزمون زمان‌دار (مرور کاری پیش‌نویس ندارد)
+  useEffect(() => {
+    if (durationMin === 0 || questions === null || questions.length === 0) return;
+    if (submittedRef.current) return;
+    setExamDraft({
+      qids,
+      mode,
+      title,
+      durationMin,
+      startedAt,
+      selections,
+      marked: [...marked],
+      idx,
+      savedAt: Date.now(),
+    });
+  }, [selections, marked, idx, questions, durationMin, qids, mode, title, startedAt, setExamDraft]);
+
   if (questions === null) return <LoadingBlock label="آماده‌سازی آزمون…" />;
   if (!questions.length) {
     return <EmptyState icon={AlertCircle} title="سؤالی برای این آزمون یافت نشد" desc="فیلترها یا جلسه دیگری را انتخاب کنید." action={{ label: "بازگشت", onClick: onExit }} />;
   }
 
   const submit = () => {
+    if (submittedRef.current) return;
+    submittedRef.current = true;
     const items: AttemptItem[] = questions.map((q) => {
       const choice = selections[q.id] ?? null;
       return { qid: q.id, choice, correct: choice === null ? null : choice === q.answer, flagged: marked.has(q.id) };
@@ -515,21 +612,37 @@ function ExamRunner({
       const s = questions[0]?.examSession;
       if (s) markSessionSeen(s);
     }
+    setExamDraft(null); // آزمون ثبت شد — پیش‌نویس باید پاک شود
     addAttempt(attempt);
     onFinish(attempt);
   };
 
+  // پایان زمان → ثبت خودکار کارنامه (ثانیه‌شمار به صفر رسید)
+  const submitRef = useRef(submit);
+  submitRef.current = submit;
+  useEffect(() => {
+    if (durationMin === 0 || questions === null || questions.length === 0) return;
+    if (left === 0 && !submittedRef.current) {
+      const t = setTimeout(() => submitRef.current(), 400);
+      return () => clearTimeout(t);
+    }
+  }, [left, durationMin, questions]);
+
   const q = questions[idx];
   const answeredN = Object.keys(selections).length;
+  const flaggedN = marked.size;
+  const unansweredN = questions.length - answeredN;
   const mm = String(Math.floor(left / 60)).padStart(2, "0");
   const ss = String(left % 60).padStart(2, "0");
-  const lowTime = left < 120 && durationMin > 0;
+  // تایمر رنگی — هشدار ۱۵ دقیقه آخر، خطر ۵ دقیقه آخر (مشخصات کاربر)
+  const warnTime = durationMin > 0 && left <= 15 * 60;
+  const lowTime = durationMin > 0 && left <= 5 * 60;
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden screen-in">
       {/* exam chrome — focused, minimal (§18) */}
       <div className="flex items-center justify-between border-b px-3 py-2.5" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
-        <button onClick={onExit} aria-label="خروج از آزمون" className="press flex h-10 w-10 items-center justify-center rounded-xl" style={{ color: "var(--danger)" }}>
+        <button onClick={() => (durationMin === 0 ? onExit() : setExitOpen(true))} aria-label="خروج از آزمون" className="press flex h-10 w-10 items-center justify-center rounded-xl" style={{ color: "var(--danger)" }}>
           <X size={19} />
         </button>
         <div className="min-w-0 text-center">
@@ -543,7 +656,10 @@ function ExamRunner({
         {durationMin > 0 ? (
           <div
             className={`num flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[12px] font-extrabold ${lowTime ? "pulse-soft" : ""}`}
-            style={{ background: lowTime ? "var(--danger-soft)" : "var(--primary-soft)", color: lowTime ? "var(--danger)" : "var(--primary)" }}
+            style={{
+              background: lowTime ? "var(--danger-soft)" : warnTime ? "var(--warning-soft)" : "var(--primary-soft)",
+              color: lowTime ? "var(--danger)" : warnTime ? "var(--warning)" : "var(--primary)",
+            }}
             aria-label="زمان باقی‌مانده"
           >
             <Timer size={13} />
@@ -593,7 +709,7 @@ function ExamRunner({
           locked
           selected={selections[q.id] ?? null}
           onSelect={(c) => setSelections((s) => ({ ...s, [q.id]: c }))}
-          onNext={() => (idx + 1 >= questions.length ? undefined : setIdx((i) => i + 1))}
+          onNext={() => (idx + 1 >= questions.length ? setReviewOpen(true) : setIdx((i) => i + 1))}
           onPrev={() => setIdx((i) => Math.max(0, i - 1))}
         />
       </div>
@@ -609,11 +725,107 @@ function ExamRunner({
           نشان
         </Btn>
         <div className="flex-1">
-          <Btn full onClick={submit}>
+          <Btn full onClick={() => setReviewOpen(true)}>
             تحویل و مشاهده کارنامه
           </Btn>
         </div>
       </div>
+
+      {/* ═══ مرور نهایی — آمار + شبکه سؤالات قبل از ثبت (شکاف ۱ بریف) ═══ */}
+      <BottomSheet open={reviewOpen} onClose={() => setReviewOpen(false)} title="مرور نهایی آزمون" ariaLabel="مرور نهایی">
+        <div className="flex items-stretch rounded-2xl border" style={{ background: "var(--surface)", borderColor: "var(--border)" }} role="group" aria-label="خلاصه وضعیت پاسخ‌ها">
+          {[
+            { v: faNum(answeredN), l: "پاسخ‌داده", c: "var(--success)" },
+            { v: faNum(unansweredN), l: "بی‌پاسخ", c: unansweredN ? "var(--warning)" : "var(--muted-foreground)" },
+            { v: faNum(flaggedN), l: "نشان‌دار", c: flaggedN ? "var(--primary)" : "var(--muted-foreground)" },
+          ].map((x, i) => (
+            <div key={x.l} className={`flex-1 py-3 text-center ${i > 0 ? "border-r" : ""}`} style={{ borderColor: "var(--border)" }}>
+              <p className="t-kpi num" style={{ fontSize: 18, color: x.c }}>{x.v}</p>
+              <p className="t-meta mt-0.5" style={{ color: "var(--muted-foreground)" }}>{x.l}</p>
+            </div>
+          ))}
+        </div>
+        <p className="t-caption mt-3 leading-5" style={{ color: "var(--muted-foreground)" }}>
+          روی شمارهٔ هر سؤال بزنید تا به همان سؤال برگردید؛ ثبت نهایی در گام بعد انجام می‌شود.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-1.5" role="tablist" aria-label="وضعیت سؤالات">
+          {questions.map((qq, i) => {
+            const answered = selections[qq.id] != null;
+            const flagged = marked.has(qq.id);
+            return (
+              <button
+                key={qq.id}
+                onClick={() => { setIdx(i); setReviewOpen(false); }}
+                aria-label={`سوال ${i + 1}${answered ? " پاسخ‌داده" : " بی‌پاسخ"}${flagged ? " نشان‌دار" : ""}`}
+                className="num relative flex h-9 w-9 items-center justify-center rounded-lg text-[11px] font-bold"
+                style={{
+                  background: answered ? "var(--success-soft)" : "var(--muted)",
+                  color: answered ? "var(--success)" : "var(--muted-foreground)",
+                  border: i === idx ? "2px solid var(--primary)" : "1px solid var(--border)",
+                }}
+              >
+                {faNum(i + 1)}
+                {flagged && <Flag size={8} className="absolute left-0.5 top-0.5" style={{ color: "var(--warning)" }} fill="currentColor" />}
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-4">
+          <Btn full size="lg" onClick={() => setConfirmOpen(true)}>
+            ادامه و ثبت نهایی
+          </Btn>
+        </div>
+      </BottomSheet>
+
+      {/* ═══ تایید دومرحله‌ای — هشدار شفاف قبل از ثبت غیرقابل‌برگشت ═══ */}
+      <Modal open={confirmOpen} onClose={() => setConfirmOpen(false)} ariaLabel="تایید ثبت نهایی آزمون">
+        <p className="text-center text-[15px] font-extrabold" style={{ color: "var(--foreground)" }}>
+          ثبت نهایی آزمون؟
+        </p>
+        <p className="t-body-sm mt-2 text-center leading-6" style={{ color: "var(--muted-foreground)" }}>
+          {unansweredN > 0 || flaggedN > 0 ? (
+            <>
+              <b className="num" style={{ color: unansweredN ? "var(--warning)" : "var(--foreground)" }}>
+                {unansweredN > 0 ? `${faNum(unansweredN)} سؤال بی‌پاسخ` : ""}
+                {unansweredN > 0 && flaggedN > 0 ? " و " : ""}
+                {flaggedN > 0 ? `${faNum(flaggedN)} سؤال نشان‌دار` : ""}
+              </b>{" "}
+              دارید. پس از ثبت، پاسخ‌ها قابل تغییر نیستند و کارنامه صادر می‌شود.
+            </>
+          ) : (
+            <>به همهٔ {faNum(questions.length)} سؤال پاسخ داده‌اید. پس از ثبت، کارنامه صادر می‌شود.</>
+          )}
+        </p>
+        <div className="mt-5 flex gap-2.5">
+          <Btn variant="secondary" onClick={() => setConfirmOpen(false)}>
+            بازگشت به آزمون
+          </Btn>
+          <div className="flex-1">
+            <Btn full variant={unansweredN > 0 ? "danger" : "primary"} onClick={submit}>
+              ثبت نهایی و مشاهده کارنامه
+            </Btn>
+          </div>
+        </div>
+      </Modal>
+      {/* ═══ تایید خروج — پیش‌نویس ذخیره‌شده باقی می‌ماند و بعداً قابل ادامه است ═══ */}
+      <Modal open={exitOpen} onClose={() => setExitOpen(false)} ariaLabel="تایید خروج از آزمون">
+        <p className="text-center text-[15px] font-extrabold" style={{ color: "var(--foreground)" }}>
+          از آزمون خارج می‌شوید؟
+        </p>
+        <p className="t-body-sm mt-2 text-center leading-6" style={{ color: "var(--muted-foreground)" }}>
+          تایمر ادامه دارد و {faNum(answeredN)} پاسخ ثبت‌شده شما ذخیره می‌ماند؛ از تب آزمون می‌توانید همین آزمون را ادامه دهید.
+        </p>
+        <div className="mt-5 flex gap-2.5">
+          <Btn variant="secondary" onClick={() => setExitOpen(false)}>
+            ادامه آزمون
+          </Btn>
+          <div className="flex-1">
+            <Btn full variant="danger" onClick={onExit}>
+              خروج و ذخیره
+            </Btn>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

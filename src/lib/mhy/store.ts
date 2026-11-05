@@ -29,6 +29,19 @@ export type Profile = {
 
 export type StudyPosition = { mabhas: number; bandId: number | null; kind: "regulation" | "lesson"; at: number };
 
+/** نیمه‌تمامِ آزمون — در همان لحظهٔ انتخاب ذخیره می‌شود تا قطع‌شدن اپ/بستن برگه، آزمون را نابود نکند (شکاف ۲ بریف) */
+export type ExamDraft = {
+  qids: number[];
+  mode: "OFFICIAL" | "QUICK" | "CUSTOM" | "COMPREHENSIVE";
+  title: string;
+  durationMin: number;
+  startedAt: number;
+  selections: Record<number, number>;
+  marked: number[];
+  idx: number;
+  savedAt: number;
+};
+
 type MhyState = {
   theme: "light" | "dark";
   profile: Profile;
@@ -42,6 +55,9 @@ type MhyState = {
   officialSessionsSeen: string[];
   reported: number[]; // question ids flagged for issue report
   license: { token: string | null; activatedAt: number | null };
+  examDraft: ExamDraft | null;
+  /** تعداد دفعات پاسخ نادرست به هر سؤال — پایهٔ «سؤالات دام‌دار» (بیش از یک‌بار غلط) */
+  wrongCounts: Record<number, number>;
 
   setTheme: (t: "light" | "dark") => void;
   completeOnboarding: (p: Partial<Profile>) => void;
@@ -55,6 +71,7 @@ type MhyState = {
   markSessionSeen: (s: string) => void;
   reportQuestion: (qid: number) => void;
   activateLicense: (token: string) => void;
+  setExamDraft: (d: ExamDraft | null) => void;
   resetAll: () => void;
 };
 
@@ -84,6 +101,8 @@ export const useMhy = create<MhyState>()(
       officialSessionsSeen: [],
       reported: [],
       license: { token: null, activatedAt: null },
+      examDraft: null,
+      wrongCounts: {},
 
       setTheme: (t) => set({ theme: t }),
       completeOnboarding: (p) => set((st) => ({ profile: { ...st.profile, ...p, onboarded: true } })),
@@ -93,6 +112,8 @@ export const useMhy = create<MhyState>()(
           answers: { ...st.answers, [qid]: { choice, correct, at: Date.now() } },
           mistakes:
             correct === false && !st.mistakes.includes(qid) ? [qid, ...st.mistakes].slice(0, 500) : st.mistakes,
+          wrongCounts:
+            correct === false ? { ...st.wrongCounts, [qid]: (st.wrongCounts[qid] ?? 0) + 1 } : st.wrongCounts,
         })),
       toggleBookmark: (qid) =>
         set((st) => ({
@@ -114,6 +135,7 @@ export const useMhy = create<MhyState>()(
       reportQuestion: (qid) =>
         set((st) => ({ reported: st.reported.includes(qid) ? st.reported : [...st.reported, qid] })),
       activateLicense: (token) => set({ license: { token, activatedAt: Date.now() } }),
+      setExamDraft: (d) => set({ examDraft: d }),
       resetAll: () =>
         set((st) => ({
           profile: { ...emptyProfile },
@@ -126,11 +148,12 @@ export const useMhy = create<MhyState>()(
           studiedBands: [],
           officialSessionsSeen: [],
           reported: [],
+          wrongCounts: {},
         })),
     }),
     {
       name: "mhy-v2-state",
-      version: 1,
+      version: 2,
       // ── v0 → v1 migration: scalar competency → multi-select competencies (§9.3/§32.6) ──
       migrate: (persisted, version) => {
         const p = (persisted ?? {}) as Record<string, unknown>;
@@ -156,6 +179,11 @@ export const useMhy = create<MhyState>()(
           profile.activeCompetency = legacyCompetency;
           profile.onboarded = Boolean(profile.onboarded);
           p.profile = profile;
+        }
+        if (version < 2) {
+          // v1 → v2: exam autosave draft (شکاف ۲ — بازیابی آزمون ناتمام)
+          if (p.examDraft === undefined) p.examDraft = null;
+          if (p.wrongCounts === undefined) p.wrongCounts = {};
         }
         return p as MhyState;
       },
