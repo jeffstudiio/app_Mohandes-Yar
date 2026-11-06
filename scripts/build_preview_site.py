@@ -17,13 +17,13 @@ for f in (SRC / "fonts").glob("*.ttf"):
     shutil.copy(f, DST / "fonts" / f.name)
 
 # 2) interactive pages (rewrite font path ../fonts -> fonts)
-for dk in "abcde":
-    html = (SRC / "html" / f"dir-{dk}.html").read_text(encoding="utf-8")
+for f in list((SRC / "html").glob("dir-?.html")) + [SRC / "html" / "glass-next.html"]:
+    html = f.read_text(encoding="utf-8")
     html = html.replace("../fonts/", "fonts/")
-    (DST / f"dir-{dk}.html").write_text(html, encoding="utf-8")
+    (DST / f.name).write_text(html, encoding="utf-8")
 
-# 3) PNGs + zip
-for name in ["00-overview.png", "dir-a.png", "dir-b.png", "dir-c.png", "dir-d.png", "dir-e.png"]:
+# 2b) PNGs + zip
+for name in ["00-overview.png", "glass-next.png", "dir-a.png", "dir-b.png", "dir-c.png", "dir-d.png", "dir-e.png"]:
     shutil.copy(SRC / name, DST / name)
 shutil.copy(ROOT / "download" / "design-proposals.zip", DST / "design-proposals.zip")
 
@@ -34,7 +34,11 @@ META = {
     "d": ("کارگاه صنعتی", "گرافیت + مسی · نوار هشدار · تیز و مکانیکی"),
     "e": ("مهِ سبز", "روشن و شیشه‌ای · گرادیان نرم · کارت‌های شناور"),
 }
-cards = ""
+cards = f"""
+    <a class="card glow" href="glass-next.html">
+      <img src="glass-next.png" alt="Glass 2.0">
+      <div class="lab"><div class="row"><b>Glass 2.0 — نسل بعد (تیره + روشن) <span class="badge-n">جدید ⭐</span></b><span class="btn">نمایش تعاملی ↗</span></div><span class="sub">شیشهٔ چندلایه · ناوبری زنده · تایمر واقعی · نمودار واکنش‌گرا</span></div>
+    </a>"""
 for i, dk in enumerate("abcde", 1):
     n, s = META[dk]
     cards += f"""
@@ -65,6 +69,8 @@ h1{{font-size:24px;font-weight:800}}
 .row{{display:flex;justify-content:space-between;align-items:center;gap:8px}}
 .row b{{font-size:14px}} .sub{{font-size:11px;margin:0}}
 .btn{{font-size:11px;color:#34D399;border:1px solid #1E3A2F;background:#0F1B15;border-radius:999px;padding:5px 10px;white-space:nowrap}}
+.badge-n{{font-size:9px;color:#FBBF24;border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.12);border-radius:99px;padding:2px 8px;margin-right:6px}}
+.card.glow{{border-color:rgba(52,211,153,.45);box-shadow:0 0 30px rgba(52,211,153,.12)}}
 .dl{{display:inline-flex;align-items:center;gap:8px;margin-top:22px;background:#34D399;color:#04160D;font-weight:800;font-size:13px;border-radius:12px;padding:11px 18px;text-decoration:none}}
 .note{{margin-top:14px;font-size:11.5px;color:#7A828C;border:1px dashed #2A2F36;border-radius:10px;padding:10px 14px;line-height:2}}
 </style></head><body>
