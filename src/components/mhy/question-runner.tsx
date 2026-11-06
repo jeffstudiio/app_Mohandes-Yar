@@ -23,6 +23,10 @@ import {
 
 type RelatedQ = { id: number; text: string; sourceType: string; examSession: string | null; topic: string; mabhas: number | null };
 
+/* حروف گزینه‌ها — همان نشان ماکاپ تأییدشده (الف/ب/ج/د) */
+const CHOICE_LETTERS = ["الف", "ب", "ج", "د", "هـ", "و"];
+export const choiceLetter = (i: number) => CHOICE_LETTERS[i] ?? faNum(i + 1);
+
 export type RunnerMode = "practice" | "official-exam";
 
 export function QuestionRunner({
@@ -152,7 +156,7 @@ export function QuestionRunner({
                 }}
               >
                 <span
-                  className="num flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-[12px] font-bold transition-colors"
+                  className="flex h-7 min-w-7 shrink-0 items-center justify-center rounded-lg border px-1.5 text-[11px] font-bold transition-colors"
                   style={{
                     borderColor: chipBg === "transparent" ? chipFg : "transparent",
                     color: chipFg,
@@ -160,7 +164,7 @@ export function QuestionRunner({
                     boxShadow: isPicked && !showState ? "0 0 12px var(--glow1)" : undefined,
                   }}
                 >
-                  {faNum(i + 1)}
+                  {choiceLetter(i)}
                 </span>
                 <span className="flex-1 text-[14px] leading-7" style={{ color: "var(--foreground)" }}>
                   <BidiText text={opt} />
@@ -186,7 +190,7 @@ export function QuestionRunner({
               </span>
               <p className="num text-[13px] font-bold" style={{ color: picked === correct ? "var(--success)" : "var(--danger)" }}>
                 {picked === correct ? "پاسخ درست" : "پاسخ نادرست"}
-                {correct != null && question.choices[correct] ? ` — گزینه ${faNum(correct + 1)}` : " — کلید در دسترس نیست"}
+                {correct != null && question.choices[correct] ? ` — گزینه ${choiceLetter(correct)}` : " — کلید در دسترس نیست"}
               </p>
             </div>
             {question.answerSource && (
@@ -213,7 +217,8 @@ export function QuestionRunner({
         )}
       </div>
 
-      {/* footer — next action always reachable */}
+      {/* footer — next action always reachable. در آزمون رسمی حذف می‌شود تا با ردیف عملیات آزمون دوتایی نشود */}
+      {!locked && (
       <div className="flex gap-2 border-t px-4 py-3 pb-[max(0.85rem,env(safe-area-inset-bottom))]" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
         <Btn variant="secondary" onClick={onPrev} disabled={index === 0} ariaLabel="سوال قبلی">
           <ChevronRight size={17} />
@@ -221,11 +226,12 @@ export function QuestionRunner({
         </Btn>
         <div className="flex-1">
           <Btn full onClick={onNext} disabled={mode === "practice" && !revealed && question.answer != null}>
-            {index + 1 >= total ? (mode === "official-exam" ? "پایان و تحویل" : "پایان تمرین") : "بعدی"}
+            {index + 1 >= total ? "پایان تمرین" : "بعدی"}
             <ChevronLeft size={17} />
           </Btn>
         </div>
       </div>
+      )}
     </div>
   );
 }

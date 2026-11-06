@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import type { Bootstrap } from "@/lib/mhy/server";
 import { useMhy, groupDisciplines, type DisciplineGroup } from "@/lib/mhy/store";
 import { faNum } from "@/lib/mhy/engines";
-import { Btn, DisciplineGlyph, MhyGlyph, CheckBadge, SegmentedProgress, Eyebrow } from "./ui";
+import { Btn, DisciplineGlyph, MhyGlyph, BrandHex, CheckBadge, SegmentedProgress, Eyebrow } from "./ui";
 import {
   WifiOff,
   KeyRound,
@@ -96,7 +96,7 @@ export default function Onboarding({ bootstrap, onDone }: { bootstrap: OnbBootst
           <div className="fadeup relative">
             <MhyGlyph size={170} className="absolute -inset-9 opacity-[0.07]" style={{ color: "var(--primary)" }} />
             <div className="onb-lgtile floaty">
-              <MhyGlyph size={52} />
+              <BrandHex size={54} gid="bhx-onb" />
             </div>
           </div>
 

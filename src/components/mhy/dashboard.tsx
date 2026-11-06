@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
+import type React from "react";
 import type { Bootstrap } from "@/lib/mhy/server";
-import { useMhy, mabhasTitle, competencyOfCode, DEFAULT_EXAM_1405 } from "@/lib/mhy/store";
+import { useMhy, mabhasTitle, mabhasEdition, competencyOfCode, DEFAULT_EXAM_1405 } from "@/lib/mhy/store";
 import {
   faNum,
   mabhasMastery,
@@ -16,11 +17,12 @@ import {
   ProgressRing,
   TrendChart,
   WeekStrip,
-  SegmentedProgress,
   Eyebrow,
   DisciplineGlyph,
+  BrandHex,
   Skeleton,
   MabhasCover,
+  Sparkline,
 } from "./ui";
 import type { PoolItem } from "./shell";
 import {
@@ -29,14 +31,12 @@ import {
   TrendingUp,
   TrendingDown,
   ChevronLeft,
+  Bell,
+  Zap,
+  Search,
   BookMarked,
   ClipboardList,
-  Zap,
-  Route,
-  Search,
-  Layers,
-  ArrowUpRight,
-  ArrowDownRight,
+  Flame,
   FileWarning,
 } from "lucide-react";
 
@@ -54,8 +54,6 @@ export type Nav = {
 
 type MajorOf = (qid: number) => string | null;
 
-const REGULATION_MABHAS_TOTAL = 22;
-
 export default function Dashboard({
   bootstrap,
   pool,
@@ -65,7 +63,7 @@ export default function Dashboard({
   pool: (QLite & { major?: string })[];
   nav: Nav;
 }) {
-  const { profile, answers, mistakes, lastStudy, attempts, wrongCounts, requestPracticeMabhas } = useMhy();
+  const { profile, answers, mistakes, lastStudy, attempts, wrongCounts } = useMhy();
 
   const majorOf: MajorOf = useMemo(() => {
     const map = new Map<number, string>();
@@ -87,7 +85,7 @@ export default function Dashboard({
   const answeredCount = Object.values(answers).filter((a) => a.choice !== null).length;
   // سؤالات دام‌دار — بیش از یک‌بار پاسخ نادرست (شکاف ۶ بریف)
   const trapQids = useMemo(
-    () => Object.entries(wrongCounts).filter(([, c]) => c >= 2).map(([q, ]) => Number(q)),
+    () => Object.entries(wrongCounts).filter(([, c]) => c >= 2).map(([q]) => Number(q)),
     [wrongCounts]
   );
   const accuracyAll = useMemo(() => {
@@ -149,6 +147,20 @@ export default function Dashboard({
     return { series: valid.length >= 2 ? series.map((v) => (v < 0 ? lastValid ?? 0 : v)) : [], last: lastValid, delta };
   }, [answers]);
 
+  // ── 7-day activity histogram — for the «تمرین‌ها» sparkline ──
+  const dailyCounts = useMemo(() => {
+    const DAY = 86400000;
+    const now = Date.now();
+    const buckets = new Array(7).fill(0);
+    for (const a of Object.values(answers)) {
+      if (a.choice === null) continue;
+      const age = now - a.at;
+      if (age > 7 * DAY) continue;
+      buckets[Math.min(6, Math.floor((7 * DAY - age) / DAY))]++;
+    }
+    return buckets;
+  }, [answers]);
+
   // ── week adherence — real study days from answer timestamps (Jalali via Intl) ──
   const week = useMemo(() => {
     const DAY = 86400000;
@@ -192,117 +204,194 @@ export default function Dashboard({
 
   const hour = new Date().getHours();
   const greeting = hour < 5 ? "شب‌زنده‌داری" : hour < 12 ? "صبح بخیر" : hour < 17 ? "بعدازظهر بخیر" : "شب بخیر";
-  const comps = profile.competencies ?? [];
   const dateLabel = useMemo(() => new Intl.DateTimeFormat("fa-IR", { weekday: "long", day: "numeric", month: "long" }).format(new Date()), []);
   const doneDays = week.filter((d) => d.done).length;
 
   const trendMax = trend.series.length ? Math.max(...trend.series) : 0;
   const trendMaxIdx = trend.series.indexOf(trendMax);
 
+  /* ── HERO — ادامهٔ مطالعه (نسخهٔ تأییدشده: حلقه + نوار + دکمهٔ براق) ── */
+  const heroMabhas = lastStudy?.mabhas ?? 9;
+  const heroMs = mastery[heroMabhas];
+  const heroPct = heroMs ? heroMs.mastery : Math.round(readiness * 0.68);
+  const mabhasMeta = bootstrap?.mabhasIndex.find((x) => x.mabhas === heroMabhas);
+
   return (
     <div className="phone-scroll flex-1 overflow-y-auto pb-6 screen-in">
-      {/* ── L0 · greeting — composition head, not a card ── */}
-      <header
-        className="blueprint-grid relative px-5 pb-4 pt-5"
-        style={{ maskImage: "linear-gradient(180deg, black 55%, transparent 100%)", WebkitMaskImage: "linear-gradient(180deg, black 55%, transparent 100%)" }}
-      >
-        <Eyebrow tone="accent">{dateLabel}</Eyebrow>
-        <p className="mt-2 t-caption font-bold" style={{ color: "var(--muted-foreground)" }}>
-          {greeting}
-          {profile.name ? `، ${profile.name}` : ""}
-        </p>
-        <h1 className="t-title grad-txt mt-0.5 flex items-center gap-2">
-          {profile.disciplineTitle ?? "رشته انتخاب نشده"}
-          {profile.disciplineGroup && (
-            <span style={{ color: "var(--primary)" }}>
-              <DisciplineGlyph code={profile.disciplineGroup} size={20} />
-            </span>
+      {/* ═══ app-head — header of the approved V2: logo tile + title/sub + bell + discipline badge ═══ */}
+      <header className="flex items-center gap-3 px-4 pb-2 pt-4" aria-label="سربرگ مهندس‌یار">
+        <span
+          className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[13px]"
+          style={{
+            color: "var(--primary)",
+            background: "var(--surface)",
+            border: "1px solid var(--border-strong)",
+            boxShadow: "0 0 18px var(--glow1)",
+            backdropFilter: "blur(12px)",
+            WebkitBackdropFilter: "blur(12px)",
+          }}
+          aria-hidden
+        >
+          <BrandHex size={22} gid="bhx-home" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <b className="block text-[15.5px] font-extrabold leading-5" style={{ color: "var(--foreground)" }}>
+            مهندس‌یار
+          </b>
+          <span className="block truncate text-[10.5px] leading-4" style={{ color: "var(--faint)" }}>
+            {greeting}
+            {profile.name ? `، ${profile.name}` : ""} · {dateLabel}
+          </span>
+        </div>
+        <button
+          onClick={() => nav.go("practice")}
+          aria-label={trapQids.length ? `${faNum(trapQids.length)} سؤال دام‌دار برای مرور` : "اعلان‌ها — موردی نیست"}
+          className="press relative flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[13px]"
+          style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--muted-foreground)" }}
+        >
+          <Bell size={17} strokeWidth={1.9} />
+          {trapQids.length > 0 && (
+            <span
+              aria-hidden
+              className="absolute left-2 top-2 h-[7px] w-[7px] rounded-full"
+              style={{ background: "var(--rose)", boxShadow: "0 0 0 3px var(--card), 0 0 10px var(--rose)" }}
+            />
           )}
-        </h1>
-        {comps.length > 0 && (
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
-            {comps.map((c) => {
-              const active = profile.activeCompetency === c;
-              return (
-                <span
-                  key={c}
-                  className="rounded-full border px-2.5 py-1 text-[10px] font-bold"
-                  style={
-                    active
-                      ? { borderColor: "var(--primary)", background: "var(--primary-soft)", color: "var(--primary)" }
-                      : { borderColor: "var(--border)", color: "var(--muted-foreground)" }
-                  }
-                >
-                  {competencyOfCode(bootstrap?.disciplines, c)}
-                </span>
-              );
-            })}
-          </div>
-        )}
+        </button>
+        <span
+          className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[13px]"
+          title={profile.disciplineTitle ?? undefined}
+          style={{ color: "var(--primary)", background: "var(--surface)", border: "1px solid var(--border)" }}
+          aria-label={profile.disciplineTitle ?? "رشته"}
+        >
+          <DisciplineGlyph code={profile.disciplineGroup ?? ""} size={19} />
+        </span>
       </header>
 
       <div className="px-4">
-        {/* ── L2 · WOW#1 — target exam countdown: live روز/ساعت/دقیقه/ثانیه (user spec) ── */}
-        <ExamCountdown
-          target={profile.targetExamDate ?? DEFAULT_EXAM_1405.at}
-          title={profile.targetExamDate ? profile.targetExam ?? DEFAULT_EXAM_1405.title : DEFAULT_EXAM_1405.title}
-        />
-
-        {/* ── L3 · readiness state — inline composition, no card ── */}
-        <section className="mt-5" aria-label="وضعیت آمادگی">
+        {/* ═══ HERO card — همان کارت قهرمانِ نسخهٔ تأییدشده ═══ */}
+        <section
+          className="gcard mt-1.5 overflow-hidden p-4"
+          style={{ borderRadius: "1.4rem" }}
+          aria-label="ادامهٔ مطالعه"
+        >
           <div className="flex items-center justify-between">
-            <Eyebrow>وضعیت آمادگی</Eyebrow>
-            <span className="t-meta num" style={{ color: "var(--muted-foreground)" }}>
-              {faNum(answeredCount)} پاسخ ثبت‌شده
+            <Eyebrow tone="accent">ادامهٔ مطالعه</Eyebrow>
+            <span className="num t-meta" style={{ color: "var(--faint)" }}>
+              مبحث {faNum(heroMabhas)} · {mabhasEdition(heroMabhas) ?? "مقررات ملی"}
             </span>
           </div>
-          <div className="mt-3 flex items-center gap-4">
-            <ProgressRing pct={readiness} size={92} strokeWidth={8} label="آمادگی" />
-            <div className="min-w-0 flex-1 space-y-2">
-              {strong && (
-                <div className="flex items-center gap-2">
-                  <TrendingUp size={15} style={{ color: "var(--primary)" }} />
-                  <p className="t-caption flex-1 truncate font-bold" style={{ color: "var(--foreground)" }}>
-                    {mabhasTitle(strong.m)}
-                  </p>
-                  <span className="num text-[11px] font-extrabold" style={{ color: "var(--primary)" }}>
-                    ٪{faNum(strong.accPct)}
-                  </span>
-                </div>
-              )}
-              {weak && weak.m !== strong?.m && (
-                <div className="flex items-center gap-2">
-                  <TrendingDown size={15} style={{ color: "var(--danger)" }} />
-                  <p className="t-caption flex-1 truncate font-bold" style={{ color: "var(--foreground)" }}>
-                    {mabhasTitle(weak.m)}
-                  </p>
-                  <span className="num text-[11px] font-extrabold" style={{ color: "var(--danger)" }}>
-                    ٪{faNum(weak.accPct)}
-                  </span>
-                </div>
-              )}
-              <div className="construction !border-solid" />
-              <div className="flex items-stretch">
-                {[
-                  { v: accuracyAll === null ? "—" : `٪${faNum(accuracyAll)}`, l: "دقت کل" },
-                  { v: faNum(answeredCount), l: "پاسخ" },
-                  { v: faNum(streak), l: "روز پیوسته" },
-                ].map((x, i) => (
-                  <div key={x.l} className={`flex-1 text-center ${i > 0 ? "border-r" : ""}`} style={{ borderColor: "var(--border)" }}>
-                    <p className="t-kpi num" style={{ fontSize: 16, color: "var(--foreground)" }}>
-                      {x.v}
-                    </p>
-                    <p className="t-meta mt-0.5" style={{ color: "var(--muted-foreground)" }}>
-                      {x.l}
-                    </p>
-                  </div>
-                ))}
-              </div>
+          <div className="mt-2 flex items-center gap-4">
+            <div className="min-w-0 flex-1">
+              <b className="block text-[15.5px] font-extrabold leading-6" style={{ color: "var(--foreground)" }}>
+                {mabhasTitle(heroMabhas)}
+              </b>
+              <p className="t-caption mt-1 leading-5" style={{ color: "var(--muted-foreground)" }}>
+                {lastStudy ? (lastStudy.kind === "lesson" ? "درسنامهٔ جامع" : "متن بندهای مقررات") : "پیشنهاد برنامهٔ امروز"}
+                {mabhasMeta ? ` · ${faNum(mabhasMeta.bands)} بند` : ""}
+              </p>
             </div>
+            <ProgressRing pct={heroPct} size={88} strokeWidth={9} label="تسلط" />
+          </div>
+          <div className="mt-3" aria-hidden>
+            <div className="h-[7px] overflow-hidden rounded-full" style={{ background: "var(--muted)", border: "1px solid var(--border)" }}>
+              <div
+                className="barfill h-full rounded-full"
+                style={{ width: `${heroPct}%`, background: "linear-gradient(270deg, var(--primary-strong), var(--primary))", boxShadow: "0 0 10px var(--glow1)" }}
+              />
+            </div>
+            <div className="mt-1.5 flex items-center justify-between">
+              <span className="num t-meta" style={{ color: "var(--primary)", fontWeight: 700 }}>
+                ٪{faNum(heroPct)} تسلط
+              </span>
+              <span className="t-meta" style={{ color: "var(--faint)" }}>
+                {heroMs ? `${faNum(heroMs.attempts)} تمرین ثبت‌شده` : "هنوز تمرینی ثبت نشده"}
+              </span>
+            </div>
+          </div>
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <button
+              onClick={() => (lastStudy ? nav.resumeStudy() : nav.startMabhasStudy(heroMabhas))}
+              className="btn-sheen press flex h-[42px] items-center justify-center gap-1.5 rounded-2xl px-5 text-[13.5px] font-bold"
+              style={{ background: "var(--grad-hero)", color: "var(--primary-foreground)", boxShadow: "0 12px 28px var(--glow1), inset 0 1px 0 rgba(255,255,255,.35)" }}
+              aria-label="ادامه مبحث"
+            >
+              ادامه مبحث
+              <ChevronLeft size={16} />
+            </button>
+            <span className="t-meta" style={{ color: "var(--faint)" }}>
+              {mabhasMeta?.questions ? `${faNum(mabhasMeta.questions)} سؤال واقعی` : "کتاب مباحث"}
+            </span>
           </div>
         </section>
 
-        {/* ── L4 · week adherence ── */}
+        {/* ═══ شمارش زندهٔ آزمون — خواستهٔ صریح کاربر، به سبک شیشه‌ای V2 ═══ */}
+        <div className="mt-3">
+          <ExamCountdown
+            target={profile.targetExamDate ?? DEFAULT_EXAM_1405.at}
+            title={profile.targetExamDate ? profile.targetExam ?? DEFAULT_EXAM_1405.title : DEFAULT_EXAM_1405.title}
+          />
+        </div>
+
+        {/* ═══ quick actions — ردیف سه‌تاییِ نسخهٔ تأییدشده ═══ */}
+        <div className="mt-3 grid grid-cols-3 gap-2" aria-label="اقدامات سریع">
+          <button
+            onClick={() => nav.startQuickExam(10)}
+            className="btn-sheen press flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-[18px] text-[11.5px] font-extrabold"
+            style={{ background: "var(--grad-hero)", color: "var(--primary-foreground)", boxShadow: "0 12px 28px var(--glow1)" }}
+            aria-label="آزمون سریع ۱۰ سؤالی"
+          >
+            <Zap size={19} strokeWidth={2.1} />
+            آزمون سریع
+          </button>
+          <button
+            onClick={nav.openSearch}
+            className="press flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-[18px] border text-[11.5px] font-bold"
+            style={{ background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground)" }}
+            aria-label="جست‌وجو در قوانین"
+          >
+            <Search size={19} strokeWidth={1.9} style={{ color: "var(--primary)" }} />
+            جست‌وجو در قوانین
+          </button>
+          <button
+            onClick={nav.openRoadmap}
+            className="press flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-[18px] border text-[11.5px] font-bold"
+            style={{ background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground)" }}
+            aria-label="کتاب مباحث"
+          >
+            <BookMarked size={19} strokeWidth={1.9} style={{ color: "var(--primary)" }} />
+            کتاب مباحث
+          </button>
+        </div>
+
+        {/* ═══ ۳ کارت آمار کوچک با اسپارک‌لاین زنده — امضای نسخهٔ تأییدشده ═══ */}
+        <div className="mt-2 grid grid-cols-3 gap-2" aria-label="آمار هفته">
+          {[
+            { label: "دقت پاسخ", icon: Target, v: accuracyAll === null ? "—" : `٪${faNum(accuracyAll)}`, spark: trend.series.length >= 2 ? trend.series : dailyCounts },
+            { label: "روز پیوسته", icon: Flame, v: faNum(streak), spark: week.map((d) => (d.done ? 100 : 8)) },
+            { label: "تمرین‌ها", icon: ClipboardList, v: faNum(answeredCount), spark: dailyCounts },
+          ].map(({ label, icon: Icon, v, spark }) => (
+            <div
+              key={label}
+              className="gcard overflow-hidden p-2.5"
+              style={{ borderRadius: "1rem" }}
+              aria-label={label}
+            >
+              <span className="flex items-center gap-1 t-meta" style={{ color: "var(--faint)" }}>
+                <Icon size={11} style={{ color: "var(--primary)" }} aria-hidden />
+                {label}
+              </span>
+              <b className="num mt-1 block text-[19px] font-extrabold leading-6" style={{ color: "var(--foreground)" }}>
+                {v}
+              </b>
+              <span className="mt-1 block" aria-hidden>
+                <Sparkline data={spark} width={104} height={24} ariaLabel="" />
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {/* ═══ پیوستگی هفته ═══ */}
         <section className="mt-5" aria-label="پیوستگی مطالعه هفته">
           <div className="flex items-center justify-between">
             <Eyebrow>پیوستگی هفته</Eyebrow>
@@ -315,7 +404,85 @@ export default function Dashboard({
           </div>
         </section>
 
-        {/* ── L5 · continue studying — the reading object itself (§21/§26) ── */}
+        {/* ═══ برنامهٔ امروز — کارت شیشه‌ای با آیتم‌های واقعی ═══ */}
+        <section
+          className="gcard mt-5 p-4"
+          style={{ borderRadius: "1.3rem" }}
+          aria-label="برنامه امروز"
+        >
+          <div className="flex items-center gap-3">
+            <span
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+              style={{ background: "var(--primary-soft)", color: "var(--primary)", boxShadow: "0 0 14px var(--glow1)" }}
+              aria-hidden
+            >
+              <Flame size={17} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <b className="block text-[13.5px] font-extrabold" style={{ color: "var(--foreground)" }}>
+                {doneToday >= todayQs ? "برنامهٔ امروز کامل شد" : "برنامهٔ امروز آماده است"}
+              </b>
+              <p className="num t-meta mt-0.5" style={{ color: "var(--muted-foreground)" }}>
+                {faNum(todayQs)} سؤال هدف · {plan.items.length} گام
+              </p>
+            </div>
+            <button
+              onClick={() => {
+                const first = plan.items[0];
+                if (!first) return;
+                if (first.kind === "study" && first.mabhas != null) nav.startMabhasStudy(first.mabhas);
+                else if (first.kind === "practice") nav.startMabhasPractice(first.mabhas ?? 0);
+                else if (first.kind === "review") nav.go("practice");
+                else nav.go("exam");
+              }}
+              className="press shrink-0 rounded-full px-3.5 py-2 text-[11px] font-extrabold"
+              style={{ background: "var(--primary-soft)", color: "var(--primary)", border: "1px solid var(--primary)" }}
+              aria-label="شروع برنامه امروز"
+            >
+              شروع کن
+            </button>
+          </div>
+          <div className="mt-1 divide-y" style={{ borderColor: "var(--border)" }}>
+            {plan.items.map((it, i) => (
+              <button
+                key={i}
+                onClick={() =>
+                  it.kind === "study" && it.mabhas != null
+                    ? nav.startMabhasStudy(it.mabhas)
+                    : it.kind === "practice"
+                      ? nav.startMabhasPractice(it.mabhas ?? 0)
+                      : it.kind === "review"
+                        ? nav.go("practice")
+                        : nav.go("exam")
+                }
+                className="press flex min-h-[50px] w-full items-center gap-2.5 py-2.5 text-right"
+              >
+                <span
+                  className="num flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold"
+                  style={{
+                    background: it.kind === "review" ? "var(--warning-soft)" : it.kind === "study" ? "var(--primary-soft)" : "var(--muted)",
+                    color: it.kind === "review" ? "var(--warning)" : it.kind === "study" ? "var(--primary)" : "var(--muted-foreground)",
+                  }}
+                >
+                  {faNum(i + 1)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] font-bold" style={{ color: "var(--foreground)" }}>
+                    {it.label}
+                    {it.count ? ` · ${faNum(it.count)} سؤال` : ""}
+                  </p>
+                  <p className="t-meta truncate" style={{ color: "var(--muted-foreground)" }}>
+                    {it.detail}
+                  </p>
+                </div>
+                <ChevronLeft size={15} style={{ color: "var(--muted-foreground)" }} />
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* ═══ در حال خواندن — جلد واقعی مبحث ═══ */}
+        <SectionHeader title="در حال خواندن" action="کتاب مباحث" onAction={nav.openRoadmap} />
         {lastStudy ? (
           <MabhasCover
             mabhas={lastStudy.mabhas}
@@ -345,11 +512,11 @@ export default function Dashboard({
           />
         ) : (
           <MabhasCover
-            mabhas={1}
+            mabhas={heroMabhas}
             variant="hero"
             className="mt-1"
-            onClick={() => nav.startMabhasStudy(1)}
-            ariaLabel="شروع مطالعه مقررات از مبحث ۱"
+            onClick={() => nav.startMabhasStudy(heroMabhas)}
+            ariaLabel="شروع مطالعه مقررات"
             badge={
               <span
                 className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-extrabold"
@@ -359,110 +526,56 @@ export default function Dashboard({
                 شروع مطالعه
               </span>
             }
-            title={mabhasTitle(1)}
+            title={mabhasTitle(heroMabhas)}
             meta={
               <>
-                متن بندها · {faNum(bootstrap?.mabhasIndex.find((x) => x.mabhas === 1)?.questions ?? 0)} سؤال واقعی
+                متن بندها · {faNum(mabhasMeta?.questions ?? 0)} سؤال واقعی
               </>
             }
           />
         )}
 
-        {/* ── L6 · today — dense rows, no card ── */}
-        <section className="mt-6" aria-label="برنامه امروز">
-          <div className="mb-1.5 flex items-center justify-between">
-            <Eyebrow>برنامه امروز</Eyebrow>
-            <span
-              className="num inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold"
-              style={{
-                background: doneToday >= todayQs ? "var(--success-soft)" : "var(--primary-soft)",
-                color: doneToday >= todayQs ? "var(--success)" : "var(--primary)",
-              }}
-            >
-              <Target size={11} />
-              {doneToday >= todayQs ? "کامل شد" : `${faNum(doneToday)} از ${faNum(todayQs)}`}
-            </span>
-          </div>
-          <div className="divide-y" style={{ borderColor: "var(--border)" }}>
-            {plan.items.map((it, i) => (
-              <button
-                key={i}
-                onClick={() =>
-                  it.kind === "study" && it.mabhas != null
-                    ? nav.startMabhasStudy(it.mabhas)
-                    : it.kind === "practice"
-                      ? nav.startMabhasPractice(it.mabhas ?? 0)
-                      : it.kind === "review"
-                        ? nav.go("practice")
-                        : nav.go("exam")
-                }
-                className="press flex min-h-[52px] w-full items-center gap-2.5 py-2.5 text-right"
-              >
-                <span
-                  className="num flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold"
-                  style={{
-                    background: it.kind === "review" ? "var(--warning-soft)" : it.kind === "study" ? "var(--primary-soft)" : "var(--muted)",
-                    color: it.kind === "review" ? "var(--warning)" : it.kind === "study" ? "var(--primary)" : "var(--muted-foreground)",
-                  }}
-                >
-                  {faNum(i + 1)}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-bold" style={{ color: "var(--foreground)" }}>
-                    {it.label}
-                    {it.count ? ` · ${faNum(it.count)} سؤال` : ""}
-                  </p>
-                  <p className="t-meta truncate" style={{ color: "var(--muted-foreground)" }}>
-                    {it.detail}
-                  </p>
-                </div>
-                <ChevronLeft size={15} style={{ color: "var(--muted-foreground)" }} />
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {/* ── L7 · performance insight — chart with a message ── */}
+        {/* ═══ روند عملکرد ═══ */}
         {trend.series.length >= 2 && (
           <section className="mt-6" aria-label="روند عملکرد">
             <Eyebrow>عملکرد هفته اخیر</Eyebrow>
-            <div className="mt-2">
+            <div className="gcard mt-2 p-3.5" style={{ borderRadius: "1.2rem" }}>
               <TrendChart
                 data={trend.series}
                 ariaLabel="روند دقت هفته اخیر"
                 callout={{ index: trendMaxIdx, label: `٪${faNum(trendMax)}` }}
               />
+              <p className="t-body-sm mt-1.5" style={{ color: "var(--foreground)" }}>
+                {trend.delta !== null ? (
+                  <>
+                    {trend.delta >= 0 ? "این هفته دقتت بهتر شده" : "دقت هفته اخیر کمی افت کرده"} —{" "}
+                    <b className="num" style={{ color: trend.delta >= 0 ? "var(--primary)" : "var(--danger)" }}>
+                      {trend.delta >= 0 ? "+" : "−"}
+                      {faNum(Math.abs(trend.delta))}٪
+                    </b>{" "}
+                    نسبت به روزهای قبل.
+                  </>
+                ) : (
+                  <>
+                    دقت روزهای اخیر{" "}
+                    <b className="num" style={{ color: "var(--primary)" }}>
+                      ٪{faNum(trend.last ?? 0)}
+                    </b>{" "}
+                    است؛ با ادامه برنامه امروز، روند کامل رسم می‌شود.
+                  </>
+                )}
+              </p>
             </div>
-            <p className="t-body-sm mt-1.5" style={{ color: "var(--foreground)" }}>
-              {trend.delta !== null ? (
-                <>
-                  {trend.delta >= 0 ? "این هفته دقتت بهتر شده" : "دقت هفته اخیر کمی افت کرده"} —{" "}
-                  <b className="num" style={{ color: trend.delta >= 0 ? "var(--primary)" : "var(--danger)" }}>
-                    {trend.delta >= 0 ? "+" : "−"}
-                    {faNum(Math.abs(trend.delta))}٪
-                  </b>{" "}
-                  نسبت به روزهای قبل.
-                </>
-              ) : (
-                <>
-                  دقت روزهای اخیر{" "}
-                  <b className="num" style={{ color: "var(--primary)" }}>
-                    ٪{faNum(trend.last ?? 0)}
-                  </b>{" "}
-                  است؛ با ادامه برنامه امروز، روند کامل رسم می‌شود.
-                </>
-              )}
-            </p>
           </section>
         )}
 
-        {/* ── L7.5 · trap questions — دام‌دارها (شکاف ۶ بریف) ── */}
+        {/* ═══ سؤالات دام‌دار ═══ */}
         {trapQids.length > 0 && (
           <section className="mt-5" aria-label="سؤالات دام‌دار">
             <button
               onClick={() => nav.go("practice")}
-              className="press flex w-full items-center gap-3 rounded-2xl border p-3.5 text-right"
-              style={{ background: "var(--card)", borderColor: "var(--border)" }}
+              className="gcard press flex w-full items-center gap-3 p-3.5 text-right"
+              style={{ borderRadius: "1.2rem" }}
               aria-label="مرور سؤالات دام‌دار"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ background: "var(--warning-soft)", color: "var(--warning)" }}>
@@ -479,13 +592,13 @@ export default function Dashboard({
           </section>
         )}
 
-        {/* ── L8 · competency progress — dense blocks with construction dividers ── */}
+        {/* ═══ پیشرفت صلاحیت‌ها ═══ */}
         {competencyRows.length > 0 && (
           <section className="mt-6" aria-label="پیشرفت صلاحیت‌ها">
             <Eyebrow>پیشرفت صلاحیت‌ها</Eyebrow>
-            <div className="mt-1 divide-y" style={{ borderColor: "var(--border)" }}>
+            <div className="gcard mt-2 divide-y p-4" style={{ borderRadius: "1.2rem", borderColor: "var(--border)" }}>
               {competencyRows.map((r) => (
-                <div key={r.code} className="py-3.5">
+                <div key={r.code} className="py-3 first:pt-0 last:pb-0">
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <p className="truncate text-[13px] font-bold" style={{ color: "var(--foreground)" }}>
                       {r.label}
@@ -499,7 +612,7 @@ export default function Dashboard({
                       className="h-full rounded-full"
                       style={{
                         width: `${r.coverage}%`,
-                        background: "var(--primary)",
+                        background: "linear-gradient(270deg, var(--primary-strong), var(--primary))",
                         transition: "width 0.6s cubic-bezier(0.2,0.8,0.2,1)",
                       }}
                     />
@@ -513,34 +626,34 @@ export default function Dashboard({
           </section>
         )}
 
-        {/* ── L9 · quick actions — quiet tiles ── */}
-        <SectionHeader title="اقدامات سریع" />
-        <div className="grid grid-cols-3 gap-2">
-          {[
-            { label: "کتابخانه فنی", icon: BookMarked, fn: () => nav.startMabhasStudy(1) },
-            { label: "سؤال سریع", icon: Zap, fn: () => nav.startQuickExam(10) },
-            { label: "آزمون‌های رسمی", icon: ClipboardList, fn: nav.openOfficialExams },
-            { label: "آزمون جامع", icon: Layers, fn: nav.openComprehensive },
-            { label: "جستجو", icon: Search, fn: nav.openSearch },
-          ].map(({ label, icon: Icon, fn }) => (
-            <button
-              key={label}
-              onClick={fn}
-              className="press flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl border"
-              style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-            >
-              <span
-                className="flex h-9 w-9 items-center justify-center rounded-xl"
-                style={{ background: "var(--primary-soft)", color: "var(--primary)", filter: "drop-shadow(0 0 8px var(--glow1))" }}
-              >
-                <Icon size={19} strokeWidth={1.9} />
-              </span>
-              <span className="text-[11px] font-bold" style={{ color: "var(--foreground)" }}>
-                {label}
-              </span>
-            </button>
-          ))}
-        </div>
+        {/* ═══ قله‌ها و نقطهٔ ضعف — قوی‌ترین/ضعیف‌ترین مبحث ═══ */}
+        {(strong || weak) && (
+          <section className="mt-6 grid grid-cols-2 gap-2" aria-label="نقاط قوت و ضعف">
+            {[
+              strong ? { icon: TrendingUp, label: "قوی‌ترین", t: mabhasTitle(strong.m), v: `٪${faNum(strong.accPct)}`, c: "var(--primary)" } : null,
+              weak && weak.m !== strong?.m ? { icon: TrendingDown, label: "نیازمند تمرین", t: mabhasTitle(weak.m), v: `٪${faNum(weak.accPct)}`, c: "var(--danger)" } : null,
+            ]
+              .filter(Boolean)
+              .map((x) => {
+                const it = x as { icon: React.ElementType; label: string; t: string; v: string; c: string };
+                const Icon = it.icon;
+                return (
+                  <div key={it.label} className="gcard p-3" style={{ borderRadius: "1rem" }}>
+                    <span className="flex items-center gap-1 t-meta" style={{ color: "var(--faint)" }}>
+                      <Icon size={12} style={{ color: it.c }} aria-hidden />
+                      {it.label}
+                    </span>
+                    <b className="mt-1.5 block truncate text-[12px] font-extrabold" style={{ color: "var(--foreground)" }} title={it.t}>
+                      {it.t}
+                    </b>
+                    <span className="num t-meta mt-0.5 block" style={{ color: it.c }}>
+                      {it.v} دقت
+                    </span>
+                  </div>
+                );
+              })}
+          </section>
+        )}
 
         {/* footer — library trust line */}
         <div className="construction mt-6" />

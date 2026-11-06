@@ -16,6 +16,7 @@ import {
   AlertCircle,
   ChevronLeft,
   Check,
+  CheckCheck,
   X,
   Flag,
   ClipboardList,
@@ -748,19 +749,37 @@ function ExamRunner({
         />
       </div>
 
-      {/* actions */}
-      <div className="flex gap-2 border-t px-4 py-3 pb-[max(0.85rem,env(safe-area-inset-bottom))]" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
-        <Btn
-          variant="secondary"
+      {/* ═══ ردیف عملیات آزمون — همان چیدمان ماکاپ: نشان/تحویل + قبلی/بعدی ═══ */}
+      <div className="flex items-center gap-2 border-t px-4 py-3 pb-[max(0.85rem,env(safe-area-inset-bottom))]" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
+        <button
           onClick={() => setMarked((s) => { const n = new Set(s); if (n.has(q.id)) n.delete(q.id); else n.add(q.id); return n; })}
-          ariaLabel="علامت‌گذاری برای بازبینی"
+          aria-label="علامت‌گذاری برای بازبینی"
+          aria-pressed={marked.has(q.id)}
+          className="press flex h-[47px] w-[47px] shrink-0 items-center justify-center rounded-2xl border"
+          style={{
+            background: marked.has(q.id) ? "var(--warning-soft)" : "var(--muted)",
+            borderColor: marked.has(q.id) ? "var(--warning)" : "var(--border)",
+            color: marked.has(q.id) ? "var(--warning)" : "var(--muted-foreground)",
+          }}
         >
-          <Flag size={16} style={{ color: marked.has(q.id) ? "var(--warning)" : undefined, fill: marked.has(q.id) ? "var(--warning)" : "none" }} />
-          نشان
+          <Flag size={17} fill={marked.has(q.id) ? "currentColor" : "none"} />
+        </button>
+        <button
+          onClick={() => setReviewOpen(true)}
+          aria-label="تحویل و مشاهده کارنامه"
+          className="press flex h-[47px] w-[47px] shrink-0 items-center justify-center rounded-2xl border"
+          style={{ background: "var(--primary-soft)", borderColor: "var(--primary)", color: "var(--primary)" }}
+        >
+          <CheckCheck size={18} />
+        </button>
+        <Btn variant="secondary" onClick={() => setIdx((i) => Math.max(0, i - 1))} disabled={idx === 0} ariaLabel="سوال قبلی">
+          قبلی
+          <ChevronLeft size={16} style={{ transform: "rotate(180deg)" }} />
         </Btn>
         <div className="flex-1">
-          <Btn full onClick={() => setReviewOpen(true)}>
-            تحویل و مشاهده کارنامه
+          <Btn full onClick={() => (idx + 1 >= questions.length ? setReviewOpen(true) : setIdx((i) => i + 1))}>
+            بعدی
+            <ChevronLeft size={17} />
           </Btn>
         </div>
       </div>

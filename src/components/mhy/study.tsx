@@ -143,12 +143,13 @@ export default function Study({
   pool,
   initialView,
   onViewConsumed,
+  nav,
 }: {
   bootstrap: Bootstrap | null;
   pool: QLite[];
   initialView: StudyView | null;
   onViewConsumed: () => void;
-  nav: { startMabhasPractice: (m: number) => void; go: (t: "dashboard" | "study" | "practice" | "exam" | "shop" | "settings") => void };
+  nav: { startMabhasPractice: (m: number) => void; go: (t: "dashboard" | "study" | "practice" | "exam" | "shop" | "settings") => void; openSearch: () => void };
 }) {
   const { lastStudy, studiedBands, recentStudies, answers } = useMhy();
   const [view, setView] = useState<StudyView>(initialView ?? { kind: "root" });
@@ -286,99 +287,82 @@ export default function Study({
     );
   }
 
-  /* ── root — the technical library: books only, zero question noise (user spec) ── */
+  /* ── root — «کتاب مباحث» نسخهٔ تأییدشده: جست‌وجو + مسیر شما + درخت دسته‌بندی ۶ گانه ── */
   const readPct = bootstrap && mabhasRegs.length ? Math.round((new Set(studiedBands).size / (bootstrap.stats.regulationBandTexts || 1)) * 100) : 0;
-  const heroM = lastStudy ?? { mabhas: mabhasRegs[0] ?? mabhasIndex[0]?.mabhas ?? 1, kind: "regulation" as const, bandId: null, at: 0 };
-  const heroIsLast = Boolean(lastStudy);
+  const touchedMabhas = Object.keys(mastery).length;
+  const libPct = mabhasIndex.length ? Math.min(100, Math.round((touchedMabhas / mabhasIndex.length) * 100)) : 0;
 
   return (
     <div className="phone-scroll flex-1 overflow-y-auto pb-8 screen-in">
-      {/* masthead — library, not a list (§16) */}
+      {/* masthead — کتاب مباحث (approved V2) */}
       <header
-        className="blueprint-grid relative px-5 pb-4 pt-5"
+        className="blueprint-grid relative px-5 pb-3 pt-5"
         style={{ maskImage: "linear-gradient(180deg, black 62%, transparent 100%)", WebkitMaskImage: "linear-gradient(180deg, black 62%, transparent 100%)" }}
       >
         <Eyebrow tone="accent">مطالعه</Eyebrow>
         <h1 className="t-title mt-1" style={{ color: "var(--foreground)" }}>
-          کتابخانه فنی
+          کتاب مباحث
         </h1>
-        <p className="t-caption mt-0.5" style={{ color: "var(--muted-foreground)" }}>
-          مقررات ملی ساختمان مثل کتاب — فهرست، فصل‌ها و بندها
+        <p className="num t-caption mt-0.5" style={{ color: "var(--muted-foreground)" }}>
+          مقررات ملی ساختمان — {faNum(mabhasIndex.length)} مبحث · {faNum(bootstrap?.stats.regulationBandTexts ?? 0)} بند واقعی
         </p>
       </header>
 
-      {/* HERO — continue reading as a reading object, not a row (§16/§22) */}
-      <div className="px-5">
-        <MabhasCover
-          mabhas={heroM.mabhas}
-          variant="hero"
-          onClick={() =>
-            setView(heroM.kind === "lesson" ? { kind: "lesson-reader", mabhas: heroM.mabhas } : { kind: "regulation-reader", mabhas: heroM.mabhas })
-          }
-          badge={
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-extrabold"
-              style={{
-                background: heroIsLast ? "var(--primary)" : "rgba(255,255,255,0.9)",
-                color: heroIsLast ? "var(--primary-foreground)" : "#10141b",
-              }}
-            >
-              <BookOpen size={11} />
-              {heroIsLast ? "ادامه مطالعه" : "شروع مطالعه"}
-            </span>
-          }
-          title={mabhasTitle(heroM.mabhas)}
-          meta={
-            <>
-              {heroM.kind === "lesson" ? "درسنامه جامع" : "متن بندها"}
-              {" · مبحث "}
-              {faNum(heroM.mabhas)}
-            </>
-          }
-        />
+      {/* search — همان فیلد جست‌وجوی ماکاپ؛ جست‌وجوی سراسری واقعی را باز می‌کند */}
+      <div className="px-4">
+        <button
+          onClick={nav.openSearch}
+          className="press flex min-h-[46px] w-full items-center gap-2.5 rounded-2xl px-4 text-right"
+          style={{
+            background: "var(--card)",
+            border: "1px solid var(--border)",
+            color: "var(--faint)",
+            backdropFilter: "blur(14px)",
+            WebkitBackdropFilter: "blur(14px)",
+          }}
+          aria-label="جست‌وجو در مباحث و قوانین"
+        >
+          <SearchIcon />
+          <span className="num flex-1 text-[12px] font-medium">
+            جست‌وجو در {faNum(mabhasIndex.length)} مبحث و کل فصل‌ها…
+          </span>
+        </button>
+
+        {/* مسیر شما در کتاب مباحث — نوار پیشرفت زنده (approved V2) */}
+        <div
+          className="gcard mt-3 flex items-center gap-3 p-3.5"
+          style={{ borderRadius: "1.1rem" }}
+          role="status"
+          aria-label={`مسیر شما در کتاب مباحث — ${faNum(touchedMabhas)} مبحث از ${faNum(mabhasIndex.length)}`}
+        >
+          <div className="min-w-0 flex-1">
+            <b className="block text-[12.5px] font-extrabold" style={{ color: "var(--foreground)" }}>
+              مسیر شما در کتاب مباحث
+            </b>
+            <div className="mt-2 h-[6px] overflow-hidden rounded-full" style={{ background: "var(--muted)", border: "1px solid var(--border)" }} aria-hidden>
+              <div
+                className="barfill h-full rounded-full"
+                style={{ width: `${libPct}%`, background: "linear-gradient(270deg, var(--primary-strong), var(--primary))", boxShadow: "0 0 10px var(--glow1)" }}
+              />
+            </div>
+          </div>
+          <b className="num shrink-0 text-[15px] font-extrabold" style={{ color: "var(--primary)" }}>
+            {faNum(touchedMabhas)} از {faNum(mabhasIndex.length)}
+          </b>
+        </div>
       </div>
 
-      {/* RAIL 1 — مباحث مقررات ملی: compact bookshelf, 4 cards per view, bidirectional (user spec) */}
-      <SectionHeader
-        title="مباحث مقررات ملی"
-        action="همه"
-        onAction={() => setView({ kind: "regulations" })}
-      />
-      <SnapRail ariaLabel="مباحث مقررات ملی — مرور افقی دوطرفه" arrows>
-        {mabhasIndex.map((mi) => (
-          <div className="rail-item" key={mi.mabhas}>
-            <MabhasCover
-              mabhas={mi.mabhas}
-              variant="mini"
-              onClick={() => setView({ kind: "regulation-reader", mabhas: mi.mabhas })}
-              ariaLabel={`مبحث ${faNum(mi.mabhas)} — ${mabhasTitle(mi.mabhas)}`}
-            />
-            <p
-              className="mt-1.5 w-[78px] truncate text-[10px] font-bold leading-4"
-              style={{ color: "var(--foreground)" }}
-              title={mabhasTitle(mi.mabhas)}
-            >
-              {mabhasTitle(mi.mabhas)}
-            </p>
-          </div>
-        ))}
-        {/* end-cap — keep browsing */}
-        <div className="rail-item flex items-center">
-          <button
-            onClick={() => setView({ kind: "regulations" })}
-            className="press flex h-[104px] w-[78px] flex-col items-center justify-center gap-1.5 rounded-2xl border"
-            style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-            aria-label="مشاهده همه مباحث"
-          >
-            <BookMarked size={17} style={{ color: "var(--primary)" }} />
-            <span className="num text-[10px] font-bold" style={{ color: "var(--muted-foreground)" }}>
-              همه
-            </span>
-          </button>
-        </div>
-      </SnapRail>
+      {/* درخت دسته‌بندی مباحث — قلب نسخهٔ تأییدشده (آکاردئون ۶ دسته با حلقهٔ تسلط) */}
+      <SectionHeader title="دسته‌بندی موضوعی" action="جلد به جلد" onAction={() => setView({ kind: "regulations" })} />
+      <section className="px-4" aria-label="دسته‌بندی موضوعی مباحث">
+        <MabhasGroups
+          mastery={mastery}
+          hasText={(m) => mabhasRegs.includes(m)}
+          onOpen={(m) => setView({ kind: "regulation-reader", mabhas: m })}
+        />
+      </section>
 
-      {/* RAIL 1.5 — اخیراً مشاهده‌شده (شکاف ۸ بریف): بازگشت یک‌ضربه‌ای */}
+      {/* مباحث اخیر — بازگشت یک‌ضربه‌ای */}
       {recentStudies.length > 1 && (
         <>
           <SectionHeader title="اخیراً مشاهده‌شده" />
@@ -407,7 +391,7 @@ export default function Study({
         </>
       )}
 
-      {/* RAIL 2 — کتاب‌های تخصصی: same rail behavior as مباحث (user spec) — 7 real books */}
+      {/* کتاب‌های تخصصی — قفسهٔ دوم کتابخانه */}
       <SectionHeader
         title="کتاب‌های تخصصی"
         action="همه"
@@ -447,7 +431,7 @@ export default function Study({
         </div>
       </SnapRail>
 
-      {/* progress — editorial visualization (§16) */}
+      {/* پیشرفت بندها — editorial visualization (§16) */}
       <section className="mt-7 px-4" aria-label="پیشرفت مطالعه">
         <div className="construction mb-4" />
         <Eyebrow>پیشرفت کتابخانه</Eyebrow>

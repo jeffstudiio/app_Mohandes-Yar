@@ -6,6 +6,7 @@ import type { Bootstrap } from "@/lib/mhy/server";
 import { api } from "@/lib/mhy/api";
 import { useMhy } from "@/lib/mhy/store";
 import { useExamRuntime } from "@/lib/mhy/exam-runtime";
+import { faNum } from "@/lib/mhy/engines";
 import type { QLite } from "@/lib/mhy/engines";
 import Onboarding from "./onboarding";
 import Dashboard, { type Nav } from "./dashboard";
@@ -185,7 +186,7 @@ export default function MhyShell() {
             pool={pool}
             initialView={studyView}
             onViewConsumed={() => setStudyView(null)}
-            nav={{ startMabhasPractice: nav.startMabhasPractice, go: (t2) => setTab(t2) }}
+            nav={{ startMabhasPractice: nav.startMabhasPractice, go: (t2) => setTab(t2), openSearch: nav.openSearch }}
           />
         );
       case "practice":
@@ -218,12 +219,13 @@ export default function MhyShell() {
       className="relative isolate flex min-h-screen w-full items-center justify-center gap-10 p-4 max-lg:p-0 lg:p-8"
       style={{ background: "var(--appbg)" }}
     >
-      {/* ═══ V2 ambient backdrop — cinematic drifting glows + masked grid + noise ═══ */}
-      <div aria-hidden className="amb-glow g1" />
-      <div aria-hidden className="amb-glow g2" />
-      <div aria-hidden className="amb-glow g3" />
-      <div aria-hidden className="gridbg" />
-      <div aria-hidden className="noise-veil" />
+      {/* ═══ V2 ambient backdrop — cinematic drifting glows + masked grid + noise.
+          فقط صحنهٔ دسکتاپ؛ روی موبایل مخفی (کلاس max-lg در CSS) ═══ */}
+      <div aria-hidden className="amb-glow g1 max-lg:hidden" />
+      <div aria-hidden className="amb-glow g2 max-lg:hidden" />
+      <div aria-hidden className="amb-glow g3 max-lg:hidden" />
+      <div aria-hidden className="gridbg max-lg:hidden" />
+      <div aria-hidden className="noise-veil max-lg:hidden" />
 
       {/* desktop side panel — product identity + trust stats (glass) */}
       <aside className="relative z-10 hidden max-w-[400px] flex-col lg:flex" aria-label="درباره مهندس‌یار V2">
@@ -240,10 +242,10 @@ export default function MhyShell() {
         </div>
         <div className="mt-5 grid grid-cols-2 gap-2.5" aria-label="آمار کتابخانه محتوا">
           {[
-            [bootstrap ? String(bootstrap.stats.questions) : "—", "سؤال واقعی"],
-            [bootstrap ? String(bootstrap.stats.official) : "—", "رسمی با هویت جلسه"],
-            [bootstrap ? String(bootstrap.stats.regulationBandTexts) : "—", "بند مقررات با متن"],
-            [bootstrap ? String(bootstrap.stats.lessons) : "—", "درسنامه جامع"],
+            [bootstrap ? faNum(bootstrap.stats.questions) : "—", "سؤال واقعی"],
+            [bootstrap ? faNum(bootstrap.stats.official) : "—", "رسمی با هویت جلسه"],
+            [bootstrap ? faNum(bootstrap.stats.regulationBandTexts) : "—", "بند مقررات با متن"],
+            [bootstrap ? faNum(bootstrap.stats.lessons) : "—", "درسنامه جامع"],
           ].map(([v, l]) => (
             <div
               key={l}
@@ -285,7 +287,7 @@ export default function MhyShell() {
           aria-label="اپ مهندس‌یار"
         >
           <div className="absolute left-1/2 top-0 z-30 hidden h-6 w-32 -translate-x-1/2 rounded-b-2xl lg:block" style={{ background: "#060a08" }} aria-hidden />
-          <div className="flex h-full flex-col">
+          <div className="app-screen flex h-full flex-col">
             {/* status bar (desktop frame chrome only) */}
             <div className="hidden items-center justify-between px-6 pb-1 pt-3 text-[11px] font-medium select-none lg:flex" style={{ background: "var(--statusbar)", color: "#c9e8d8" }}>
               <span className="num">۲۱:۴۵</span>

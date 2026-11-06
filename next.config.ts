@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
   reactStrictMode: false,
+  // حذف نشان «N» ابزار توسعه — روی UI تمام‌صفحه می‌افتاد و شبیه باگ بود
+  devIndicators: false,
 };
 
 export default nextConfig;

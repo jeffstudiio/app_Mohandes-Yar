@@ -500,7 +500,9 @@ button:hover .cover-img, button:focus-visible .cover-img { transform: scale(1.03
   100% { right: 110%; }
 }
 
-/* ambient fixed backdrop — drifting glows + masked grid + fine noise */
+/* ambient fixed backdrop — drifting glows + masked grid + fine noise.
+   فقط روی دسکتاپ (صحنهٔ قاب شیشه‌ای): روی موبایل تمام‌صفحه، این‌ها روی محتوای
+   شفاف می‌نشینند و «مه» درست می‌کنند — همان باگی که کاربر دید */
 .amb-glow {
   position: fixed;
   border-radius: 50%;
@@ -534,6 +536,14 @@ button:hover .cover-img, button:focus-visible .cover-img { transform: scale(1.03
   opacity: 0.5;
   background-image: radial-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px);
   background-size: 5px 5px;
+}
+
+/* سطح صحنهٔ داخل گوشی — مثل .p-screen ماکاپ: «مات و مدران»، نه شیشه‌ایِ رو به مه */
+.app-screen {
+  background: var(--appbg);
+}
+@media (max-width: 1023px) {
+  .amb-glow, .gridbg, .noise-veil { display: none !important; }
 }
 
 /* countdown / timer digits — gradient metal with glow */

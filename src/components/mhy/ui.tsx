@@ -826,6 +826,24 @@ export function MhyGlyph({ size = 48, className = "", style }: { size?: number; 
   );
 }
 
+/* لوگوی شش‌ضلعی برند — همان نشانِ نسخهٔ تأییدشدهٔ V2 (hexagon + م / A mark) */
+export function BrandHex({ size = 24, gid = "bhx", className = "", style }: { size?: number; gid?: string; className?: string; style?: React.CSSProperties }) {
+  return (
+    <svg viewBox="0 0 48 48" width={size} height={size} fill="none" className={className} style={style} aria-hidden>
+      <defs>
+        <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="var(--primary)" />
+          <stop offset="1" stopColor="var(--cy)" />
+        </linearGradient>
+      </defs>
+      <path d="M24 2.6 41.6 12.9v22.2L24 45.4 6.4 35.1V12.9z" stroke={`url(#${gid})`} strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M15.6 32.4 24 13.6l8.4 18.8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M19.6 27h8.8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="24" cy="32.4" r="1.9" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function OrbitSpinner({ size = 34 }: { size?: number }) {
   return (
     <svg viewBox="0 0 48 48" width={size} height={size} className="animate-spin" style={{ animationDuration: "1.1s" }} aria-hidden>
