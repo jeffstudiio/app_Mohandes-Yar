@@ -613,4 +613,118 @@ button:hover .cover-img, button:focus-visible .cover-img { transform: scale(1.03
 /* phone glass bezel (desktop frame) */
 .phone-bezel { background: var(--phbez); }
 
+/* ─── cinematic onboarding entry (V2 login scene) ─── */
+.onb-orb {
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  top: -70px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, var(--glow1), transparent 62%);
+  filter: blur(38px);
+  opacity: 0.5;
+  pointer-events: none;
+  animation: orb-pulse 5s ease-in-out infinite;
+}
+@keyframes orb-pulse {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.5; }
+  50%      { transform: translateX(-50%) scale(1.14); opacity: 0.75; }
+}
+.onb-orbits {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 320px;
+  height: 320px;
+  pointer-events: none;
+}
+.onb-orbits i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.2px dashed var(--border);
+  animation: spin360 26s linear infinite;
+}
+.onb-orbits i:nth-child(2) {
+  inset: 36px;
+  animation-duration: 18s;
+  animation-direction: reverse;
+  border-style: solid;
+  opacity: 0.5;
+}
+.onb-orbits i::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 14px var(--glow1);
+}
+.onb-orbits i:nth-child(2)::after {
+  background: var(--gold);
+  box-shadow: 0 0 12px var(--glow3);
+}
+@keyframes fadeup {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fadeup   { animation: fadeup 0.9s 0.1s both; }
+.fadeup-2 { animation: fadeup 0.9s 0.3s both; }
+.fadeup-3 { animation: fadeup 0.9s 0.55s both; }
+.fadeup-4 { animation: fadeup 0.9s 0.75s both; }
+/* glass logo tile with glow + slow float */
+.onb-lgtile {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 30px;
+  color: var(--primary);
+  background: var(--card);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.18), 0 0 46px var(--glow1);
+  position: relative;
+}
+.onb-lgtile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(150deg, var(--border-strong), var(--border) 55%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+/* feature chips row (welcome) */
+.onb-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  flex: 1;
+}
+.onb-chip svg { width: 14px; height: 14px; color: var(--primary); flex: none; }
+@media (prefers-reduced-motion: reduce) {
+  .onb-orb, .onb-orbits i, .fadeup, .fadeup-2, .fadeup-3, .fadeup-4 { animation: none !important; }
+}
+
 /* trigger recompile — v2 cinematic glass */

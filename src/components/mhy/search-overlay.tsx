@@ -104,8 +104,8 @@ export default function SearchOverlay({
                   <button
                     key={`r${i}`}
                     onClick={() => onOpenRegulation(h.mabhas)}
-                    className="press flex w-full items-center gap-3 rounded-2xl border p-3.5 text-right"
-                    style={{ background: "var(--card)", borderColor: "var(--border)" }}
+                    className="press gcard flex w-full items-center gap-3 rounded-2xl p-3.5 text-right"
+                    style={{ background: "var(--card)" }}
                   >
                     <MabhasCover mabhas={h.mabhas} variant="thumb" className="shrink-0" />
                     <div className="min-w-0 flex-1">
@@ -140,8 +140,8 @@ export default function SearchOverlay({
                   <button
                     key={`q${i}`}
                     onClick={onOpenQuestionPractice}
-                    className="press w-full rounded-2xl border p-3.5 text-right"
-                    style={{ background: "var(--card)", borderColor: "var(--border)" }}
+                    className="press gcard w-full rounded-2xl p-3.5 text-right"
+                    style={{ background: "var(--card)" }}
                   >
                     <p className="num flex items-center gap-1.5 text-[11px] font-bold" style={{ color: h.sourceType === "OFFICIAL_EXAM" ? "var(--primary)" : "var(--warning)" }}>
                       {h.sourceType === "OFFICIAL_EXAM" ? <ShieldCheck size={12} /> : <PenLine size={12} />}
@@ -167,8 +167,8 @@ export default function SearchOverlay({
                   <button
                     key={`l${i}`}
                     onClick={() => onOpenRegulation(h.mabhas)}
-                    className="press flex w-full items-center gap-2.5 rounded-2xl border p-3.5 text-right"
-                    style={{ background: "var(--card)", borderColor: "var(--border)" }}
+                    className="press gcard flex w-full items-center gap-2.5 rounded-2xl p-3.5 text-right"
+                    style={{ background: "var(--card)" }}
                   >
                     <GraduationCap size={16} style={{ color: "var(--success)" }} />
                     <span className="flex-1 text-[13px] font-bold" style={{ color: "var(--foreground)" }}>

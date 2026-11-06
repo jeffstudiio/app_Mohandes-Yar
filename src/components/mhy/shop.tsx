@@ -64,11 +64,11 @@ export default function Shop() {
                 setNeed("all");
               }}
               aria-pressed={active}
-              className="press shrink-0 rounded-full border px-3.5 py-1.5 text-[12px] font-bold"
+              className="press shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-bold"
               style={
                 active
-                  ? { borderColor: "var(--primary)", background: "var(--primary-soft)", color: "var(--primary)" }
-                  : { borderColor: "var(--border)", background: "var(--card)", color: "var(--muted-foreground)" }
+                  ? { background: "var(--grad-hero)", color: "var(--primary-foreground)", boxShadow: "0 8px 20px var(--glow1)" }
+                  : { border: "1px solid var(--border)", background: "var(--card)", color: "var(--muted-foreground)" }
               }
             >
               {g.title}
@@ -90,7 +90,7 @@ export default function Shop() {
                 className="press shrink-0 rounded-full px-3 py-1 text-[11px] font-bold"
                 style={
                   active
-                    ? { background: "var(--primary)", color: "var(--primary-foreground)" }
+                    ? { background: "var(--grad-hero)", color: "var(--primary-foreground)" }
                     : { background: "var(--muted)", color: "var(--muted-foreground)" }
                 }
               >
@@ -141,11 +141,11 @@ function ShopCard({ p }: { p: { title: string; url: string; img: string | null; 
       href={p.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="press flex flex-col overflow-hidden rounded-2xl border"
-      style={{ background: "var(--card)", borderColor: "var(--border)" }}
+      className="press gcard flex flex-col overflow-hidden rounded-2xl"
+      style={{ background: "var(--card)" }}
       aria-label={`${p.title} — مشاهده در فروشگاه بنیاد`}
     >
-      <span className="relative flex h-32 w-full items-center justify-center" style={{ background: "#f2f4f3" }}>
+      <span className="relative flex h-32 w-full items-center justify-center" style={{ background: "var(--phbez)" }}>
         {p.img && imgOk ? (
           <img
             src={p.img}

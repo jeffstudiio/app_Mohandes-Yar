@@ -114,15 +114,15 @@ export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null })
             onChange={(e) => updateProfile({ name: e.target.value })}
             placeholder="نام شما (اختیاری)"
             aria-label="نام شما"
-            className="h-11 w-full rounded-xl border px-3.5 text-[13px] outline-none"
-            style={{ background: "var(--surface)", borderColor: "var(--border)", color: "var(--foreground)" }}
+            className="h-11 w-full rounded-xl px-3.5 text-[13px] outline-none"
+            style={{ background: "var(--surface)", border: "1px solid var(--border-strong)", color: "var(--foreground)" }}
           />
         </div>
       </Card>
 
       {/* competencies + target + display — one quiet dense surface (§10) */}
       <SectionHeader title="حساب و نمایش" />
-      <div className="rounded-2xl border px-4" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+      <div className="gcard rounded-2xl px-4" style={{ background: "var(--card)" }}>
         <DenseList>
           <DenseRow
             icon={profile.disciplineGroup ? undefined : Layers}
@@ -204,8 +204,8 @@ export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null })
                 }}
                 placeholder="MHYR-XXXX-XXXX"
                 aria-label="توکن فعال‌سازی"
-                className="num h-11 flex-1 rounded-xl border px-3.5 text-left text-[13px] outline-none"
-                style={{ background: "var(--surface)", borderColor: tokenState === "invalid" ? "var(--danger)" : "var(--border)", color: "var(--foreground)" }}
+                className="num h-11 flex-1 rounded-xl px-3.5 text-left text-[13px] outline-none"
+                style={{ background: "var(--surface)", border: "1px solid " + (tokenState === "invalid" ? "var(--danger)" : "var(--border-strong)"), color: "var(--foreground)" }}
               />
               <Btn size="sm" onClick={tryActivate}>
                 <RefreshCw size={14} />
@@ -245,7 +245,7 @@ export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null })
             [faNum(bootstrap?.stats.reviewRequired ?? 0), "نیازمند بازبینی (شفاف)"],
             [faNum(bootstrap?.stats.regulationBandTexts ?? 0), "بند مقررات با متن"],
           ].map(([v, l]) => (
-            <div key={l} className="rounded-xl p-2.5 text-center" style={{ background: "var(--surface)" }}>
+            <div key={l} className="gcard rounded-xl p-2.5 text-center" style={{ background: "var(--surface)" }}>
               <p className="num text-[15px] font-extrabold" style={{ color: "var(--foreground)" }}>
                 {v}
               </p>
@@ -262,7 +262,7 @@ export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null })
 
       {/* about */}
       <SectionHeader title="درباره" />
-      <div className="mb-3 rounded-2xl border px-4" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+      <div className="gcard mb-3 rounded-2xl px-4" style={{ background: "var(--card)" }}>
         <DenseList>
           <DenseRow
             icon={ShieldCheck}
@@ -347,8 +347,8 @@ export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null })
                   key={c.majorCode}
                   onClick={() => setDraftComps((s) => (on ? s.filter((x) => x !== c.majorCode) : [...s, c.majorCode]))}
                   aria-pressed={on}
-                  className="press flex min-h-[56px] w-full items-center gap-3 rounded-2xl border p-3.5 text-right"
-                  style={{ background: on ? "var(--primary-soft)" : "var(--surface)", borderColor: on ? "var(--primary)" : "var(--border)" }}
+                  className="press gcard flex min-h-[56px] w-full items-center gap-3 rounded-2xl p-3.5 text-right"
+                  style={{ background: on ? "var(--primary-soft)" : "var(--card)", borderColor: "transparent" }}
                 >
                   <div className="min-w-0 flex-1">
                     <p className="text-[14px] font-extrabold" style={{ color: "var(--foreground)" }}>
@@ -391,8 +391,8 @@ export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null })
                 key={s.session}
                 onClick={() => setDraftExam(on ? null : s.session)}
                 aria-pressed={on}
-                className="press flex min-h-[50px] w-full items-center gap-3 rounded-2xl border px-3.5 text-right"
-                style={{ background: on ? "var(--primary-soft)" : "var(--surface)", borderColor: on ? "var(--primary)" : "var(--border)" }}
+                className="press gcard flex min-h-[50px] w-full items-center gap-3 rounded-2xl px-3.5 text-right"
+                style={{ background: on ? "var(--primary-soft)" : "var(--card)", borderColor: "transparent" }}
               >
                 <div className="min-w-0 flex-1">
                   <p className="text-[13px] font-extrabold" style={{ color: "var(--foreground)" }}>
@@ -415,8 +415,8 @@ export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null })
           type="date"
           value={draftDate}
           onChange={(e) => setDraftDate(e.target.value)}
-          className="h-12 w-full rounded-2xl border px-4 text-[13px] outline-none"
-          style={{ background: "var(--surface)", borderColor: "var(--border)", color: "var(--foreground)" }}
+          className="h-12 w-full rounded-2xl px-4 text-[13px] outline-none"
+          style={{ background: "var(--card)", border: "1px solid var(--border-strong)", color: "var(--foreground)" }}
           aria-label="تاریخ آزمون هدف"
         />
         {draftDate && (

@@ -115,8 +115,8 @@ export default function Practice({
         </p>
       </header>
 
-      {/* dense rows — the library entries, no card stack */}
-      <div className="mt-4 rounded-2xl border px-4" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+      {/* dense rows — the library entries, no card stack (glass) */}
+      <div className="gcard mt-4 rounded-2xl px-4" style={{ background: "var(--card)" }}>
         <DenseList>
           {entries.map((e) => (
             <DenseRow
@@ -164,8 +164,8 @@ export default function Practice({
             <div className="rail-item flex items-center">
               <button
                 onClick={() => setView({ kind: "filter", preset: DEFAULT_FILTER, title: "تمرین مبحثی" })}
-                className="press flex h-[104px] w-[78px] flex-col items-center justify-center gap-1.5 rounded-2xl border"
-                style={{ background: "var(--surface)", borderColor: "var(--border)" }}
+                className="press flex h-[104px] w-[78px] flex-col items-center justify-center gap-1.5 rounded-2xl"
+                style={{ background: "var(--card)", border: "1px solid var(--border)" }}
                 aria-label="انتخاب مبحث از فهرست کامل"
               >
                 <SlidersHorizontal size={18} style={{ color: "var(--primary)" }} />
@@ -184,8 +184,8 @@ export default function Practice({
           <button
             key={n}
             onClick={() => setView({ kind: "run", preset: { ...DEFAULT_FILTER, limit: n }, title: `تمرین سریع ${faNum(n)} سؤالی` })}
-            className="press flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-2xl border"
-            style={{ background: "var(--surface)", borderColor: "var(--border)" }}
+            className="press gcard flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-2xl"
+            style={{ background: "var(--card)" }}
           >
             <Zap size={17} style={{ color: "var(--primary)" }} />
             <span className="num text-[12px] font-extrabold" style={{ color: "var(--foreground)" }}>

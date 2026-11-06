@@ -46,7 +46,9 @@ export function Btn({
   type?: "button" | "submit";
 }) {
   const styles: Record<string, React.CSSProperties> = {
-    primary: { background: "var(--primary)", color: "var(--primary-foreground)" },
+    // primary rides the V2 gradient — btn-sheen supplies glow + travelling sheen;
+    // the inline value must MATCH the class background or it gets flattened
+    primary: { background: "var(--grad-hero)", color: "var(--primary-foreground)" },
     secondary: { background: "var(--card)", color: "var(--foreground)", border: "1px solid var(--border-strong)" },
     ghost: { background: "transparent", color: "var(--muted-foreground)" },
     danger: { background: "var(--danger)", color: "#fff" },
@@ -261,9 +263,10 @@ export function Chip({
       aria-pressed={on}
       className="press min-h-[40px] rounded-full border px-3.5 text-[12px] font-bold disabled:opacity-40"
       style={{
-        background: on ? "var(--primary)" : "var(--card)",
+        background: on ? "var(--grad-hero)" : "var(--card)",
         color: on ? "var(--primary-foreground)" : "var(--muted-foreground)",
-        borderColor: on ? "var(--primary)" : "var(--border)",
+        borderColor: on ? "transparent" : "var(--border)",
+        boxShadow: on ? "0 8px 20px var(--glow1)" : undefined,
       }}
     >
       {label}

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import type { Bootstrap } from "@/lib/mhy/server";
 import { useMhy, groupDisciplines, type DisciplineGroup } from "@/lib/mhy/store";
 import { faNum } from "@/lib/mhy/engines";
-import { Btn, DisciplineGlyph, MhyGlyph, CheckBadge, SegmentedProgress, Eyebrow, TechFrame } from "./ui";
+import { Btn, DisciplineGlyph, MhyGlyph, CheckBadge, SegmentedProgress, Eyebrow } from "./ui";
 import {
   WifiOff,
   KeyRound,
@@ -12,6 +12,10 @@ import {
   ChevronRight,
   ShieldCheck,
   Sparkles,
+  BookOpen,
+  Clock3,
+  BarChart3,
+  Zap,
 } from "lucide-react";
 
 // ─── Onboarding — 01 Welcome · 02 Offline · 03 رشته (parent) · 04 صلاحیت‌ها (multi) · 05 Activation ───
@@ -79,44 +83,66 @@ export default function Onboarding({ bootstrap, onDone }: { bootstrap: OnbBootst
         </div>
       )}
 
-      {/* ── 01 Welcome — signature technical hero (composition surface) ── */}
+      {/* ── 01 Welcome — V2 cinematic entry: orb + orbits + glass logo + grad title ── */}
       {step === 0 && (
-        <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
-          <TechFrame className="tech-glow blueprint-grid relative flex w-full flex-col items-center rounded-3xl border px-6 py-9" style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
-            <Eyebrow tone="accent" className="justify-center">MHY · نسخه ۲</Eyebrow>
-            <div className="relative mt-6">
-              <MhyGlyph size={150} className="absolute -inset-7 opacity-[0.08]" style={{ color: "var(--primary)" }} />
-              <div
-                className="relative flex h-24 w-24 items-center justify-center rounded-[1.8rem]"
-                style={{ background: "var(--grad-hero)", color: "#fff", boxShadow: "var(--shadow-float)" }}
-              >
-                <MhyGlyph size={54} />
-              </div>
+        <div className="relative flex flex-1 flex-col items-center justify-center overflow-hidden px-6 text-center">
+          {/* cinematic backdrop — pulsing orb + dual orbit rings with satellite dots */}
+          <div aria-hidden className="onb-orb" />
+          <div aria-hidden className="onb-orbits">
+            <i />
+            <i />
+          </div>
+
+          <div className="fadeup relative">
+            <MhyGlyph size={170} className="absolute -inset-9 opacity-[0.07]" style={{ color: "var(--primary)" }} />
+            <div className="onb-lgtile floaty">
+              <MhyGlyph size={52} />
             </div>
-            <h1 className="t-display mt-7" style={{ color: "var(--foreground)" }}>
-              مهندس‌یار
-            </h1>
-            <p className="mt-2 text-[13px] font-bold" style={{ color: "var(--primary)" }}>
-              دفتر فنیِ آمادگی آزمون نظام مهندسی
+          </div>
+
+          <h1 className="grad-txt t-display fadeup-2 mt-7" style={{ fontSize: 34 }}>
+            دفتر فنیِ مهندس
+          </h1>
+          <p className="fadeup-2 mt-2 text-[13px] font-bold" style={{ color: "var(--primary)" }}>
+            مهندس‌یار — همراهِ هوشمند آمادگی آزمون
+          </p>
+          <p className="fadeup-3 mt-3 max-w-[300px] t-body-sm leading-7" style={{ color: "var(--muted-foreground)" }}>
+            مقررات ملی، آزمون‌های زمان‌دار و کارنامهٔ زنده — همه بر پایهٔ محتوای واقعی، در یک فضای شیشه‌ای و منظم.
+          </p>
+
+          <div className="fadeup-3 mt-6 flex w-full max-w-[330px] gap-2" aria-label="ویژگی‌ها">
+            <span className="onb-chip">
+              <BookOpen /> {faNum(bootstrap?.mabhasIndex.length ?? 0)} مبحث
+            </span>
+            <span className="onb-chip">
+              <Clock3 /> آزمون زمان‌دار
+            </span>
+            <span className="onb-chip">
+              <BarChart3 /> کارنامهٔ زنده
+            </span>
+            <span className="onb-chip">
+              <Zap /> آفلاین
+            </span>
+          </div>
+
+          {bootstrap && (
+            <p className="gcard num fadeup-4 mt-5 rounded-full px-4 py-2 text-[11px] font-bold" style={{ color: "var(--muted-foreground)" }}>
+              {faNum(bootstrap.stats.questions)} سؤال واقعی · {faNum(bootstrap.stats.official)} رسمی · {faNum(bootstrap.stats.sessions)} جلسه
             </p>
-            <p className="mt-4 max-w-[290px] t-body-sm leading-7" style={{ color: "var(--muted-foreground)" }}>
-              مقررات ملی، سؤالات رسمی با هویت جلسه، تحلیل عملکرد و مسیر مطالعه — همه بر پایه محتوای واقعی، در یک فضای منظم.
-            </p>
-            {bootstrap && (
-              <p className="num mt-5 rounded-full border px-3.5 py-1.5 text-[11px] font-bold" style={{ background: "var(--card)", borderColor: "var(--border)", color: "var(--muted-foreground)" }}>
-                {faNum(bootstrap.stats.questions)} سؤال واقعی · {faNum(bootstrap.stats.official)} رسمی · {faNum(bootstrap.stats.sessions)} جلسه
-              </p>
-            )}
-          </TechFrame>
+          )}
         </div>
       )}
 
-      {/* ── 02 Offline ── */}
+      {/* ── 02 Offline — glass icon tile ── */}
       {step === 1 && (
-        <div className="flex flex-1 flex-col items-center justify-center px-8 text-center screen-in">
+        <div className="relative flex flex-1 flex-col items-center justify-center overflow-hidden px-8 text-center screen-in">
+          <div aria-hidden className="onb-orb" style={{ opacity: 0.28 }} />
           <div className="relative">
             <MhyGlyph size={140} className="absolute -inset-6 opacity-[0.06]" style={{ color: "var(--success)" }} />
-            <div className="flex h-24 w-24 items-center justify-center rounded-[1.8rem]" style={{ background: "var(--success-soft)", color: "var(--success)" }}>
+            <div
+              className="flex h-24 w-24 items-center justify-center rounded-[1.8rem]"
+              style={{ background: "var(--success-soft)", color: "var(--success)", boxShadow: "0 0 40px var(--glow1)" }}
+            >
               <WifiOff size={46} strokeWidth={1.6} />
             </div>
           </div>
@@ -149,11 +175,11 @@ export default function Onboarding({ bootstrap, onDone }: { bootstrap: OnbBootst
                     setComps([]); // group changed → competencies reset (real codes belong to the group)
                   }}
                   aria-pressed={on}
-                  className="press flex min-h-[64px] w-full items-center gap-3.5 rounded-2xl border p-3.5 text-right"
+                  className="press gcard flex min-h-[64px] w-full items-center gap-3.5 rounded-2xl p-3.5 text-right"
                   style={{
                     background: on ? "var(--primary-soft)" : "var(--card)",
-                    borderColor: on ? "var(--primary)" : "var(--border)",
-                    boxShadow: on ? "var(--shadow-card)" : undefined,
+                    borderColor: "transparent",
+                    boxShadow: on ? "0 10px 26px var(--glow1)" : "var(--shadow-card)",
                   }}
                 >
                   <div
@@ -205,11 +231,11 @@ export default function Onboarding({ bootstrap, onDone }: { bootstrap: OnbBootst
                   key={c.majorCode}
                   onClick={() => toggleComp(c.majorCode)}
                   aria-pressed={on}
-                  className="press w-full rounded-2xl border p-4 text-right"
+                  className="press gcard w-full rounded-2xl p-4 text-right"
                   style={{
                     background: on ? "var(--primary-soft)" : "var(--card)",
-                    borderColor: on ? "var(--primary)" : "var(--border)",
-                    boxShadow: on ? "var(--shadow-card)" : undefined,
+                    borderColor: "transparent",
+                    boxShadow: on ? "0 10px 26px var(--glow1)" : "var(--shadow-card)",
                   }}
                 >
                   <div className="flex items-center gap-3">
@@ -241,7 +267,7 @@ export default function Onboarding({ bootstrap, onDone }: { bootstrap: OnbBootst
         <div className="phone-scroll flex-1 overflow-y-auto px-6 screen-in">
           <Eyebrow tone="accent" className="pt-3">فعال‌سازی</Eyebrow>
           <h1 className="t-title mt-1">توکن فعال‌سازی</h1>
-          <div className="mt-4 space-y-2.5 rounded-2xl border p-4" style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
+          <div className="gcard mt-4 space-y-2.5 rounded-2xl p-4" style={{ background: "var(--card)" }}>
             {[
               ["توکن چیست؟", "کلید دسترسی شما به محتوای کامل است."],
               ["از کجا دریافت می‌شود؟", "پس از ثبت‌نام، از پنل کاربری یا نمایندگی فروش."],
@@ -268,8 +294,8 @@ export default function Onboarding({ bootstrap, onDone }: { bootstrap: OnbBootst
             }}
             placeholder="MHYR-XXXX-XXXX"
             aria-label="توکن فعال‌سازی"
-            className="num mt-4 h-12 w-full rounded-2xl border px-4 text-left text-[14px] outline-none"
-            style={{ background: "var(--card)", borderColor: tokenErr ? "var(--danger)" : "var(--border)", color: "var(--foreground)" }}
+            className="num mt-4 h-12 w-full rounded-2xl px-4 text-left text-[14px] outline-none"
+            style={{ background: "var(--card)", border: "1px solid " + (tokenErr ? "var(--danger)" : "var(--border-strong)"), color: "var(--foreground)" }}
           />
           {tokenErr && (
             <p className="mt-1.5 t-caption" style={{ color: "var(--danger)" }} role="alert">
@@ -282,8 +308,16 @@ export default function Onboarding({ bootstrap, onDone }: { bootstrap: OnbBootst
         </div>
       )}
 
-      {/* footer — sticky actions */}
-      <div className="border-t px-6 pb-7 pt-3.5" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
+      {/* footer — sticky glass actions */}
+      <div
+        className="px-6 pb-7 pt-3.5"
+        style={{
+          borderTop: "1px solid var(--border)",
+          background: "var(--tabbar)",
+          backdropFilter: "blur(20px) saturate(1.5)",
+          WebkitBackdropFilter: "blur(20px) saturate(1.5)",
+        }}
+      >
         {step === 0 && (
           <Btn full size="lg" onClick={goNext}>
             <Sparkles size={17} />
