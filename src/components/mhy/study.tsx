@@ -468,7 +468,19 @@ function SubHeader({ title, onBack }: { title: string; onBack: () => void }) {
 
 type BookChapter = { key: string; num: string; title: string | null; bands: MhyBand[] };
 
-/** real chapter structure from the regulations' own band numbering: "3-4-2" → chapter "3-4" */
+/** فهرست-grade title guard — OCR sentence fragments must not pose as فصل titles.
+ *  Real فصل titles are short noun phrases; junk like "این مهس ,باشن:" or a half sentence
+ *  from a band body fails this check and the فصل falls back to its number only. */
+function plausibleChapterTitle(t: string | null | undefined): boolean {
+  if (!t) return false;
+  const s = t.trim();
+  if (s.length < 2 || s.length > 48) return false;
+  return !/[:،,؛]/.test(s);
+}
+
+/** real chapter structure from the regulations' own band numbering: "3-4-2" → chapter "3-4".
+ *  Data arrives pre-sorted in book order (scripts/fix_regulations_order.py), so the فصل
+ *  heading band leads each chapter; its title is the فهرست candidate. */
 function buildChapters(bands: MhyBand[]): BookChapter[] {
   const out: BookChapter[] = [];
   const byKey = new Map<string, BookChapter>();
@@ -482,8 +494,14 @@ function buildChapters(bands: MhyBand[]): BookChapter[] {
       byKey.set(key, ch);
       out.push(ch);
     }
-    if (ch.title == null && b.title) ch.title = b.title;
     ch.bands.push(b);
+  }
+  // فصل title — the heading band first, then the chapter's opening bands; no plausible
+  // candidate → null and the فهرست shows «فصل N» alone (honest, never invented)
+  for (const ch of out) {
+    const heading = ch.bands.find((b) => b.band === ch.key);
+    const candidates = [heading?.title, ...ch.bands.slice(0, 6).map((b) => b.title)];
+    ch.title = candidates.find(plausibleChapterTitle) ?? null;
   }
   // the printed book numbers chapters sequentially — present them in book order, not scan order
   out.sort((a, b) => (parseInt(a.num, 10) || 999) - (parseInt(b.num, 10) || 999));
@@ -492,7 +510,10 @@ function buildChapters(bands: MhyBand[]): BookChapter[] {
 
 const cleanChapterTitle = (t: string | null) => {
   if (!t) return null;
-  const cut = t.replace(/^مبحث\s+[^:：]+[:：]?\s*/, "").trim();
+  const cut = t
+    .replace(/^مبحث\s+[^:：]+[:：]?\s*/, "")
+    .replace(/[\s\u200c]+\d{1,4}$/, "") // page-number artifact (also cleaned at data level)
+    .trim();
   return (cut.length > 64 ? cut.slice(0, 62).trim() + "…" : cut) || null;
 };
 
@@ -800,7 +821,7 @@ function RegulationReader({
       {chapterNav && (
         <div className="absolute inset-0 z-40 flex flex-col justify-end" role="dialog" aria-modal="true" aria-label="فهرست کتاب">
           <div className="fade-in absolute inset-0" style={{ background: "var(--scrim)" }} onClick={() => setChapterNav(false)} aria-hidden />
-          <div className="sheet-up relative flex max-h-[75%] flex-col rounded-t-3xl border-t" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+          <div className="sheet-up relative flex max-h-[75%] flex-col rounded-t-3xl border-t" style={{ background: "linear-gradient(var(--card), var(--card)), var(--background)", borderColor: "var(--border)" }}>
             <div className="flex items-center justify-between px-5 pb-2 pt-4">
               <h2 className="t-section">فهرست کتاب</h2>
               <button onClick={() => setChapterNav(false)} aria-label="بستن" className="press flex h-9 w-9 items-center justify-center rounded-xl" style={{ color: "var(--muted-foreground)" }}>
@@ -1183,7 +1204,7 @@ function SpecialBookReader({ book, onBack }: { book: (typeof SPECIAL_BOOKS)[numb
       {chapterNav && (
         <div className="absolute inset-0 z-40 flex flex-col justify-end" role="dialog" aria-modal="true" aria-label="فهرست کتاب">
           <div className="fade-in absolute inset-0" style={{ background: "var(--scrim)" }} onClick={() => setChapterNav(false)} aria-hidden />
-          <div className="sheet-up relative flex max-h-[75%] flex-col rounded-t-3xl border-t" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+          <div className="sheet-up relative flex max-h-[75%] flex-col rounded-t-3xl border-t" style={{ background: "linear-gradient(var(--card), var(--card)), var(--background)", borderColor: "var(--border)" }}>
             <div className="flex items-center justify-between px-5 pb-2 pt-4">
               <h2 className="t-section">فهرست کتاب</h2>
               <button onClick={() => setChapterNav(false)} aria-label="بستن" className="press flex h-9 w-9 items-center justify-center rounded-xl" style={{ color: "var(--muted-foreground)" }}>

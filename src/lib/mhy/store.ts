@@ -215,7 +215,7 @@ export const useMhy = create<MhyState>()(
 
 // ─── The real mabhas metadata of مقررات ملی ساختمان (titles only — no content fabrication) ───
 export const MABHAS_TITLES: Record<number, string> = {
-  1: "تعاریف",
+  1: "کلیات مباحث مقررات ملی ساختمان",
   2: "نظامات اداری",
   3: "حفاظت ساختمان‌ها در مقابل حریق",
   4: "الزامات عمومی ساختمان",

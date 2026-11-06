@@ -771,7 +771,7 @@ export function BottomSheet({
       <div className="fade-in absolute inset-0" style={{ background: "var(--scrim)" }} onClick={onClose} aria-hidden />
       <div
         className="sheet-up relative flex max-h-[86%] flex-col rounded-t-3xl border-t"
-        style={{ background: "var(--card)", borderColor: "var(--border)", boxShadow: "var(--shadow-float)" }}
+        style={{ background: "linear-gradient(var(--card), var(--card)), var(--background)", borderColor: "var(--border)", boxShadow: "var(--shadow-float)" }}
       >
         <div className="flex items-center justify-between px-5 pb-1 pt-3">
           <div className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full" style={{ background: "var(--border-strong)" }} aria-hidden />
@@ -1393,7 +1393,8 @@ export function MabhasCover({
     rail: { width: 168, height: 224 },
     hero: { width: "100%", height: 196 },
     thumb: { width: 56, height: 72 },
-    banner: { width: "100%", height: 92 },
+    // banner carries edition + 2-line title + meta — 92px clipped the title block
+    banner: { width: "100%", height: 116 },
     mini: { width: 78, height: 104 },
   };
   const numSize = variant === "hero" ? 44 : variant === "rail" ? 30 : variant === "thumb" ? 16 : variant === "mini" ? 15 : 24;
@@ -1610,7 +1611,7 @@ export function BookCover({
   const dims: Record<string, React.CSSProperties> = {
     rail: { width: 168, height: 224 },
     mini: { width: 78, height: 104 },
-    banner: { width: "100%", height: 92 },
+    banner: { width: "100%", height: 116 },
   };
   const showText = variant !== "mini";
   const body = (
