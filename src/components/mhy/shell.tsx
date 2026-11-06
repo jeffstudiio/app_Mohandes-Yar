@@ -222,6 +222,14 @@ export default function MhyShell() {
           : "radial-gradient(1200px 600px at 70% -10%, #dcebe2 0%, #eff2f1 55%)",
       }}
     >
+      {/* TEMP: design-picker floating link — remove after design direction is chosen */}
+      <a
+        href={`${BASE}/design-preview/index.html`}
+        className="fixed left-3 top-3 z-[999] flex items-center gap-2 rounded-full px-4 py-2 text-[12px] font-extrabold shadow-lg"
+        style={{ background: "#34D399", color: "#04160D" }}
+      >
+        🎨 انتخاب طراحی جدید
+      </a>
       {/* desktop side panel — product identity + trust stats */}
       <aside className="hidden max-w-[400px] flex-col lg:flex" aria-label="درباره مهندس‌یار V2">
         <div className="flex items-center gap-3">
