@@ -215,23 +215,18 @@ export default function MhyShell() {
 
   return (
     <div
-      className="flex min-h-screen w-full items-center justify-center gap-10 p-4 lg:p-8 max-lg:p-0"
-      style={{
-        background: dark
-          ? "radial-gradient(1200px 600px at 70% -10%, #0e211a 0%, #06090d 55%)"
-          : "radial-gradient(1200px 600px at 70% -10%, #dcebe2 0%, #eff2f1 55%)",
-      }}
+      className="relative isolate flex min-h-screen w-full items-center justify-center gap-10 p-4 max-lg:p-0 lg:p-8"
+      style={{ background: "var(--appbg)" }}
     >
-      {/* TEMP: design-picker floating link — remove after design direction is chosen */}
-      <a
-        href={`${BASE}/design-preview/index.html`}
-        className="fixed left-3 top-3 z-[999] flex items-center gap-2 rounded-full px-4 py-2 text-[12px] font-extrabold shadow-lg"
-        style={{ background: "#34D399", color: "#04160D" }}
-      >
-        🎨 انتخاب طراحی جدید
-      </a>
-      {/* desktop side panel — product identity + trust stats */}
-      <aside className="hidden max-w-[400px] flex-col lg:flex" aria-label="درباره مهندس‌یار V2">
+      {/* ═══ V2 ambient backdrop — cinematic drifting glows + masked grid + noise ═══ */}
+      <div aria-hidden className="amb-glow g1" />
+      <div aria-hidden className="amb-glow g2" />
+      <div aria-hidden className="amb-glow g3" />
+      <div aria-hidden className="gridbg" />
+      <div aria-hidden className="noise-veil" />
+
+      {/* desktop side panel — product identity + trust stats (glass) */}
+      <aside className="relative z-10 hidden max-w-[400px] flex-col lg:flex" aria-label="درباره مهندس‌یار V2">
         <div className="flex items-center gap-3">
           <img src={`${BASE}/app-icon.webp`} alt="آیکون مهندس‌یار" className="h-14 w-14 rounded-[1rem] shadow-lg" style={{ background: "var(--primary)" }} />
           <div>
@@ -252,13 +247,13 @@ export default function MhyShell() {
           ].map(([v, l]) => (
             <div
               key={l}
-              className="rounded-2xl border p-3.5"
-              style={{ background: dark ? "rgba(26,32,41,0.6)" : "rgba(255,255,255,0.78)", borderColor: dark ? "rgba(255,255,255,0.1)" : "#dfe5e1" }}
+              className="gcard rounded-2xl border-0 p-3.5"
+              style={{ borderRadius: "1rem" }}
             >
-              <p className="t-kpi num" style={{ fontSize: 19, color: dark ? "#e9edf3" : "#131a17" }}>
+              <p className="t-kpi num grad-txt" style={{ fontSize: 19 }}>
                 {v}
               </p>
-              <p className="t-meta mt-0.5" style={{ color: dark ? "#929fad" : "#5c6b63" }}>
+              <p className="t-meta mt-0.5" style={{ color: "var(--muted-foreground)" }}>
                 {l}
               </p>
             </div>
@@ -277,20 +272,24 @@ export default function MhyShell() {
         </p>
       </aside>
 
-      {/* phone — full-bleed on real mobile, framed on desktop */}
-      <div className={`${dark ? "dark " : ""}w-full max-w-full lg:w-auto`}>
+      {/* phone — full-bleed on real mobile, glass-framed on desktop */}
+      <div className={`${dark ? "dark " : ""}relative z-10 w-full max-w-full lg:w-auto`}>
         <div
-          className="frame-h relative w-full overflow-hidden max-lg:rounded-none max-lg:border-0 lg:w-[400px] lg:max-w-full lg:rounded-[2.4rem] lg:border-[10px]"
-          style={{ borderColor: "#0a0d12", background: "var(--background)", boxShadow: "var(--shadow-float)" }}
+          className="phone-bezel frame-h relative w-full overflow-hidden max-lg:rounded-none max-lg:border-0 lg:w-[400px] lg:max-w-full lg:rounded-[3.4rem] lg:border-[11px]"
+          style={{
+            borderColor: "rgba(6,12,10,0.9)",
+            background: "var(--phbez)",
+            boxShadow: "var(--shadow-float), inset 0 0 0 1.2px var(--border-strong)",
+          }}
           role="region"
           aria-label="اپ مهندس‌یار"
         >
-          <div className="absolute left-1/2 top-0 z-30 hidden h-6 w-32 -translate-x-1/2 rounded-b-2xl lg:block" style={{ background: "#0a0d12" }} aria-hidden />
+          <div className="absolute left-1/2 top-0 z-30 hidden h-6 w-32 -translate-x-1/2 rounded-b-2xl lg:block" style={{ background: "#060a08" }} aria-hidden />
           <div className="flex h-full flex-col">
             {/* status bar (desktop frame chrome only) */}
-            <div className="hidden items-center justify-between px-6 pb-1 pt-3 text-[11px] font-medium text-white select-none lg:flex" style={{ background: "var(--statusbar)" }}>
+            <div className="hidden items-center justify-between px-6 pb-1 pt-3 text-[11px] font-medium select-none lg:flex" style={{ background: "var(--statusbar)", color: "#c9e8d8" }}>
               <span className="num">۲۱:۴۵</span>
-              <span className="opacity-80">MHY V2</span>
+              <span className="opacity-80">MHY V2 · GLASS</span>
             </div>
 
             {!profile.onboarded ? (
@@ -319,14 +318,14 @@ export default function MhyShell() {
                   </AnimatePresence>
                 </div>
 
-                {/* bottom tab bar — animated indicator (§4) — hidden during exam isolation */}
+                {/* floating glass bottom tab bar — V2 signature (hidden during exam isolation) */}
                 {!examActive && (
                   <nav
                     aria-label="ناوبری اصلی"
-                    className="shrink-0 border-t backdrop-blur"
-                    style={{ background: "var(--tabbar)", borderColor: "var(--border)" }}
+                    className="bnav mx-3 mb-3 shrink-0"
+                    style={{ marginBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
                   >
-                  <div className="flex items-stretch justify-around px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5">
+                  <div className="flex items-stretch justify-around px-1 py-1.5">
                     {TABS.map(({ id, label, icon: Icon }) => {
                       const active = id === tab;
                       return (
@@ -342,7 +341,7 @@ export default function MhyShell() {
                             <motion.span
                               layoutId="nav-pill"
                               className="absolute inset-0 rounded-xl"
-                              style={{ background: "var(--primary-soft)" }}
+                              style={{ background: "var(--primary-soft)", boxShadow: "0 0 18px var(--glow1)" }}
                               transition={{ type: "spring", stiffness: 500, damping: 38 }}
                               aria-hidden
                             />
@@ -352,8 +351,8 @@ export default function MhyShell() {
                             {active && (
                               <motion.span
                                 layoutId="nav-dot"
-                                className="absolute -bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full"
-                                style={{ background: "var(--primary)" }}
+                                className="absolute -bottom-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full"
+                                style={{ background: "var(--primary)", boxShadow: "0 0 10px var(--glow1)" }}
                                 transition={{ type: "spring", stiffness: 500, damping: 38 }}
                               />
                             )}

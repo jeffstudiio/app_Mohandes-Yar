@@ -64,8 +64,8 @@ export function Btn({
       type={type ?? "button"}
       aria-label={ariaLabel}
       aria-busy={loading || undefined}
-      className={`press inline-flex items-center justify-center gap-2 rounded-2xl font-bold disabled:opacity-45 ${full ? "w-full" : ""}`}
-      style={{ ...styles[variant], ...sizes[size], boxShadow: variant === "primary" ? "var(--shadow-card)" : undefined }}
+      className={`press inline-flex items-center justify-center gap-2 rounded-2xl font-bold disabled:opacity-45 ${full ? "w-full" : ""} ${variant === "primary" ? "btn-sheen" : ""}`}
+      style={{ ...styles[variant], ...sizes[size] }}
     >
       {loading ? <Loader2 size={16} className="animate-spin" aria-hidden /> : children}
     </button>
@@ -128,7 +128,9 @@ export function Card({
   const base: React.CSSProperties = {
     background: "var(--card)",
     borderColor: "var(--border)",
-    boxShadow: elevated ? "var(--shadow-card)" : undefined,
+    backdropFilter: "blur(24px) saturate(1.55)",
+    WebkitBackdropFilter: "blur(24px) saturate(1.55)",
+    boxShadow: "var(--shadow-card)",
     ...style,
   };
   if (onClick) {
@@ -327,11 +329,12 @@ export function ProgressBar({ pct, color, height = 8, gradient }: { pct: number;
       aria-valuemax={100}
     >
       <div
-        className="h-full rounded-full"
+        className="h-full rounded-full barfill"
         style={{
           width: `${Math.min(100, Math.max(0, pct))}%`,
-          background: gradient ? "var(--grad-progress)" : (color ?? "var(--primary)"),
+          background: gradient ? "var(--grad-progress)" : (color ?? "var(--grad-progress)"),
           transition: "width 0.5s cubic-bezier(0.2,0.8,0.2,1)",
+          boxShadow: "0 0 12px var(--glow1)",
         }}
       />
     </div>
@@ -347,6 +350,7 @@ export function ProgressRing({
   sub,
   color,
   strokeWidth = 10,
+  bare,
 }: {
   pct: number;
   size?: number;
@@ -354,6 +358,8 @@ export function ProgressRing({
   sub?: string;
   color?: string;
   strokeWidth?: number;
+  /** hide the center percent — for small decorative rings */
+  bare?: boolean;
 }) {
   const r = (size - strokeWidth) / 2;
   const c = 2 * Math.PI * r;
@@ -379,22 +385,40 @@ export function ProgressRing({
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - clamped / 100)}
+          className="ring-glow"
           style={{ transition: "stroke-dashoffset 0.7s cubic-bezier(0.2,0.8,0.2,1)" }}
         />
       </svg>
+      {/* gold head-node at the arc tip — cinematic touch */}
+      <span
+        aria-hidden
+        className="absolute h-[7px] w-[7px] rounded-full"
+        style={{
+          background: "var(--gold)",
+          boxShadow: "0 0 8px var(--gold)",
+          left: size / 2 + r * Math.cos((clamped / 100) * 2 * Math.PI - Math.PI / 2) - 3.5,
+          top: size / 2 + r * Math.sin((clamped / 100) * 2 * Math.PI - Math.PI / 2) - 3.5,
+          opacity: clamped > 2 ? 1 : 0,
+          transition: "left 0.7s cubic-bezier(0.2,0.8,0.2,1), top 0.7s cubic-bezier(0.2,0.8,0.2,1)",
+        }}
+      />
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="t-kpi num" style={{ color: "var(--foreground)", fontSize: size > 100 ? 24 : 19 }}>
-          ٪{faNum(Math.round(clamped))}
-        </span>
-        {label && (
-          <span className="t-meta mt-0.5" style={{ color: "var(--muted-foreground)" }}>
-            {label}
-          </span>
-        )}
-        {sub && (
-          <span className="t-meta" style={{ color: "var(--muted-foreground)", opacity: 0.75 }}>
-            {sub}
-          </span>
+        {!bare && (
+          <>
+            <span className="t-kpi num" style={{ color: "var(--foreground)", fontSize: size > 100 ? 24 : 19 }}>
+              ٪{faNum(Math.round(clamped))}
+            </span>
+            {label && (
+              <span className="t-meta mt-0.5" style={{ color: "var(--muted-foreground)" }}>
+                {label}
+              </span>
+            )}
+            {sub && (
+              <span className="t-meta" style={{ color: "var(--muted-foreground)", opacity: 0.75 }}>
+                {sub}
+              </span>
+            )}
+          </>
         )}
       </div>
     </div>
@@ -904,7 +928,16 @@ export function Sparkline({ data, width = 132, height = 40, color = "var(--prima
   return (
     <svg width={width} height={height} role="img" aria-label={ariaLabel}>
       <path d={area} fill={color} opacity={0.07} />
-      <path d={path} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d={path}
+        fill="none"
+        stroke={color}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="ring-glow"
+        pathLength={1}
+      />
       <circle cx={last[0]} cy={last[1]} r="3" fill={color} />
     </svg>
   );
@@ -1132,7 +1165,13 @@ export function WeekStrip({
             style={{ background: on ? "var(--primary-soft)" : "var(--surface)", borderColor: on ? "var(--primary)" : "transparent" }}
           >
             {d.done ? (
-              <Check size={12} strokeWidth={3} style={{ color: "var(--primary)" }} aria-label="روز مطالعه انجام شده" />
+              <span
+                className="flex h-4 w-4 items-center justify-center rounded-full"
+                style={{ background: "var(--primary)", boxShadow: "0 0 10px var(--glow1)" }}
+                aria-label="روز مطالعه انجام شده"
+              >
+                <Check size={11} strokeWidth={3.4} style={{ color: "var(--primary-foreground)" }} />
+              </span>
             ) : (
               <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--border-strong)" }} aria-hidden />
             )}
@@ -1237,7 +1276,16 @@ export function TrendChart({
         </>
       )}
       <path d={area} fill={color} opacity={0.06} />
-      <path d={path} fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d={path}
+        fill="none"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="ring-glow"
+        pathLength={1}
+      />
       {/* guide line to highlighted point */}
       <line x1={hi[0]} y1={hi[1]} x2={hi[0]} y2={cy + 14} stroke="var(--border-strong)" strokeWidth={1} strokeDasharray="2 4" />
       {hiLabel && (
@@ -1625,30 +1673,45 @@ export function ExamCountdown({ target, title }: { target: number; title: string
   const urgent = d <= 7 && !past;
   return (
     <div
-      className="tech-glow tech-glow-copper blueprint-grid relative overflow-hidden rounded-3xl border"
-      style={{ background: "var(--surface)", borderColor: "var(--border)", boxShadow: "var(--shadow-card)" }}
+      className="relative overflow-hidden rounded-3xl border gcard"
+      style={{ borderColor: "var(--border)", borderRadius: "1.5rem" }}
       role="timer"
       aria-label={`زمان باقی مانده تا ${title}: ${faNum(d)} روز و ${faNum(h)} ساعت`}
     >
-      <div className="flex items-center justify-between px-5 pt-4">
+      {/* cinematic orb + masked grid */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -top-24 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full"
+        style={{ background: "radial-gradient(circle, var(--glow1), transparent 62%)", filter: "blur(30px)", opacity: 0.5 }}
+      />
+      <span aria-hidden className="blueprint-grid absolute inset-0 opacity-70" />
+      <div className="relative flex items-center justify-between px-5 pt-4">
         <Eyebrow tone="copper">هدف آزمون</Eyebrow>
-        <span className="t-meta" style={{ color: past ? "var(--muted-foreground)" : urgent ? "var(--danger)" : "var(--copper)" }}>
-          {past ? "آزمون برگزار شد" : urgent ? "فاز اوج مرور" : "فاز آمادگی"}
+        <span className="flex items-center gap-1.5 t-meta" style={{ color: past ? "var(--muted-foreground)" : urgent ? "var(--danger)" : "var(--copper)" }}>
+          {!past && <span className="beat-dot" style={{ width: 6, height: 6 }} aria-hidden />}
+          {past ? "آزمون برگزار شد" : urgent ? "فاز اوج مرور" : "شمارش زنده"}
         </span>
       </div>
-      <div className="flex items-stretch px-4 pb-1 pt-3" aria-hidden>
+      <div className="relative flex items-stretch px-4 pb-1 pt-3" aria-hidden>
         {units.map(([v, l], i) => (
           <div key={l} className={`flex flex-1 flex-col items-center justify-center gap-1 ${i > 0 ? "border-r" : ""}`} style={{ borderColor: "var(--border)" }}>
-            <span className="t-num-hero num" style={{ fontSize: 30, color: "var(--foreground)", fontVariantNumeric: "tabular-nums" }}>
+            <span
+              className={`t-num-hero num ${i === 3 ? "timer-glow" : ""}`}
+              style={{
+                fontSize: 30,
+                color: i === 3 ? undefined : "var(--foreground)",
+                fontVariantNumeric: "tabular-nums",
+              }}
+            >
               {v}
             </span>
-            <span className="t-meta" style={{ color: "var(--muted-foreground)" }}>
+            <span className="t-meta" style={{ color: i === 3 ? "var(--gold)" : "var(--muted-foreground)", fontWeight: i === 3 ? 800 : 500 }}>
               {l}
             </span>
           </div>
         ))}
       </div>
-      <div className="px-5 pb-4 pt-1.5">
+      <div className="relative px-5 pb-4 pt-1.5">
         <div className="construction mb-2.5" />
         <p className="text-center text-[12px] font-bold" style={{ color: "var(--copper)" }}>
           زمان باقی مانده تا {title}

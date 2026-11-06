@@ -4,8 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import type { Bootstrap, MhyBand, LessonJson } from "@/lib/mhy/server";
 import { api } from "@/lib/mhy/api";
 import { useMhy, mabhasTitle, mabhasEdition, SPECIAL_BOOKS } from "@/lib/mhy/store";
-import { faNum, type QLite } from "@/lib/mhy/engines";
-import { SectionHeader, ProgressBar, EmptyState, Btn, SearchField, LoadingBlock, ProgressRing, Eyebrow, CheckBadge, MabhasCover, BookCover, SnapRail, BidiText } from "./ui";
+import { faNum, mabhasMastery, type QLite } from "@/lib/mhy/engines";
+import { SectionHeader, ProgressBar, EmptyState, Btn, SearchField, LoadingBlock, ProgressRing, Eyebrow, CheckBadge, MabhasCover, BookCover, SnapRail, BidiText, SegmentedControl } from "./ui";
 import {
   BookOpen,
   BookMarked,
@@ -16,6 +16,12 @@ import {
   CheckCircle2,
   ChevronLeft,
   LibraryBig,
+  Layers,
+  Building2,
+  ShieldCheck,
+  Zap,
+  Droplets,
+  Gauge,
 } from "lucide-react";
 
 type StudyView =
@@ -26,8 +32,115 @@ type StudyView =
   | { kind: "special-books" }
   | { kind: "special-book"; bookId: string };
 
+/* ═══ دسته‌بندی استاندارد مباحث مقررات ملی ساختمان — V2 (approved library grouping) ═══
+   هر ۲۳ مبحث رسمی، بدون جاافتادن و بدون تکرار، در ۶ دستهٔ موضوعی واقعی */
+type MabhasGroup = { id: string; icon: React.ElementType; name: string; sub: string; items: number[] };
+const MABHAS_GROUPS: MabhasGroup[] = [
+  { id: "general", icon: Layers, name: "عمومی و نظامات", sub: "مبانی، اداری و علائم — مباحث پایه", items: [1, 2, 4, 5, 20] },
+  { id: "structure", icon: Building2, name: "سازه و پی", sub: "قلب آزمون عمران — از بار تا فولاد", items: [6, 7, 8, 9, 10, 11] },
+  { id: "safety", icon: ShieldCheck, name: "ایمنی و حفاظت", sub: "حریق، حین اجرا و پدافند غیرعامل", items: [3, 12, 21] },
+  { id: "electric", icon: Zap, name: "برق و بالابر", sub: "تأسیسات برقی، آسانسور و پلهٔ برقی", items: [13, 15] },
+  { id: "mech", icon: Droplets, name: "تأسیسات، آب و گاز", sub: "مکانیک، بهداشتی، گاز و عایق‌بندی", items: [14, 16, 17, 18] },
+  { id: "energy", icon: Gauge, name: "انرژی، نگهداشت و ترافیک", sub: "بهره‌وری انرژی، مراقبت و ترافیک", items: [19, 22, 23] },
+];
+
+/** آکاردئون دسته‌بندی مباحث — حلقهٔ تسلط هر دسته + نوار تسلط هر مبحث */
+function MabhasGroups({
+  mastery,
+  onOpen,
+  hasText,
+}: {
+  mastery: Record<number, { attempts: number; accPct: number; mastery: number }>;
+  onOpen: (m: number) => void;
+  hasText: (m: number) => boolean;
+}) {
+  const [open, setOpen] = useState<string | null>("structure");
+  return (
+    <div className="space-y-2.5">
+      {MABHAS_GROUPS.map((g) => {
+        const isOpen = open === g.id;
+        const vals = g.items.map((m) => mastery[m]?.mastery ?? 0);
+        const avg = Math.round(vals.reduce((a, b) => a + b, 0) / Math.max(g.items.length, 1));
+        const Icon = g.icon;
+        return (
+          <div key={g.id} className="gcard overflow-hidden" style={{ borderRadius: "1.15rem" }}>
+            <button
+              onClick={() => setOpen(isOpen ? null : g.id)}
+              aria-expanded={isOpen}
+              className="press flex w-full items-center gap-3 px-3.5 py-3 text-right"
+            >
+              <span
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                style={{ background: "var(--primary-soft)", color: "var(--primary)", boxShadow: isOpen ? "0 0 16px var(--glow1)" : undefined }}
+              >
+                <Icon size={19} strokeWidth={1.9} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13.5px] font-extrabold" style={{ color: "var(--foreground)" }}>
+                  {g.name}
+                </span>
+                <span className="num t-meta" style={{ color: "var(--muted-foreground)" }}>
+                  {faNum(g.items.length)} مبحث · {g.sub}
+                </span>
+              </span>
+              <ProgressRing pct={avg} size={40} strokeWidth={5} bare />
+              <ChevronLeft
+                size={17}
+                aria-hidden
+                style={{ color: "var(--muted-foreground)", transform: isOpen ? "rotate(-90deg)" : "none", transition: "transform 0.3s ease", flexShrink: 0 }}
+              />
+            </button>
+            <div
+              className="grid transition-all duration-300"
+              style={{ gridTemplateRows: isOpen ? "1fr" : "0fr", opacity: isOpen ? 1 : 0 }}
+              aria-hidden={!isOpen}
+            >
+              <div className="overflow-hidden">
+                <div className="grid grid-cols-2 gap-2 px-3 pb-3">
+                  {g.items.map((m) => {
+                    const ms = mastery[m];
+                    return (
+                      <button
+                        key={m}
+                        onClick={() => onOpen(m)}
+                        className="press rounded-xl border p-2.5 text-right"
+                        style={{ background: "var(--surface)", borderColor: "var(--border)" }}
+                        aria-label={`مبحث ${faNum(m)} — ${mabhasTitle(m)}`}
+                      >
+                        <span className="flex items-center gap-1.5">
+                          <span
+                            className="num rounded-md px-1.5 py-0.5 text-[9px] font-extrabold"
+                            style={{ background: "var(--primary-soft)", color: "var(--primary)" }}
+                          >
+                            م{faNum(m)}
+                          </span>
+                          <span className="flex-1 truncate text-[11px] font-bold" style={{ color: "var(--foreground)" }} title={mabhasTitle(m)}>
+                            {mabhasTitle(m)}
+                          </span>
+                          {ms && <Check size={13} strokeWidth={3} style={{ color: "var(--primary)", flexShrink: 0 }} aria-label="شروع‌شده" />}
+                        </span>
+                        <span className="mt-2 block">
+                          <ProgressBar pct={ms?.mastery ?? 0} height={4} />
+                        </span>
+                        <span className="num t-meta mt-1 block" style={{ color: ms ? "var(--primary)" : "var(--muted-foreground)" }}>
+                          {ms ? `٪${faNum(ms.mastery)} تسلط` : hasText(m) ? "متن کامل · شروع نکرده‌اید" : "در انتظار متن"}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function Study({
   bootstrap,
+  pool,
   initialView,
   onViewConsumed,
 }: {
@@ -37,8 +150,15 @@ export default function Study({
   onViewConsumed: () => void;
   nav: { startMabhasPractice: (m: number) => void; go: (t: "dashboard" | "study" | "practice" | "exam" | "shop" | "settings") => void };
 }) {
-  const { lastStudy, studiedBands, recentStudies } = useMhy();
+  const { lastStudy, studiedBands, recentStudies, answers } = useMhy();
   const [view, setView] = useState<StudyView>(initialView ?? { kind: "root" });
+  // تسلط هر مبحث — همان موتور واقعی داشبورد (V2: دسته‌بندی زنده)
+  const mastery = useMemo(
+    () => mabhasMastery(answers, (qid) => pool.find((q) => q.id === qid)?.mabhas ?? null),
+    [answers, pool]
+  );
+  // نمایش «همهٔ مباحث»: دسته‌بندی موضوعی (پیش‌فرض) یا جلد به جلد
+  const [regBrowse, setRegBrowse] = useState<"groups" | "wall">("groups");
 
   useEffect(() => {
     if (!initialView) return;
@@ -106,7 +226,7 @@ export default function Study({
     );
   }
 
-  /* ── regulations — «همه»: full wall of original-size covers, vertical scroll (user spec) ── */
+  /* ── regulations — «همه»: دسته‌بندی استاندارد ۲۳ مبحث (V2) یا دیوار جلدها ── */
   if (view.kind === "regulations") {
     return (
       <div className="phone-scroll flex-1 overflow-y-auto pb-8 screen-in">
@@ -121,25 +241,47 @@ export default function Study({
           </p>
         </div>
 
-        {/* wall — same original size as the home rail, scrolls up/down (user spec) */}
-        <section className="mt-5 px-4" aria-label="فهرست کامل مباحث">
-          <div className="grid grid-cols-2 gap-x-3 gap-y-5">
-            {mabhasIndex.map((mi) => {
-              const hasText = mabhasRegs.includes(mi.mabhas);
-              return (
-                <MabhasCover
-                  key={mi.mabhas}
-                  mabhas={mi.mabhas}
-                  variant="rail"
-                  onClick={() => setView({ kind: "regulation-reader", mabhas: mi.mabhas })}
-                  title={mabhasTitle(mi.mabhas)}
-                  meta={hasText ? `متن کامل · ${faNum(mi.bands)} بند` : "در انتظار متن کامل"}
-                  className="mx-auto"
-                />
-              );
-            })}
-          </div>
-        </section>
+        {/* browse mode — دسته‌بندی موضوعی (V2) یا جلد به جلد */}
+        <div className="px-4 pt-3">
+          <SegmentedControl
+            ariaLabel="نوع نمایش مباحث"
+            value={regBrowse}
+            onChange={setRegBrowse}
+            options={[
+              { value: "groups", label: "دسته‌بندی موضوعی", icon: Layers },
+              { value: "wall", label: "جلد به جلد", icon: LibraryBig },
+            ]}
+          />
+        </div>
+
+        {regBrowse === "groups" ? (
+          <section className="mt-3.5 px-4" aria-label="دسته‌بندی موضوعی مباحث">
+            <MabhasGroups
+              mastery={mastery}
+              hasText={(m) => mabhasRegs.includes(m)}
+              onOpen={(m) => setView({ kind: "regulation-reader", mabhas: m })}
+            />
+          </section>
+        ) : (
+          <section className="mt-5 px-4" aria-label="فهرست کامل مباحث">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-5">
+              {mabhasIndex.map((mi) => {
+                const hasText = mabhasRegs.includes(mi.mabhas);
+                return (
+                  <MabhasCover
+                    key={mi.mabhas}
+                    mabhas={mi.mabhas}
+                    variant="rail"
+                    onClick={() => setView({ kind: "regulation-reader", mabhas: mi.mabhas })}
+                    title={mabhasTitle(mi.mabhas)}
+                    meta={hasText ? `متن کامل · ${faNum(mi.bands)} بند` : "در انتظار متن کامل"}
+                    className="mx-auto"
+                  />
+                );
+              })}
+            </div>
+          </section>
+        )}
       </div>
     );
   }

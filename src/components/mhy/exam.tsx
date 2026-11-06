@@ -654,10 +654,11 @@ function ExamRunner({
         </div>
         {durationMin > 0 ? (
           <div
-            className={`num flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[12px] font-extrabold ${lowTime ? "pulse-soft" : ""}`}
+            className={`num flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[12px] font-extrabold ${lowTime ? "pulse-soft" : ""}`}
             style={{
               background: lowTime ? "var(--danger-soft)" : warnTime ? "var(--warning-soft)" : "var(--primary-soft)",
               color: lowTime ? "var(--danger)" : warnTime ? "var(--warning)" : "var(--primary)",
+              borderColor: lowTime ? "var(--danger)" : warnTime ? "var(--warning)" : "var(--primary)",
             }}
             aria-label="زمان باقی‌مانده"
           >
@@ -668,6 +669,40 @@ function ExamRunner({
           <div className="w-10" />
         )}
       </div>
+
+      {/* ═══ V2 تایمر سینمایی — شمارش زندهٔ ثانیه‌ها با حلقهٔ پیشرفت ═══ */}
+      {durationMin > 0 && (
+        <div className="gcard relative mx-4 mt-3 flex items-center gap-3.5 overflow-hidden px-4 py-3" role="timer" aria-live="off" aria-label={`زمان باقی‌مانده ${faNum(mm)} دقیقه و ${faNum(ss)} ثانیه`}>
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -left-10 -top-16 h-40 w-40 rounded-full"
+            style={{ background: "radial-gradient(circle, var(--glow1), transparent 62%)", filter: "blur(24px)", opacity: 0.45 }}
+          />
+          <div className="relative min-w-0 flex-1">
+            <span className="flex items-center gap-1.5 t-meta" style={{ color: "var(--muted-foreground)" }}>
+              <span className="beat-dot" style={{ width: 6, height: 6 }} aria-hidden />
+              زمان باقی‌مانده — شمارش زنده
+            </span>
+            <b
+              className={`timer-glow num mt-1 block text-[30px] font-extrabold leading-none ${lowTime ? "pulse-soft" : ""}`}
+              style={{ letterSpacing: "0.04em" }}
+            >
+              {faNum(mm)}:{faNum(ss)}
+            </b>
+            <i className="t-meta mt-1 block not-italic" style={{ color: "var(--muted-foreground)", opacity: 0.8 }}>
+              هر ثانیه واقعاً کم می‌شود
+            </i>
+          </div>
+          <div className="relative shrink-0">
+            <ProgressRing
+              pct={Math.max(0, Math.min(100, (left / Math.max(durationMin * 60, 1)) * 100))}
+              size={72}
+              strokeWidth={7}
+              color={lowTime ? "var(--danger)" : warnTime ? "var(--warning)" : undefined}
+            />
+          </div>
+        </div>
+      )}
 
       {/* question grid nav */}
       <div className="phone-scroll no-scrollbar flex gap-1.5 overflow-x-auto px-4 py-2.5" style={{ background: "var(--card)" }} role="tablist" aria-label="ناوبری سؤالات">

@@ -211,7 +211,7 @@ export default function Dashboard({
           {greeting}
           {profile.name ? `، ${profile.name}` : ""}
         </p>
-        <h1 className="t-title mt-0.5 flex items-center gap-2" style={{ color: "var(--foreground)" }}>
+        <h1 className="t-title grad-txt mt-0.5 flex items-center gap-2">
           {profile.disciplineTitle ?? "رشته انتخاب نشده"}
           {profile.disciplineGroup && (
             <span style={{ color: "var(--primary)" }}>
@@ -529,7 +529,10 @@ export default function Dashboard({
               className="press flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl border"
               style={{ background: "var(--surface)", borderColor: "var(--border)" }}
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl" style={{ background: "var(--muted)", color: "var(--muted-foreground)" }}>
+              <span
+                className="flex h-9 w-9 items-center justify-center rounded-xl"
+                style={{ background: "var(--primary-soft)", color: "var(--primary)", filter: "drop-shadow(0 0 8px var(--glow1))" }}
+              >
                 <Icon size={19} strokeWidth={1.9} />
               </span>
               <span className="text-[11px] font-bold" style={{ color: "var(--foreground)" }}>

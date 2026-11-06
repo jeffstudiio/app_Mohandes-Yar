@@ -142,13 +142,23 @@ export function QuestionRunner({
                 style={{
                   background: bg,
                   borderColor: border,
-                  transition: "background 0.25s ease, border-color 0.25s ease",
-                  boxShadow: isPicked && !showState ? "var(--shadow-card)" : undefined,
+                  transition: "background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease",
+                  boxShadow:
+                    isPicked && !showState
+                      ? "0 10px 24px var(--glow1)"
+                      : showState && isAnswer
+                        ? "0 8px 22px var(--glow1)"
+                        : undefined,
                 }}
               >
                 <span
-                  className="num flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-[12px] font-bold"
-                  style={{ borderColor: chipBg === "transparent" ? chipFg : "transparent", color: chipFg, background: chipBg }}
+                  className="num flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-[12px] font-bold transition-colors"
+                  style={{
+                    borderColor: chipBg === "transparent" ? chipFg : "transparent",
+                    color: chipFg,
+                    background: isPicked && !showState ? "var(--primary)" : chipBg,
+                    boxShadow: isPicked && !showState ? "0 0 12px var(--glow1)" : undefined,
+                  }}
                 >
                   {faNum(i + 1)}
                 </span>
