@@ -1,58 +1,79 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Bootstrap } from "@/lib/mhy/server";
 import { useMhy, groupDisciplines, type DisciplineGroup } from "@/lib/mhy/store";
 import { faNum } from "@/lib/mhy/engines";
-import { Btn, MhyGlyph, BrandHex, CheckBadge, SegmentedProgress, Eyebrow, ReshteAvatar } from "./ui";
-import {
-  WifiOff,
-  KeyRound,
-  Check,
-  ChevronRight,
-  ShieldCheck,
-  Sparkles,
-  BookOpen,
-  Clock3,
-  BarChart3,
-  Zap,
-} from "lucide-react";
+import { reshteBgSrc } from "@/lib/mhy/reshte";
+import { Sparkles } from "lucide-react";
+import type React from "react";
 
-// ─── Onboarding — 01 Welcome · 02 Offline · 03 رشته (parent) · 04 صلاحیت‌ها (multi) · 05 Activation ───
-// All counts derive from bootstrap.disciplineStats (real rows). No hard-coded numbers, ever (§9.2).
-// آزمون هدف/جلسه ثبت نمی‌شود — شمارش معکوس داشبورد از ثابت رسمی آزمون ۱۴۰۵ استفاده می‌کند.
+// ─── Onboarding — تک‌صفحه‌ای، دقیقاً مطابق فایل مرجع کاربر («نسخه کامل و مستقل اپلیکیشن.html») ───
+// پس‌زمینه عکس واقعی مهندسی که با انتخاب هر رشته زنده عوض می‌شود · نام · حباب‌های رشته ·
+// صلاحیت چندانتخابی (یک یا چند) · دکمه گرادیان طلایی «شروع و ورود به داشبورد».
+// داده‌ها همیشه از bootstrap واقعی می‌آیند (بدون عدد هاردکد — §9.2).
 
-type OnbBootstrap = Bootstrap | null;
+const BG_FALLBACK = "civil";
 
-export default function Onboarding({ bootstrap, onDone }: { bootstrap: OnbBootstrap; onDone: () => void }) {
-  const { completeOnboarding, activateLicense } = useMhy();
-  const [step, setStep] = useState(0);
-  const [group, setGroup] = useState<DisciplineGroup | null>(null);
-  const [comps, setComps] = useState<string[]>([]); // real major codes, multi-select
-  const [token, setToken] = useState("");
-  const [tokenErr, setTokenErr] = useState("");
+/** short bubble label — exactly like the reference file (برق / مکانیک) */
+const SHORT_LABEL: Record<string, string> = { ELEC: "برق", MECH: "مکانیک" };
+
+function shortTitle(g: DisciplineGroup): string {
+  return SHORT_LABEL[g.code] ?? g.title;
+}
+
+export default function Onboarding({ bootstrap, onDone }: { bootstrap: Bootstrap | null; onDone: () => void }) {
+  const { theme, completeOnboarding } = useMhy();
 
   const groups = useMemo(() => groupDisciplines(bootstrap?.disciplines, bootstrap?.disciplineStats), [bootstrap]);
 
-  const goNext = () => setStep((s) => Math.min(s + 1, 4));
-  const goBack = () => setStep((s) => Math.max(s - 1, 0));
+  // رشته پیش‌فرض = عمران (مطابق فایل مرجع DEFAULT_STATE.discipline)
+  const defaultGroup = useMemo(
+    () => groups.find((g) => g.code === "CIVIL") ?? groups[0] ?? null,
+    [groups]
+  );
 
-  const toggleComp = (code: string) =>
+  const [groupCode, setGroupCode] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [comps, setComps] = useState<string[]>([]);
+  const [error, setError] = useState("");
+
+  // resolve "system" theme exactly like the reference file's applyTheme()
+  const [sysDark, setSysDark] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const f = () => setSysDark(mq.matches);
+    f();
+    mq.addEventListener("change", f);
+    return () => mq.removeEventListener("change", f);
+  }, []);
+  const dark = theme === "dark" || (theme === "system" && sysDark);
+
+  const group = groups.find((g) => g.code === groupCode) ?? defaultGroup;
+  const isSingle = !!group && group.items.length === 1;
+
+  // گروه تک‌آزمون → صلاحیتِ همان یک آیتم خودکار انتخاب می‌شود
+  useEffect(() => {
+    if (group && group.items.length === 1) setComps([group.items[0].majorCode]);
+    else setComps([]);
+    setError("");
+  }, [group?.code]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const toggleComp = (code: string) => {
+    setError("");
     setComps((c) => (c.includes(code) ? c.filter((x) => x !== code) : [...c, code]));
-
-  const activate = () => {
-    if (token.trim().length < 6) {
-      setTokenErr("توکن معتبر نیست.");
-      return;
-    }
-    activateLicense(token.trim());
-    finish();
   };
 
   const finish = () => {
+    if (!group) return;
+    if (!comps.length) {
+      setError("لطفاً حداقل یک صلاحیت آزمون انتخاب کنید.");
+      return;
+    }
     completeOnboarding({
-      disciplineGroup: group?.code ?? null,
-      disciplineTitle: group?.title ?? null,
+      name: name.trim(),
+      disciplineGroup: group.code,
+      disciplineTitle: group.title,
       competencies: comps,
       activeCompetency: comps.length === 1 ? comps[0] : null,
       targetExam: null,
@@ -61,305 +82,265 @@ export default function Onboarding({ bootstrap, onDone }: { bootstrap: OnbBootst
     onDone();
   };
 
+  // ── palette — exact tokens of the reference file (dark & light) ──
+  const C = dark
+    ? {
+        textMain: "#FDF8F3",
+        textMuted: "rgba(253,248,243,0.75)",
+        gold: "#F3D266",
+        emerald: "#4BD19E",
+        emeraldSoft: "rgba(75,209,158,0.14)",
+        cardBg: "rgba(255,255,255,0.12)",
+        cardBorder: "rgba(255,255,255,0.18)",
+        cardFlatBg: "rgba(255,255,255,0.08)",
+        cardShadow: "0 14px 32px -14px rgba(0,0,0,0.45)",
+        blur: "blur(22px) saturate(1.35)",
+        overlay:
+          "linear-gradient(180deg, rgba(15,23,21,0.72) 0%, rgba(15,23,21,0.86) 55%, rgba(15,23,21,0.94) 100%)",
+        orbIdleBg: "rgba(255,255,255,0.24)",
+        orbIdleColor: "#FFFFFF",
+        orbIdleBorder: "rgba(255,255,255,0.32)",
+        inputBg: "rgba(255,255,255,0.08)",
+        inputBorder: "rgba(255,255,255,0.18)",
+        errorBg: "rgba(244,63,94,0.20)",
+        errorBorder: "rgba(251,113,133,0.40)",
+        errorText: "#FDA4AF",
+      }
+    : {
+        textMain: "#182722",
+        textMuted: "#52665E",
+        gold: "#B8722C",
+        emerald: "#0E9F6E",
+        emeraldSoft: "rgba(47,179,128,0.14)",
+        cardBg: "rgba(255,255,255,0.92)",
+        cardBorder: "rgba(24,52,42,0.12)",
+        cardFlatBg: "rgba(255,255,255,0.72)",
+        cardShadow: "0 10px 28px -12px rgba(24,39,34,0.18)",
+        blur: "blur(14px) saturate(1.3)",
+        overlay:
+          "linear-gradient(180deg, rgba(245,246,244,0.78) 0%, rgba(245,246,244,0.88) 55%, rgba(245,246,244,0.95) 100%)",
+        orbIdleBg: "rgba(255,255,255,0.48)",
+        orbIdleColor: "#3D2E24",
+        orbIdleBorder: "rgba(255,255,255,0.72)",
+        inputBg: "rgba(255,255,255,0.72)",
+        inputBorder: "rgba(24,52,42,0.16)",
+        errorBg: "rgba(244,63,94,0.12)",
+        errorBorder: "rgba(244,63,94,0.35)",
+        errorText: "#BE123C",
+      };
+
+  const bgSrc = reshteBgSrc(group?.code) ?? reshteBgSrc(BG_FALLBACK);
+
+  const card = (extra?: React.CSSProperties): React.CSSProperties => ({
+    background: C.cardBg,
+    border: `1px solid ${C.cardBorder}`,
+    boxShadow: C.cardShadow,
+    backdropFilter: C.blur,
+    WebkitBackdropFilter: C.blur,
+    ...extra,
+  });
+
   return (
-    <div className="flex h-full flex-col" style={{ background: "var(--background)" }}>
-      {/* progress header — checkpoint segments */}
-      {step > 0 && (
-        <div className="flex items-center gap-3 px-5 pt-5">
-          <button
-            onClick={goBack}
-            aria-label="بازگشت"
-            className="press flex h-11 w-11 items-center justify-center rounded-xl"
-            style={{ color: "var(--muted-foreground)" }}
-          >
-            <ChevronRight size={20} />
-          </button>
-          <div className="flex-1">
-            <SegmentedProgress value={step} total={4} height={5} ariaLabel="پیشرفت راه‌اندازی" />
-          </div>
-          <span className="num t-meta" style={{ color: "var(--muted-foreground)" }}>
-            {faNum(step)} / {faNum(4)}
-          </span>
-        </div>
-      )}
+    <div className="relative flex h-full flex-col overflow-hidden" style={{ background: "#0F1715" }}>
+      <style>{`
+        @keyframes onbFadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+        .onb-anim { animation: onbFadeUp .34s cubic-bezier(.22,1,.36,1) both; }
+        @keyframes onbBgIn { from { opacity: 0; transform: scale(1.015); } to { opacity: 1; transform: none; } }
+        .onb-bg-in { animation: onbBgIn .45s ease both; }
+        .onb-scroll::-webkit-scrollbar { display: none; }
+        .onb-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+      `}</style>
 
-      {/* ── 01 Welcome — V2 cinematic entry: orb + orbits + glass logo + grad title ── */}
-      {step === 0 && (
-        <div className="relative flex flex-1 flex-col items-center justify-center overflow-hidden px-6 text-center">
-          {/* cinematic backdrop — pulsing orb + dual orbit rings with satellite dots */}
-          <div aria-hidden className="onb-orb" />
-          <div aria-hidden className="onb-orbits">
-            <i />
-            <i />
-          </div>
-
-          <div className="fadeup relative">
-            <MhyGlyph size={170} className="absolute -inset-9 opacity-[0.07]" style={{ color: "var(--primary)" }} />
-            <div className="onb-lgtile floaty">
-              <BrandHex size={54} gid="bhx-onb" />
-            </div>
-          </div>
-
-          <h1 className="grad-txt t-display fadeup-2 mt-7" style={{ fontSize: 34 }}>
-            دفتر فنیِ مهندس
-          </h1>
-          <p className="fadeup-2 mt-2 text-[13px] font-bold" style={{ color: "var(--primary)" }}>
-            مهندس‌یار — همراهِ هوشمند آمادگی آزمون
-          </p>
-          <p className="fadeup-3 mt-3 max-w-[300px] t-body-sm leading-7" style={{ color: "var(--muted-foreground)" }}>
-            مقررات ملی، آزمون‌های زمان‌دار و کارنامهٔ زنده — همه بر پایهٔ محتوای واقعی، در یک فضای شیشه‌ای و منظم.
-          </p>
-
-          <div className="fadeup-3 mt-6 flex w-full max-w-[330px] gap-2" aria-label="ویژگی‌ها">
-            <span className="onb-chip">
-              <BookOpen /> {faNum(bootstrap?.mabhasIndex.length ?? 0)} مبحث
-            </span>
-            <span className="onb-chip">
-              <Clock3 /> آزمون زمان‌دار
-            </span>
-            <span className="onb-chip">
-              <BarChart3 /> کارنامهٔ زنده
-            </span>
-            <span className="onb-chip">
-              <Zap /> آفلاین
-            </span>
-          </div>
-
-          {bootstrap && (
-            <p className="gcard num fadeup-4 mt-5 rounded-full px-4 py-2 text-[11px] font-bold" style={{ color: "var(--muted-foreground)" }}>
-              {faNum(bootstrap.stats.questions)} سؤال واقعی · {faNum(bootstrap.stats.official)} رسمی · {faNum(bootstrap.stats.sessions)} جلسه
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* ── 02 Offline — glass icon tile ── */}
-      {step === 1 && (
-        <div className="relative flex flex-1 flex-col items-center justify-center overflow-hidden px-8 text-center screen-in">
-          <div aria-hidden className="onb-orb" style={{ opacity: 0.28 }} />
-          <div className="relative">
-            <MhyGlyph size={140} className="absolute -inset-6 opacity-[0.06]" style={{ color: "var(--success)" }} />
-            <div
-              className="flex h-24 w-24 items-center justify-center rounded-[1.8rem]"
-              style={{ background: "var(--success-soft)", color: "var(--success)", boxShadow: "0 0 40px var(--glow1)" }}
-            >
-              <WifiOff size={46} strokeWidth={1.6} />
-            </div>
-          </div>
-          <h1 className="t-title mt-7">همه‌چیز آفلاین کار می‌کند</h1>
-          <p className="mt-3 max-w-[290px] t-body-sm leading-7" style={{ color: "var(--muted-foreground)" }}>
-            سؤالات، درسنامه‌ها و متن مقررات روی همین دستگاه ذخیره می‌شوند؛ مطالعه، تمرین و آزمون بدون اینترنت هم ادامه دارد.
-          </p>
-          <p className="mt-2 t-caption" style={{ color: "var(--muted-foreground)" }}>
-            فقط تمدید لایسنس و بروزرسانی محتوا به اتصال نیاز دارد.
-          </p>
-        </div>
-      )}
-
-      {/* ── 03 رشته — parent only (§9.1) ── */}
-      {step === 2 && (
-        <div className="phone-scroll flex-1 overflow-y-auto px-5 screen-in">
-          <Eyebrow tone="accent" className="pt-3">رشته</Eyebrow>
-          <h1 className="t-title mt-1">رشته شما چیست؟</h1>
-          <p className="mt-1 t-caption" style={{ color: "var(--muted-foreground)" }}>
-            رشته اصلی را انتخاب کنید؛ صلاحیت‌ها در گام بعد می‌آیند.
-          </p>
-          <div className="mt-4 space-y-2 pb-6">
-            {groups.map((g) => {
-              const on = group?.code === g.code;
-              return (
-                <button
-                  key={g.code}
-                  onClick={() => {
-                    setGroup(g);
-                    setComps([]); // group changed → competencies reset (real codes belong to the group)
-                  }}
-                  aria-pressed={on}
-                  className="press gcard flex min-h-[64px] w-full items-center gap-3.5 rounded-2xl p-3.5 text-right"
-                  style={{
-                    background: on ? "var(--primary-soft)" : "var(--card)",
-                    borderColor: "transparent",
-                    boxShadow: on ? "0 10px 26px var(--glow1)" : "var(--shadow-card)",
-                  }}
-                >
-                  <ReshteAvatar code={g.code} size={48} radius={16} />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[14px] font-extrabold" style={{ color: "var(--foreground)" }}>
-                      {g.title}
-                    </p>
-                    <p className="num mt-0.5 t-caption" style={{ color: "var(--muted-foreground)" }}>
-                      {faNum(g.counts.total)} سؤال · {faNum(g.counts.official)} رسمی · {faNum(g.counts.authored)} تألیفی
-                    </p>
-                  </div>
-                  {on ? (
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full" style={{ background: "var(--primary)" }}>
-                      <Check size={15} style={{ color: "var(--primary-foreground)" }} strokeWidth={3} />
-                    </span>
-                  ) : (
-                    <span className="t-meta">{faNum(g.items.length)} صلاحیت</span>
-                  )}
-                </button>
-              );
-            })}
-            {!groups.length && (
-              <p className="py-10 text-center t-body-sm" style={{ color: "var(--muted-foreground)" }}>
-                در حال بارگذاری رشته‌ها…
-              </p>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* ── 04 صلاحیت‌ها — REAL MULTI SELECT (§9.3) ── */}
-      {step === 3 && group && (
-        <div className="phone-scroll flex-1 overflow-y-auto px-5 screen-in">
-          <Eyebrow tone="accent" className="pt-3">صلاحیت‌ها</Eyebrow>
-          <h1 className="t-title mt-1">کدام صلاحیت‌ها را هدف می‌گیرید؟</h1>
-          <p className="mt-1 t-caption" style={{ color: "var(--muted-foreground)" }}>
-            رشته {group.title} — می‌توانید همزمان چند صلاحیت را انتخاب کنید؛ پیشرفت هرکدام جدا نگه‌داری می‌شود.
-          </p>
-          <div className="mt-4 space-y-2.5 pb-4">
-            {group.items.map((c) => {
-              const on = comps.includes(c.majorCode);
-              return (
-                <button
-                  key={c.majorCode}
-                  onClick={() => toggleComp(c.majorCode)}
-                  aria-pressed={on}
-                  className="press gcard w-full rounded-2xl p-4 text-right"
-                  style={{
-                    background: on ? "var(--primary-soft)" : "var(--card)",
-                    borderColor: "transparent",
-                    boxShadow: on ? "0 10px 26px var(--glow1)" : "var(--shadow-card)",
-                  }}
-                >
-                  <div className="flex items-center gap-3">
-                    <span
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-                      style={{ background: on ? "var(--primary)" : "var(--muted)", color: on ? "var(--primary-foreground)" : "var(--muted-foreground)" }}
-                    >
-                      <ShieldCheck size={18} strokeWidth={1.9} />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[14px] font-extrabold" style={{ color: "var(--foreground)" }}>
-                        {c.competency}
-                      </p>
-                      <p className="num mt-0.5 t-caption" style={{ color: "var(--muted-foreground)" }}>
-                        {faNum(c.total)} سؤال · {faNum(c.official)} رسمی · {faNum(c.authored)} تألیفی
-                      </p>
-                    </div>
-                    <CheckBadge on={on} />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* ── 05 Activation ── */}
-      {step === 4 && (
-        <div className="phone-scroll flex-1 overflow-y-auto px-6 screen-in">
-          <Eyebrow tone="accent" className="pt-3">فعال‌سازی</Eyebrow>
-          <h1 className="t-title mt-1">توکن فعال‌سازی</h1>
-          <div className="gcard mt-4 space-y-2.5 rounded-2xl p-4" style={{ background: "var(--card)" }}>
-            {[
-              ["توکن چیست؟", "کلید دسترسی شما به محتوای کامل است."],
-              ["از کجا دریافت می‌شود؟", "پس از ثبت‌نام، از پنل کاربری یا نمایندگی فروش."],
-              ["چقدر اعتبار دارد؟", "مطابق مدت خرید شما؛ در صفحه تنظیمات، اعتبار باقی‌مانده نمایش داده می‌شود."],
-              ["در حالت آفلاین چه؟", "محتوای دانلودشده بدون اینترنت کامل در دسترس است."],
-              ["تمدید؟", "هر ۳۰ روز یک‌بار برای تأیید به اتصال کوتاه نیاز است."],
-            ].map(([t, d]) => (
-              <div key={t}>
-                <p className="text-[12px] font-bold" style={{ color: "var(--foreground)" }}>
-                  {t}
-                </p>
-                <p className="t-caption" style={{ color: "var(--muted-foreground)" }}>
-                  {d}
-                </p>
-              </div>
-            ))}
-          </div>
-          <input
-            dir="ltr"
-            value={token}
-            onChange={(e) => {
-              setToken(e.target.value);
-              setTokenErr("");
-            }}
-            placeholder="MHYR-XXXX-XXXX"
-            aria-label="توکن فعال‌سازی"
-            className="num mt-4 h-12 w-full rounded-2xl px-4 text-left text-[14px] outline-none"
-            style={{ background: "var(--card)", border: "1px solid " + (tokenErr ? "var(--danger)" : "var(--border-strong)"), color: "var(--foreground)" }}
+      {/* ── پس‌زمینه عکس مهندسی — با انتخاب رشته زنده عوض می‌شود (طبق فایل مرجع) ── */}
+      <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden>
+        {bgSrc && (
+          <img
+            key={group?.code ?? BG_FALLBACK}
+            src={bgSrc}
+            alt=""
+            className="onb-bg-in h-full w-full object-cover"
+            style={{ objectPosition: "center" }}
           />
-          {tokenErr && (
-            <p className="mt-1.5 t-caption" style={{ color: "var(--danger)" }} role="alert">
-              {tokenErr}
-            </p>
-          )}
-          <p className="mt-2 t-meta" style={{ color: "var(--muted-foreground)" }}>
-            برای این نسخه نمایشی، هر مقدار ۶ نویسه‌ای فعال می‌شود.
-          </p>
-        </div>
-      )}
+        )}
+        <div className="absolute inset-0" style={{ background: C.overlay }} />
+      </div>
 
-      {/* footer — sticky glass actions */}
+      {/* ── محتوا ── */}
       <div
-        className="px-6 pb-7 pt-3.5"
-        style={{
-          borderTop: "1px solid var(--border)",
-          background: "var(--tabbar)",
-          backdropFilter: "blur(20px) saturate(1.5)",
-          WebkitBackdropFilter: "blur(20px) saturate(1.5)",
-        }}
+        className="onb-scroll relative z-10 flex flex-1 flex-col justify-between gap-6 overflow-y-auto px-6 py-8"
+        style={{ color: C.textMain }}
       >
-        {step === 0 && (
-          <Btn full size="lg" onClick={goNext}>
-            <Sparkles size={17} />
-            شروع کنیم
-          </Btn>
-        )}
-        {step === 1 && (
-          <div className="flex gap-2.5">
-            <Btn variant="ghost" onClick={finish}>
-              رد کردن
-            </Btn>
-            <div className="flex-1">
-              <Btn full size="lg" onClick={goNext}>
-                ادامه
-              </Btn>
+        <div className="space-y-6">
+          {/* Header */}
+          <div className="onb-anim space-y-2 pt-2 text-center">
+            <div
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px]"
+              style={{
+                background: C.cardFlatBg,
+                border: `1px solid ${C.cardBorder}`,
+                color: C.gold,
+                backdropFilter: C.blur,
+                WebkitBackdropFilter: C.blur,
+              }}
+            >
+              <Sparkles size={13} />
+              <span>آزمون نظام مهندسی ۱۴۰۵</span>
             </div>
-          </div>
-        )}
-        {step === 2 && (
-          <Btn full size="lg" onClick={goNext} disabled={!group}>
-            ادامه
-          </Btn>
-        )}
-        {step === 3 && group && (
-          <div className="flex items-center gap-3">
-            <p className="num min-w-[92px] t-caption font-bold" style={{ color: "var(--muted-foreground)" }}>
-              {comps.length ? `${faNum(comps.length)} صلاحیت انتخاب شده` : "انتخاب نشده"}
+            <h1 className="text-xl font-medium tracking-tight">خوش آمدید، مهندس</h1>
+            <p className="text-xs font-light leading-6" style={{ color: C.textMuted }}>
+              برای شخصی‌سازی مباحث، آزمون‌ها و پس‌زمینه برنامه، مشخصات خود را وارد کنید.
             </p>
-            <div className="flex-1">
-              <Btn full size="lg" onClick={goNext} disabled={!comps.length}>
-                ادامه
-              </Btn>
+          </div>
+
+          {/* Name Input */}
+          <div className="onb-anim space-y-2 rounded-[24px] p-4" style={card()}>
+            <label htmlFor="onb-name-input" className="block text-xs font-medium" style={{ color: C.textMain }}>
+              نام و نام خانوادگی
+            </label>
+            <input
+              id="onb-name-input"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="مثلاً: علی رضایی"
+              aria-label="نام و نام خانوادگی"
+              className="w-full rounded-2xl px-4 py-3 text-xs font-light outline-none"
+              style={{
+                background: C.inputBg,
+                border: `1px solid ${C.inputBorder}`,
+                color: C.textMain,
+              }}
+            />
+          </div>
+
+          {/* Discipline Bubbles */}
+          <div className="onb-anim space-y-3 rounded-[24px] p-4" style={card()}>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium" style={{ color: C.textMain }}>رشته مهندسی</span>
+              <span className="text-[10px] font-light" style={{ color: C.gold }}>
+                {group ? shortTitle(group) : "—"}
+              </span>
+            </div>
+            <div className="flex flex-wrap justify-center gap-2">
+              {groups.map((g) => {
+                const active = group?.code === g.code;
+                return (
+                  <button
+                    key={g.code}
+                    type="button"
+                    onClick={() => setGroupCode(g.code)}
+                    aria-pressed={active}
+                    className="tap-scale rounded-full px-4 py-2 text-xs"
+                    style={
+                      active
+                        ? {
+                            background: "rgba(255,255,255,0.94)",
+                            color: "#2D221B",
+                            fontWeight: 500,
+                            boxShadow: "0 14px 34px -8px rgba(0,0,0,0.28)",
+                            transform: "scale(1.06)",
+                            border: "1px solid rgba(255,255,255,0.4)",
+                          }
+                        : {
+                            background: C.orbIdleBg,
+                            color: C.orbIdleColor,
+                            fontWeight: 300,
+                            border: `1px solid ${C.orbIdleBorder}`,
+                            backdropFilter: "blur(16px)",
+                            WebkitBackdropFilter: "blur(16px)",
+                          }
+                    }
+                  >
+                    {shortTitle(g)}
+                  </button>
+                );
+              })}
+              {!groups.length && (
+                <p className="py-6 text-center text-xs" style={{ color: C.textMuted }}>
+                  در حال بارگذاری رشته‌ها…
+                </p>
+              )}
             </div>
           </div>
-        )}
-        {step === 4 && (
-          <div className="flex gap-2.5">
-            <Btn variant="ghost" onClick={finish}>
-              بعداً
-            </Btn>
-            <div className="flex-1">
-              <Btn full size="lg" onClick={activate}>
-                <KeyRound size={16} />
-                فعال‌سازی و ورود
-              </Btn>
+
+          {/* Competencies — یک یا چند انتخاب (مطابق فایل مرجع) */}
+          {group && (
+            <div className="onb-anim space-y-3 rounded-[24px] p-4" style={card()}>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium" style={{ color: C.textMain }}>صلاحیت آزمون</span>
+                <span className="text-[10px] font-light" style={{ color: C.textMuted }}>
+                  {isSingle ? "تک‌آزمون" : "انتخاب یک یا چند مورد"}
+                </span>
+              </div>
+              {isSingle ? (
+                <div
+                  className="rounded-2xl px-4 py-3 text-center text-xs font-medium"
+                  style={{ border: `1px solid ${C.emerald}66`, background: C.emeraldSoft, color: C.emerald }}
+                >
+                  این رشته تنها دارای یک آزمون یکپارچه است
+                </div>
+              ) : (
+                <div className="grid grid-cols-3 gap-2">
+                  {group.items.map((c) => {
+                    const active = comps.includes(c.majorCode);
+                    return (
+                      <button
+                        key={c.majorCode}
+                        type="button"
+                        onClick={() => toggleComp(c.majorCode)}
+                        aria-pressed={active}
+                        className="tap-scale rounded-2xl py-2.5 text-xs"
+                        style={
+                          active
+                            ? { border: `1px solid ${C.emerald}`, background: C.emeraldSoft, color: C.emerald, fontWeight: 500 }
+                            : {
+                                border: `1px solid ${C.cardBorder}`,
+                                background: C.cardFlatBg,
+                                color: C.textMuted,
+                                fontWeight: 300,
+                                backdropFilter: "blur(10px)",
+                                WebkitBackdropFilter: "blur(10px)",
+                              }
+                        }
+                      >
+                        {c.competency}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-          </div>
+          )}
+
+          {error && (
+            <div
+              role="alert"
+              className="rounded-2xl px-4 py-2.5 text-center text-xs"
+              style={{ background: C.errorBg, border: `1px solid ${C.errorBorder}`, color: C.errorText }}
+            >
+              {error}
+            </div>
+          )}
+        </div>
+
+        {/* Submit — گرادیان طلایی مرجع */}
+        <button
+          type="button"
+          onClick={finish}
+          className="tap-scale w-full rounded-2xl py-3.5 text-xs font-semibold"
+          style={{
+            background: "linear-gradient(90deg, #F3D266 0%, #EE9245 100%)",
+            color: "#1A241E",
+            boxShadow: "0 12px 30px -10px rgba(238,146,69,0.55)",
+          }}
+        >
+          شروع و ورود به داشبورد ←
+        </button>
+
+        {bootstrap && (
+          <p className="num text-center text-[10px] font-light" style={{ color: C.textMuted }}>
+            {faNum(bootstrap.stats.questions)} سؤال واقعی · {faNum(bootstrap.stats.official)} رسمی · بدون نیاز به اینترنت
+          </p>
         )}
       </div>
     </div>

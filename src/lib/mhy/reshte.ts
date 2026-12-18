@@ -16,3 +16,9 @@ export function reshteThumbSrc(code: string | null | undefined): string | null {
   const c = (code ?? "").toUpperCase();
   return VALID.has(c) ? `${BASE}/discipline-photos/${c.toLowerCase()}-sq.jpg` : null;
 }
+
+/** 9:16 full-screen background (720×1280) — onboarding / hero backdrops */
+export function reshteBgSrc(code: string | null | undefined): string | null {
+  const c = (code ?? "").toUpperCase();
+  return VALID.has(c) ? `${BASE}/discipline-photos/${c.toLowerCase()}-bg.jpg` : null;
+}

@@ -53,6 +53,11 @@ def process(src, code):
     thumb = ImageOps.fit(im, (160, 160), Image.LANCZOS, centering=smart_centering(im, 160, 160))
     thumb.save(f"{OUT}/{code}-sq.jpg", "JPEG", quality=82, optimize=True)
 
+    # 3) full-screen portrait background for onboarding — 9:16 (720×1280), whole frame kept
+    bg = ImageOps.fit(im, (720, 1280), Image.LANCZOS, centering=(0.5, 0.5))
+    bg.save(f"{OUT}/{code}-bg.jpg", "JPEG", quality=72, optimize=True, progressive=True)
+    kb_bg = os.path.getsize(f"{OUT}/{code}-bg.jpg") / 1024
+
     # verify non-blank (std of pixels) and return report
     g = card.convert("L")
     px = list(g.getdata())
@@ -61,7 +66,7 @@ def process(src, code):
     std = var ** 0.5
     kb_c = os.path.getsize(f"{OUT}/{code}.jpg") / 1024
     kb_t = os.path.getsize(f"{OUT}/{code}-sq.jpg") / 1024
-    print(f"{code:8s} ← {os.path.basename(src):28s} {w}×{h} → 720×480 ({kb_c:5.0f}KB) + 160² ({kb_t:4.0f}KB)  std={std:5.1f} {'OK' if std > 18 else '⚠ BLANK?'}")
+    print(f"{code:8s} ← {os.path.basename(src):28s} {w}×{h} → 720×480 ({kb_c:5.0f}KB) + 160² ({kb_t:4.0f}KB) + 720×1280bg ({kb_bg:5.0f}KB)  std={std:5.1f} {'OK' if std > 18 else '⚠ BLANK?'}")
 
 for name, code in MAPPING.items():
     src = os.path.join(UP, name)
