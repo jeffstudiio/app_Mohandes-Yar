@@ -30,9 +30,16 @@ function store(): Promise<core.ContentStore> {
 }
 
 async function fetchJson(url: string): Promise<unknown> {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return r.json();
+  // timeout — fetch معلق هرگز نباید چرخهٔ تلاش مجدد bootstrap را بلوکه کند
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 9000);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r.json();
+  } finally {
+    clearTimeout(t);
+  }
 }
 
 type QParams = string | URLSearchParams | Partial<QuestionFilter>;

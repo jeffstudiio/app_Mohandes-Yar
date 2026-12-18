@@ -22,7 +22,17 @@ function shortTitle(g: DisciplineGroup): string {
   return SHORT_LABEL[g.code] ?? g.title;
 }
 
-export default function Onboarding({ bootstrap, onDone }: { bootstrap: Bootstrap | null; onDone: () => void }) {
+export default function Onboarding({
+  bootstrap,
+  bootLoading = false,
+  onRetryBoot,
+  onDone,
+}: {
+  bootstrap: Bootstrap | null;
+  bootLoading?: boolean;
+  onRetryBoot?: () => void;
+  onDone: () => void;
+}) {
   const { theme, completeOnboarding } = useMhy();
 
   const groups = useMemo(() => groupDisciplines(bootstrap?.disciplines, bootstrap?.disciplineStats), [bootstrap]);
@@ -256,9 +266,40 @@ export default function Onboarding({ bootstrap, onDone }: { bootstrap: Bootstrap
                 );
               })}
               {!groups.length && (
-                <p className="py-6 text-center text-xs" style={{ color: C.textMuted }}>
-                  در حال بارگذاری رشته‌ها…
-                </p>
+                <div className="space-y-3 py-4 text-center">
+                  {bootLoading ? (
+                    <>
+                      <div
+                        className="mx-auto h-7 w-7 animate-spin rounded-full border-[3px] border-transparent"
+                        style={{ borderTopColor: C.emerald, borderInlineStartColor: C.emerald }}
+                        role="status"
+                        aria-label="در حال بارگذاری"
+                      />
+                      <p className="text-xs font-light" style={{ color: C.textMuted }}>
+                        در حال بارگذاری رشته‌ها…
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-xs font-light leading-5" style={{ color: C.textMuted }}>
+                        بارگذاری فهرست رشته‌ها ناموفق بود — اتصال را بررسی کنید
+                      </p>
+                      <button
+                        type="button"
+                        onClick={onRetryBoot}
+                        className="tap-scale rounded-full px-5 py-2 text-xs"
+                        style={{
+                          background: C.emeraldSoft,
+                          border: `1px solid ${C.emerald}66`,
+                          color: C.emerald,
+                          fontWeight: 500,
+                        }}
+                      >
+                        تلاش دوباره
+                      </button>
+                    </>
+                  )}
+                </div>
               )}
             </div>
           </div>
@@ -327,11 +368,13 @@ export default function Onboarding({ bootstrap, onDone }: { bootstrap: Bootstrap
         <button
           type="button"
           onClick={finish}
+          disabled={!group}
           className="tap-scale w-full rounded-2xl py-3.5 text-xs font-semibold"
           style={{
             background: "linear-gradient(90deg, #F3D266 0%, #EE9245 100%)",
             color: "#1A241E",
             boxShadow: "0 12px 30px -10px rgba(238,146,69,0.55)",
+            opacity: !group ? 0.55 : 1,
           }}
         >
           شروع و ورود به داشبورد ←

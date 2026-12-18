@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import type { Bootstrap } from "@/lib/mhy/server";
 import { api } from "@/lib/mhy/api";
@@ -68,6 +68,12 @@ export default function MhyShell() {
   }, []);
   const [tab, setTab] = useState<Tab>("dashboard");
   const [bootstrap, setBootstrap] = useState<Bootstrap | null>(null);
+  // بارگذاری bootstrap با تلاش مجدد خودکار — اگر سرور لحظهٔ باز شدن اپ در دسترس نبود
+  // (ری‌استارت سندباکس/شبکهٔ موبایل)، صفحهٔ شروع تا ابد «در حال بارگذاری» گیر نمی‌کند:
+  // بعد از اولین خطا، کارت «تلاش دوباره» نمایش داده می‌شود و بک‌آف در پس‌زمینه ادامه دارد
+  const [bootLoading, setBootLoading] = useState(true);
+  const [bootAttempt, setBootAttempt] = useState(0);
+  const manualBootRef = useRef(false);
   const [pool, setPool] = useState<PoolItem[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [studyView, setStudyView] = useState<StudyView | null>(null);
@@ -76,10 +82,36 @@ export default function MhyShell() {
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    api.bootstrap()
-      .then(setBootstrap)
-      .catch(() => setBootstrap(null));
-  }, []);
+    let alive = true;
+    const manual = manualBootRef.current;
+    const delay = manual || bootAttempt === 0 ? 0 : Math.min(2000 * bootAttempt, 6000);
+    const t = setTimeout(() => {
+      api.bootstrap()
+        .then((b) => {
+          if (!alive) return;
+          manualBootRef.current = false;
+          setBootstrap(b);
+          setBootLoading(false);
+        })
+        .catch(() => {
+          if (!alive) return;
+          manualBootRef.current = false;
+          setBootstrap(null);
+          setBootLoading(false);
+          setBootAttempt((a) => (a < 8 ? a + 1 : a)); // بک‌آف خودکار تا ۸ تلاش، دکمهٔ دستی همیشه فعال
+        });
+    }, delay);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [bootAttempt]);
+
+  const retryBoot = () => {
+    manualBootRef.current = true; // تلاش دستی → فوری، بدون تأخیر بک‌آف
+    setBootLoading(true);
+    setBootAttempt((a) => a + 1);
+  };
 
   // competency-scoped pool (§9.4) — real major codes of all selected competencies, merged
   useEffect(() => {
@@ -296,7 +328,12 @@ export default function MhyShell() {
 
             {!profile.onboarded ? (
               <div className="flex-1 overflow-hidden max-lg:pt-[env(safe-area-inset-top)]">
-                <Onboarding bootstrap={bootstrap} onDone={() => setTab("dashboard")} />
+                <Onboarding
+                  bootstrap={bootstrap}
+                  bootLoading={bootLoading}
+                  onRetryBoot={retryBoot}
+                  onDone={() => setTab("dashboard")}
+                />
               </div>
             ) : (
               <>
