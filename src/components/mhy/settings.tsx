@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { Bootstrap } from "@/lib/mhy/server";
 import { useMhy, groupDisciplines, competencyOfCode, mabhasTitle } from "@/lib/mhy/store";
 import { faNum, daysUntil } from "@/lib/mhy/engines";
-import { Card, SectionHeader, Btn, EmptyState, Toggle, BottomSheet, Modal, CheckBadge, DisciplineGlyph, CountdownRing, SearchField, DenseRow, DenseList, Eyebrow, SegmentedControl } from "./ui";
+import { Card, SectionHeader, Btn, EmptyState, Toggle, BottomSheet, Modal, CheckBadge, ReshteAvatar, CountdownRing, SearchField, DenseRow, DenseList, Eyebrow, SegmentedControl } from "./ui";
 import {
   KeyRound,
   RefreshCw,
@@ -126,7 +126,7 @@ export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null })
         <DenseList>
           <DenseRow
             icon={profile.disciplineGroup ? undefined : Layers}
-            glyph={profile.disciplineGroup ? <span style={{ color: "var(--primary)", display: "flex" }}><DisciplineGlyph code={profile.disciplineGroup} size={22} /></span> : undefined}
+            glyph={profile.disciplineGroup ? <ReshteAvatar code={profile.disciplineGroup} size={30} radius={10} thumb /> : undefined}
             title={profile.disciplineTitle ?? "انتخاب رشته"}
             desc={comps.length ? `${faNum(comps.length)} صلاحیت فعال` : "صلاحیتی انتخاب نشده"}
             onClick={openCompsEditor}

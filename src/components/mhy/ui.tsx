@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { faNum } from "@/lib/mhy/engines";
 import { mabhasTitle, mabhasEdition } from "@/lib/mhy/store";
 import { mabhasCoverSrc } from "@/lib/mhy/covers";
+import { reshtePhotoSrc, reshteThumbSrc } from "@/lib/mhy/reshte";
 import {
   ShieldCheck,
   PenLine,
@@ -926,6 +927,52 @@ export function DisciplineGlyph({ code, size = 26 }: { code: string; size?: numb
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden>
       {body}
     </svg>
+  );
+}
+
+/** رشته photo tile — real photo per discipline group (user-provided), glyph fallback (§30) */
+export function ReshteAvatar({
+  code,
+  size = 48,
+  radius,
+  thumb = false,
+  ring = false,
+}: {
+  code: string;
+  size?: number;
+  radius?: number;
+  thumb?: boolean;
+  ring?: boolean;
+}) {
+  const [broken, setBroken] = useState(false);
+  const src = thumb ? reshteThumbSrc(code) : reshtePhotoSrc(code);
+  const r = radius ?? Math.max(10, Math.round(size * 0.28));
+  if (!src || broken) {
+    return (
+      <span
+        className="flex shrink-0 items-center justify-center"
+        style={{ width: size, height: size, borderRadius: r, background: "var(--primary-soft)", color: "var(--primary)" }}
+      >
+        <DisciplineGlyph code={code} size={Math.round(size * 0.54)} />
+      </span>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element — bundled local asset, offline-first
+    <img
+      src={src}
+      alt=""
+      aria-hidden
+      onError={() => setBroken(true)}
+      className="shrink-0 object-cover"
+      style={{
+        width: size,
+        height: size,
+        borderRadius: r,
+        border: ring ? "2px solid var(--primary)" : "1px solid var(--border)",
+        boxShadow: ring ? "0 6px 18px var(--glow1)" : undefined,
+      }}
+    />
   );
 }
 

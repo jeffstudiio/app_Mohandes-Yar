@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import type { Bootstrap } from "@/lib/mhy/server";
 import { useMhy, groupDisciplines, type DisciplineGroup } from "@/lib/mhy/store";
 import { faNum } from "@/lib/mhy/engines";
-import { Btn, DisciplineGlyph, MhyGlyph, BrandHex, CheckBadge, SegmentedProgress, Eyebrow } from "./ui";
+import { Btn, MhyGlyph, BrandHex, CheckBadge, SegmentedProgress, Eyebrow, ReshteAvatar } from "./ui";
 import {
   WifiOff,
   KeyRound,
@@ -182,12 +182,7 @@ export default function Onboarding({ bootstrap, onDone }: { bootstrap: OnbBootst
                     boxShadow: on ? "0 10px 26px var(--glow1)" : "var(--shadow-card)",
                   }}
                 >
-                  <div
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
-                    style={{ background: on ? "var(--primary)" : "var(--muted)", color: on ? "var(--primary-foreground)" : "var(--muted-foreground)" }}
-                  >
-                    <DisciplineGlyph code={g.code} size={26} />
-                  </div>
+                  <ReshteAvatar code={g.code} size={48} radius={16} />
                   <div className="min-w-0 flex-1">
                     <p className="text-[14px] font-extrabold" style={{ color: "var(--foreground)" }}>
                       {g.title}

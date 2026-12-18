@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { faNum } from "@/lib/mhy/engines";
-import { Eyebrow } from "./ui";
+import { Eyebrow, ReshteAvatar } from "./ui";
 import { ExternalLink, LibraryBig } from "lucide-react";
 import shopData from "../../../db/shop.json";
 
@@ -64,13 +64,14 @@ export default function Shop() {
                 setNeed("all");
               }}
               aria-pressed={active}
-              className="press shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-bold"
+              className="press flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-bold"
               style={
                 active
                   ? { background: "var(--grad-hero)", color: "var(--primary-foreground)", boxShadow: "0 8px 20px var(--glow1)" }
                   : { border: "1px solid var(--border)", background: "var(--card)", color: "var(--muted-foreground)" }
               }
             >
+              {g.code !== "all" && <ReshteAvatar code={g.code} size={20} radius={10} thumb />}
               {g.title}
             </button>
           );

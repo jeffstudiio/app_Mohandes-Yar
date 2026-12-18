@@ -18,7 +18,7 @@ import {
   TrendChart,
   WeekStrip,
   Eyebrow,
-  DisciplineGlyph,
+  ReshteAvatar,
   BrandHex,
   Skeleton,
   MabhasCover,
@@ -259,12 +259,11 @@ export default function Dashboard({
           )}
         </button>
         <span
-          className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[13px]"
+          className="overflow-hidden"
           title={profile.disciplineTitle ?? undefined}
-          style={{ color: "var(--primary)", background: "var(--surface)", border: "1px solid var(--border)" }}
           aria-label={profile.disciplineTitle ?? "رشته"}
         >
-          <DisciplineGlyph code={profile.disciplineGroup ?? ""} size={19} />
+          <ReshteAvatar code={profile.disciplineGroup ?? ""} size={38} radius={13} ring />
         </span>
       </header>
 
