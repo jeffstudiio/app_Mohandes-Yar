@@ -6,10 +6,11 @@ import type { Bootstrap } from "@/lib/mhy/server";
 import { useMhy, mabhasTitle, competencyOfCode, DEFAULT_EXAM_1405 } from "@/lib/mhy/store";
 import { useExamRuntime } from "@/lib/mhy/exam-runtime";
 import { faNum, mabhasMastery, daysUntil, type QLite } from "@/lib/mhy/engines";
-import { jalaliLabel } from "@/lib/mhy/jalali";
+import { jalaliLabel, jalaliFullLabel } from "@/lib/mhy/jalali";
 import { Eyebrow, ReshteAvatar, Skeleton } from "./ui";
 import { ExamDateSheet } from "./exam-date-sheet";
 import { WeeklyActivitySheet } from "./weekly-activity-sheet";
+import { NewsSheet, type NewsItem } from "./news-sheet";
 import type { PoolItem } from "./shell";
 import {
   Activity,
@@ -103,9 +104,8 @@ export default function Dashboard({
     return stored || (code ? competencyOfCode(bootstrap?.disciplines, code) : null);
   }, [profile.activeCompetency, profile.competencies, profile.competencyLabels, bootstrap]);
 
-  // ── اخبار واقعی نظام مهندسی از inbr.ir — فایل data/news.json که ربات روزانه به‌روز می‌کند ──
+  // ── اخبار واقعی نظام مهندسی از inbr.ir — فایل data/news.json که ربات روزانه (هر ۲۴ ساعت) به‌روز می‌کند ──
   // کش آفلاین در localStorage تا بدون اینترنت هم آخرین تیترها بماند
-  type NewsItem = { title: string; link: string; ts?: number; src?: string };
   const [news, setNews] = useState<NewsItem[] | null>(() => {
     if (typeof window === "undefined") return null;
     try {
@@ -120,7 +120,7 @@ export default function Dashboard({
     fetch(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/data/news.json`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("no-news"))))
       .then((j: { items?: NewsItem[] }) => {
-        const items = (j.items ?? []).filter((n) => n?.title && n?.link).slice(0, 3);
+        const items = (j.items ?? []).filter((n) => n?.title && n?.link).slice(0, 40);
         if (!items.length) return;
         try {
           window.localStorage.setItem("mhy-news-cache", JSON.stringify(items));
@@ -203,20 +203,19 @@ export default function Dashboard({
   }, [answers]);
 
 
-  const dateLabel = useMemo(
-    () => new Intl.DateTimeFormat("fa-IR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date()),
-    []
-  );
+  // «شنبه ۲۸ آذر ۱۴۰۵» — ترتیب تضمین‌شده با تقویم جلالی خود اپ (بند ۲ — Intl ترتیب را وارونه می‌داد)
+  const dateLabel = useMemo(() => jalaliFullLabel(Date.now()), []);
 
   // شمارش معکوس — فقط «روز» (درخواست کاربر V3.1: ساعت‌شمار حذف شد) + تنظیم تاریخ از خود کارت
   const targetTs = profile.targetExamDate ?? DEFAULT_EXAM_1405.at;
   const isCustomTarget = profile.targetExamDate != null;
   const daysLeft = Math.max(0, daysUntil(targetTs));
-  const examPassed = daysUntil(targetTs) < 0;
   const examTitle = profile.targetExam ?? DEFAULT_EXAM_1405.title;
 
   // شیت تنظیم تاریخ آزمون (تقویم شمسی) — کارت شمارش معکوس همین‌جا باز می‌کند
   const [dateSheetOpen, setDateSheetOpen] = useState(false);
+  // شیت اخبار — لیست کامل اسکرولی (بند ۴)
+  const [newsOpen, setNewsOpen] = useState(false);
   // شیت فعالیت هفته/ماه — نمودار سینوسی/کسینوسی (درخواست کاربر V3.1)
   const [activityOpen, setActivityOpen] = useState(false);
 
@@ -246,9 +245,9 @@ export default function Dashboard({
         <div className="gcard flex items-center gap-2.5 p-2.5" style={{ borderRadius: "1.1rem" }} aria-label="نام کاربر">
           <ReshteAvatar code={profile.disciplineGroup ?? ""} size={40} radius={14} ring />
           <div className="min-w-0 flex-1">
-            <span className="block text-[9.5px] leading-3.5" style={{ color: "var(--faint)" }}>نام و نام خانوادگی</span>
+            <span className="block text-[9.5px] leading-3.5" style={{ color: "var(--faint)" }}>مهندس</span>
             <b className="block truncate text-[13.5px] font-extrabold leading-5" style={{ color: "var(--foreground)" }}>
-              {profile.name?.trim() ? `مهندس ${profile.name.trim()}` : "مهندس"}
+              {profile.name?.trim() || "—"}
             </b>
             <span className="block truncate text-[9.5px] leading-3.5" style={{ color: "var(--muted-foreground)" }}>
               {profile.disciplineTitle ?? "رشته ثبت نشده"}
@@ -318,19 +317,26 @@ export default function Dashboard({
               </span>
             </span>
             <span className="truncate text-[9px]" style={{ color: "var(--faint)" }} title={examTitle}>
-              {examPassed
-                ? "آزمون برگزار شده — برای دور بعد تاریخ جدید تنظیم کنید"
-                : (
-                  <>
-                    {examTitle} · <span className="num">{jalaliLabel(targetTs)}</span>
-                    {isCustomTarget ? " · سفارشی" : ""}
-                  </>
-                )}
+              {examTitle} · <span className="num">{jalaliLabel(targetTs)}</span>
+              {isCustomTarget ? " · سفارشی" : ""}
             </span>
           </button>
 
-          {/* آخرین اخبار نظام مهندسی — واقعی از دادهٔ خود اپ */}
-          <div className="gcard flex flex-col justify-between p-3" style={{ borderRadius: "1.1rem", minHeight: 118 }} aria-label="آخرین اخبار نظام مهندسی">
+          {/* آخرین اخبار نظام مهندسی — کلیک = صفحهٔ اخبار با لیست کامل اسکرولی (بند ۴) */}
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => setNewsOpen(true)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setNewsOpen(true);
+              }
+            }}
+            className="gcard press flex cursor-pointer flex-col justify-between p-3 text-right"
+            style={{ borderRadius: "1.1rem", minHeight: 118 }}
+            aria-label="آخرین اخبار نظام مهندسی — مشاهدهٔ صفحهٔ اخبار"
+          >
             <span className="flex items-center gap-1 t-meta" style={{ color: "var(--faint)" }}>
               <Newspaper size={11} style={{ color: "var(--primary)" }} aria-hidden />
               آخرین اخبار نظام مهندسی
@@ -343,6 +349,7 @@ export default function Dashboard({
                       href={n.link}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
                       className="flex items-start gap-1.5 text-[10px] leading-4"
                       style={{ color: "var(--foreground)" }}
                       title={n.title}
@@ -370,22 +377,18 @@ export default function Dashboard({
                 <li className="text-[10px] leading-4" style={{ color: "var(--muted-foreground)" }}>در حال دریافت اطلاعیه‌ها…</li>
               )}
             </ul>
-            {news?.length && news[0].src && news[0].src !== "inbr.ir" ? (
-              <span className="truncate text-[9px] leading-3.5" style={{ color: "var(--faint)" }}>
-                اخبار حوزهٔ نظام مهندسی — {news[0].src}
-              </span>
-            ) : (
-              <a
-                href="https://inbr.ir/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1 text-[9px] leading-3.5"
-                style={{ color: "var(--primary)" }}
-              >
+            <span className="flex items-center justify-between">
+              <span className="flex min-w-0 items-center gap-1 text-[9px] leading-3.5" style={{ color: "var(--faint)" }}>
                 <ExternalLink size={9} aria-hidden />
-                منبع: inbr.ir — آخرین اخبار نظام مهندسی
-              </a>
-            )}
+                <span className="truncate">
+                  {news?.length && news[0].src && news[0].src !== "inbr.ir" ? `اخبار نظام مهندسی — ${news[0].src}` : "منبع: inbr.ir"}
+                </span>
+              </span>
+              <span className="flex shrink-0 items-center gap-0.5 text-[9.5px] font-bold" style={{ color: "var(--primary)" }}>
+                همهٔ اخبار
+                <ChevronLeft size={12} aria-hidden />
+              </span>
+            </span>
           </div>
         </div>
 
@@ -601,6 +604,8 @@ export default function Dashboard({
       {dateSheetOpen && <ExamDateSheet onClose={() => setDateSheetOpen(false)} />}
       {/* شیت فعالیت هفته/ماه — نمودار موجی سینوسی/کسینوسی از دادهٔ واقعی */}
       {activityOpen && <WeeklyActivitySheet onClose={() => setActivityOpen(false)} />}
+      {/* شیت اخبار — صفحهٔ کامل اخبار با لیست اسکرولی (بند ۴) */}
+      {newsOpen && <NewsSheet items={news} onClose={() => setNewsOpen(false)} />}
     </div>
   );
 }

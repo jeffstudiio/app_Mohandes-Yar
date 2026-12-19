@@ -172,3 +172,15 @@ export function jalaliLabel(ms: number): string {
   const fa = (n: number) => n.toLocaleString("fa-IR", { useGrouping: false });
   return `${fa(jd)} ${JALALI_MONTHS[jm - 1]} ${fa(jy)}`;
 }
+
+/** نام روز هفتهٔ شمسی — getDay() تهران‌شده: ۰=یکشنبه … ۶=شنبه */
+const WEEKDAYS_FA = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"];
+
+/** «شنبه ۲۸ آذر ۱۴۰۵» — برچسب کامل تاریخ روز با ترتیب تضمین‌شده
+ *  (Intl fa-IR در بعضی محیط‌ها ترتیب را وارونه می‌دهد؛ اینجا خودمان می‌چینیم — V3.1.2) */
+export function jalaliFullLabel(ms: number): string {
+  const wd = new Date(ms + 3.5 * 3600000).getUTCDay();
+  const { jy, jm, jd } = epochToJalali(ms);
+  const fa = (n: number) => n.toLocaleString("fa-IR", { useGrouping: false });
+  return `${WEEKDAYS_FA[wd]} ${fa(jd)} ${JALALI_MONTHS[jm - 1]} ${fa(jy)}`;
+}
