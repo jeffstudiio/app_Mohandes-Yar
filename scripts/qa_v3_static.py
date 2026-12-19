@@ -27,7 +27,10 @@ async def main():
         n = await bubbles.count()
         check("static: onboarding bubbles (fast phase)", n >= 10, f"{n} bubbles")
         body = await page.inner_text("body")
-        check("static: stats line from mini bootstrap", "۲۱۹۱ سؤال واقعی" in body)
+        # V3.1.1: متن پایانی آمار («۲۱۹۱ سؤال واقعی · …») طبق دستور کاربر حذف شد
+        check("static: onboarding footer stats removed", "سؤال واقعی ·" not in body)
+        check("static: badge ویژه آزمون", "ویژه آزمون نظام مهندسی" in body)
+        check("static: title مشخصات خود را وارد کنید", "مشخصات خود را وارد کنید" in body)
         await page.screenshot(path=f"{OUT}/qa_v3s_01_onboarding.png")
 
         # fonts: no 404 at all
@@ -39,7 +42,7 @@ async def main():
         # full bootstrap upgrade happened in background? (mabhasIndex present → library line)
         await page.get_by_role("button", name="عمران", exact=True).first.click()
         await page.get_by_role("button", name="نظارت", exact=True).first.click()
-        await page.get_by_role("button", name=re.compile("شروع و ورود به داشبورد")).click()
+        await page.get_by_role("button", name="ورود").click()
         await page.wait_for_timeout(1500)
         body2 = await page.inner_text("body")
         check("static: dashboard renders", "مدت زمان مانده تا آزمون" in body2)

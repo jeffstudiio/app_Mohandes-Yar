@@ -54,14 +54,14 @@ try:
         # click first discipline -> competencies appear
         pg.get_by_role("button", name=groups[0], exact=True).first.click(timeout=4000)
         pg.wait_for_timeout(700)
-        comp = pg.locator(".grid.grid-cols-3 button").all_text_contents()
+        comp = pg.locator('[data-testid="onb-comps"] button').all_text_contents()
         check(f"A4 competencies open after click: {comp[:4]}", len(comp) >= 2)
         pg.screenshot(path=f"{OUT}/qa-offline-onb.png")
         # select a comp + name + submit
         if comp:
-            pg.locator(".grid.grid-cols-3 button").first.click()
+            pg.locator('[data-testid="onb-comps"] button').first.click()
             pg.fill("#onb-name-input", "علی رضایی")
-            pg.get_by_role("button", name="شروع و ورود به داشبورد ←").click(timeout=4000)
+            pg.get_by_role("button", name="ورود", exact=True).click(timeout=4000)
             pg.wait_for_timeout(1500)
             dash = pg.locator("nav[aria-label='ناوبری اصلی']").count()
             check("A5 dashboard reached after submit (offline data)", dash == 1)
@@ -82,9 +82,9 @@ try:
         # select عمران -> نظارت -> submit
         pg.get_by_role("button", name="عمران", exact=True).first.click()
         pg.wait_for_timeout(600)
-        pg.locator(".grid.grid-cols-3 button", has_text="نظارت").first.click()
+        pg.locator('[data-testid="onb-comps"] button', has_text="نظارت").first.click()
         pg.fill("#onb-name-input", "مهندس تست")
-        pg.get_by_role("button", name="شروع و ورود به داشبورد ←").click(timeout=4000)
+        pg.get_by_role("button", name="ورود", exact=True).click(timeout=4000)
         pg.wait_for_timeout(1800)
         body = pg.locator("body").inner_text()
         check("B3 no فروشگاه on dashboard", "فروشگاه" not in body)

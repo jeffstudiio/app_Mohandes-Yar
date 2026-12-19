@@ -1,52 +1,107 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import type { Bootstrap } from "@/lib/mhy/server";
-import { useMhy, groupDisciplines, type DisciplineGroup } from "@/lib/mhy/store";
-import { faNum } from "@/lib/mhy/engines";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useMhy } from "@/lib/mhy/store";
 import { reshteBgSrc } from "@/lib/mhy/reshte";
 import { Sparkles } from "lucide-react";
 import type React from "react";
 
-// ─── Onboarding — تک‌صفحه‌ای، دقیقاً مطابق فایل مرجع کاربر («نسخه کامل و مستقل اپلیکیشن.html») ───
-// پس‌زمینه عکس واقعی مهندسی که با انتخاب هر رشته زنده عوض می‌شود · نام · حباب‌های رشته ·
-// صلاحیت چندانتخابی (یک یا چند) · دکمه گرادیان طلایی «شروع و ورود به داشبورد».
-// داده‌ها همیشه از bootstrap واقعی می‌آیند (بدون عدد هاردکد — §9.2).
+// ─── صفحهٔ ورود مهندس‌یار — تک‌صفحه‌ای (V3.1.1 مطابق دستور کاربر) ───
+// • بج: «ویژه آزمون نظام مهندسی» (جملهٔ «آزمون نظام مهندسی ۱۴۰۵» حذف شد)
+// • عنوان: «مشخصات خود را وارد کنید»
+// • رشته‌ها در دو ردیف ثابت: ردیف ۱ [عمران، معماری، مکانیک، برق] — ردیف ۲ [شهرسازی، نقشه‌برداری، ترافیک]
+// • صلاحیت‌ها: عمران = اجرا/نظارت/محاسبات — معماری/مکانیک/برق = اجرا/نظارت/طراحی —
+//   شهرسازی/نقشه‌برداری/ترافیک = تک‌صلاحیت «آزمون یکپارچه»
+// • دکمهٔ «ورود» — صفحهٔ ورود در هر بار باز شدن اپ ظاهر می‌شود و مشخصات قبلی پیش‌پر می‌شود
+// پس‌زمینه عکس واقعی مهندسی که با انتخاب هر رشته زنده عوض می‌شود (طبق فایل مرجع).
+
+type OnbComp = { label: string; major: string };
+type OnbGroup = { code: string; title: string; row: 1 | 2; single?: boolean; comps: OnbComp[] };
+
+// جدول صلاحیت‌ها — دقیقاً مطابق دستور کاربر؛ major ها کد واقعی دیتابیس هستند (§9.2).
+// مکانیک/برق در دیتابیس فعلی یک کد واقعی دارند (MECH-DESIGN / ELEC-DESIGN) → هر سه صلاحیت
+// به همان بانک سؤال واقعی می‌رود؛ اگر بعداً کد اجرا/نظارت به دیتابیس اضافه شود فقط همین جدول عوض می‌شود.
+const ONB_GROUPS: OnbGroup[] = [
+  {
+    code: "CIVIL",
+    title: "عمران",
+    row: 1,
+    comps: [
+      { label: "اجرا", major: "CIVIL-EXECUTION" },
+      { label: "نظارت", major: "CIVIL-SUPERVISION" },
+      { label: "محاسبات", major: "CIVIL-DESIGN" },
+    ],
+  },
+  {
+    code: "ARCH",
+    title: "معماری",
+    row: 1,
+    comps: [
+      { label: "اجرا", major: "ARCH-EXECUTION" },
+      { label: "نظارت", major: "ARCH-SUPERVISION" },
+      { label: "طراحی", major: "ARCH-DESIGN" },
+    ],
+  },
+  {
+    code: "MECH",
+    title: "مکانیک",
+    row: 1,
+    comps: [
+      { label: "اجرا", major: "MECH-DESIGN" },
+      { label: "نظارت", major: "MECH-DESIGN" },
+      { label: "طراحی", major: "MECH-DESIGN" },
+    ],
+  },
+  {
+    code: "ELEC",
+    title: "برق",
+    row: 1,
+    comps: [
+      { label: "اجرا", major: "ELEC-DESIGN" },
+      { label: "نظارت", major: "ELEC-DESIGN" },
+      { label: "طراحی", major: "ELEC-DESIGN" },
+    ],
+  },
+  { code: "URBAN", title: "شهرسازی", row: 2, single: true, comps: [{ label: "آزمون یکپارچه", major: "URBAN-DESIGN" }] },
+  { code: "SURV", title: "نقشه‌برداری", row: 2, single: true, comps: [{ label: "آزمون یکپارچه", major: "SURV-DESIGN" }] },
+  { code: "TRAFFIC", title: "ترافیک", row: 2, single: true, comps: [{ label: "آزمون یکپارچه", major: "TRAFFIC" }] },
+];
 
 const BG_FALLBACK = "civil";
 
-/** short bubble label — exactly like the reference file (برق / مکانیک) */
-const SHORT_LABEL: Record<string, string> = { ELEC: "برق", MECH: "مکانیک" };
-
-function shortTitle(g: DisciplineGroup): string {
-  return SHORT_LABEL[g.code] ?? g.title;
+/** برچسب صلاحیت‌های پروفایل‌های قدیمی (بدون competencyLabels) — وارون جدول بالا */
+function labelsOfProfile(groupCode: string | null | undefined, majors: string[] | undefined): string[] {
+  const g = ONB_GROUPS.find((x) => x.code === groupCode);
+  if (!g || !majors?.length) return [];
+  if (g.single) return [g.comps[0].label];
+  return majors
+    .map((m) => g.comps.find((c) => c.major === m)?.label ?? "")
+    .filter(Boolean);
 }
 
-export default function Onboarding({
-  bootstrap,
-  bootLoading = false,
-  onRetryBoot,
-  onDone,
-}: {
-  bootstrap: Bootstrap | null;
-  bootLoading?: boolean;
-  onRetryBoot?: () => void;
-  onDone: () => void;
-}) {
-  const { theme, completeOnboarding } = useMhy();
-
-  const groups = useMemo(() => groupDisciplines(bootstrap?.disciplines, bootstrap?.disciplineStats), [bootstrap]);
-
-  // رشته پیش‌فرض = عمران (مطابق فایل مرجع DEFAULT_STATE.discipline)
-  const defaultGroup = useMemo(
-    () => groups.find((g) => g.code === "CIVIL") ?? groups[0] ?? null,
-    [groups]
-  );
+export default function Onboarding({ onDone }: { onDone: () => void }) {
+  const { theme, completeOnboarding, profile } = useMhy();
 
   const [groupCode, setGroupCode] = useState<string | null>(null);
   const [name, setName] = useState("");
-  const [comps, setComps] = useState<string[]>([]);
+  // برچسب صلاحیت‌های انتخابی به ترتیب انتخاب — major ها از جدول ONB_GROUPS مشتق می‌شوند
+  const [selected, setSelected] = useState<string[]>([]);
   const [error, setError] = useState("");
+
+  // صفحهٔ ورود در هر باز شدن اپ ظاهر می‌شود — مشخصات کاربر قبلی پیش‌پر می‌شود (V3.1.1)
+  // یک‌بار پس از اولین profile آفلاین‌شده اعمال می‌شود — rehydrate ذخیرهٔ persist ممکن است
+  // بعد از mount تمام شود، پس به‌جای effect بدون dependency به خود profile وابسته است
+  const prefilledRef = useRef(false);
+  useEffect(() => {
+    if (prefilledRef.current || !profile.onboarded) return;
+    prefilledRef.current = true;
+    if (profile.disciplineGroup) setGroupCode(profile.disciplineGroup);
+    if (profile.name) setName(profile.name);
+    const labels = profile.competencyLabels?.length
+      ? profile.competencyLabels
+      : labelsOfProfile(profile.disciplineGroup, profile.competencies);
+    if (labels.length) setSelected(labels);
+  }, [profile]);
 
   // resolve "system" theme exactly like the reference file's applyTheme()
   const [sysDark, setSysDark] = useState(false);
@@ -59,24 +114,38 @@ export default function Onboarding({
   }, []);
   const dark = theme === "dark" || (theme === "system" && sysDark);
 
-  const group = groups.find((g) => g.code === groupCode) ?? defaultGroup;
-  const isSingle = !!group && group.items.length === 1;
+  const group = ONB_GROUPS.find((g) => g.code === groupCode) ?? ONB_GROUPS[0];
+  const isSingle = !!group.single;
 
-  // گروه تک‌آزمون → صلاحیتِ همان یک آیتم خودکار انتخاب می‌شود
-  useEffect(() => {
-    if (group && group.items.length === 1) setComps([group.items[0].majorCode]);
-    else setComps([]);
-    setError("");
-  }, [group?.code]); // eslint-disable-line react-hooks/exhaustive-deps
+  // صلاحیت‌های نهایی — گروه تک‌آزمون خودکار انتخاب می‌شود؛ بقیه از انتخاب کاربر
+  // (major یکتا به ترتیب انتخاب — مکانیک/برق چون هر سه صلاحیت به یک بانک می‌روند dedup می‌شوند)
+  const picked = useMemo(() => {
+    if (group.single) return { majors: [group.comps[0].major], labels: [group.comps[0].label] };
+    const majors: string[] = [];
+    const labels: string[] = [];
+    for (const l of selected) {
+      const c = group.comps.find((x) => x.label === l);
+      if (!c || majors.includes(c.major)) continue;
+      majors.push(c.major);
+      labels.push(c.label);
+    }
+    return { majors, labels };
+  }, [group, selected]);
 
-  const toggleComp = (code: string) => {
+  const pickGroup = (code: string) => {
     setError("");
-    setComps((c) => (c.includes(code) ? c.filter((x) => x !== code) : [...c, code]));
+    if (code === groupCode) return;
+    setGroupCode(code);
+    setSelected([]); // رشتهٔ تازه → انتخاب صلاحیت از نو
+  };
+
+  const toggleComp = (label: string) => {
+    setError("");
+    setSelected((s) => (s.includes(label) ? s.filter((x) => x !== label) : [...s, label]));
   };
 
   const finish = () => {
-    if (!group) return;
-    if (!comps.length) {
+    if (!picked.majors.length) {
       setError("لطفاً حداقل یک صلاحیت آزمون انتخاب کنید.");
       return;
     }
@@ -84,10 +153,12 @@ export default function Onboarding({
       name: name.trim(),
       disciplineGroup: group.code,
       disciplineTitle: group.title,
-      competencies: comps,
-      activeCompetency: comps.length === 1 ? comps[0] : null,
-      targetExam: null,
-      targetExamDate: null,
+      competencies: picked.majors,
+      competencyLabels: picked.labels,
+      activeCompetency: picked.majors.length === 1 ? picked.majors[0] : null,
+      // تنظیمات آزمون قبلی حفظ می‌شود — «ورود» روزانه نباید تاریخ آزمون را پاک کند (V3.1.1)
+      targetExam: profile.targetExam ?? null,
+      targetExamDate: profile.targetExamDate ?? null,
     });
     onDone();
   };
@@ -140,7 +211,7 @@ export default function Onboarding({
         errorText: "#BE123C",
       };
 
-  const bgSrc = reshteBgSrc(group?.code) ?? reshteBgSrc(BG_FALLBACK);
+  const bgSrc = reshteBgSrc(group.code) ?? reshteBgSrc(BG_FALLBACK);
 
   const card = (extra?: React.CSSProperties): React.CSSProperties => ({
     background: C.cardBg,
@@ -166,7 +237,7 @@ export default function Onboarding({
       <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden>
         {bgSrc && (
           <img
-            key={group?.code ?? BG_FALLBACK}
+            key={group.code}
             src={bgSrc}
             alt=""
             className="onb-bg-in h-full w-full object-cover"
@@ -182,7 +253,7 @@ export default function Onboarding({
         style={{ color: C.textMain }}
       >
         <div className="space-y-6">
-          {/* Header */}
+          {/* Header — بج و عنوان جدید (دستور کاربر V3.1.1) */}
           <div className="onb-anim space-y-2 pt-2 text-center">
             <div
               className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px]"
@@ -195,12 +266,9 @@ export default function Onboarding({
               }}
             >
               <Sparkles size={13} />
-              <span>آزمون نظام مهندسی ۱۴۰۵</span>
+              <span>ویژه آزمون نظام مهندسی</span>
             </div>
-            <h1 className="text-xl font-medium tracking-tight">خوش آمدید، مهندس</h1>
-            <p className="text-xs font-light leading-6" style={{ color: C.textMuted }}>
-              برای شخصی‌سازی مباحث، آزمون‌ها و پس‌زمینه برنامه، مشخصات خود را وارد کنید.
-            </p>
+            <h1 className="text-xl font-medium tracking-tight">مشخصات خود را وارد کنید</h1>
           </div>
 
           {/* Name Input */}
@@ -224,135 +292,103 @@ export default function Onboarding({
             />
           </div>
 
-          {/* Discipline Bubbles */}
+          {/* Discipline Bubbles — دو ردیف ثابت (دستور کاربر V3.1.1):
+              ردیف ۱: عمران · معماری · مکانیک · برق — ردیف ۲: شهرسازی · نقشه‌برداری · ترافیک */}
           <div className="onb-anim space-y-3 rounded-[24px] p-4" style={card()}>
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium" style={{ color: C.textMain }}>رشته مهندسی</span>
               <span className="text-[10px] font-light" style={{ color: C.gold }}>
-                {group ? shortTitle(group) : "—"}
+                {group.title}
               </span>
             </div>
-            <div className="flex flex-wrap justify-center gap-2">
-              {groups.map((g) => {
-                const active = group?.code === g.code;
-                return (
-                  <button
-                    key={g.code}
-                    type="button"
-                    onClick={() => setGroupCode(g.code)}
-                    aria-pressed={active}
-                    className="tap-scale rounded-full px-4 py-2 text-xs"
-                    style={
-                      active
-                        ? {
-                            background: "rgba(255,255,255,0.94)",
-                            color: "#2D221B",
-                            fontWeight: 500,
-                            boxShadow: "0 14px 34px -8px rgba(0,0,0,0.28)",
-                            transform: "scale(1.06)",
-                            border: "1px solid rgba(255,255,255,0.4)",
-                          }
-                        : {
-                            background: C.orbIdleBg,
-                            color: C.orbIdleColor,
-                            fontWeight: 300,
-                            border: `1px solid ${C.orbIdleBorder}`,
-                            backdropFilter: "blur(16px)",
-                            WebkitBackdropFilter: "blur(16px)",
-                          }
-                    }
-                  >
-                    {shortTitle(g)}
-                  </button>
-                );
-              })}
-              {!groups.length && (
-                <div className="space-y-3 py-4 text-center">
-                  {bootLoading ? (
-                    <>
-                      <div
-                        className="mx-auto h-7 w-7 animate-spin rounded-full border-[3px] border-transparent"
-                        style={{ borderTopColor: C.emerald, borderInlineStartColor: C.emerald }}
-                        role="status"
-                        aria-label="در حال بارگذاری"
-                      />
-                      <p className="text-xs font-light" style={{ color: C.textMuted }}>
-                        در حال بارگذاری رشته‌ها…
-                      </p>
-                    </>
-                  ) : (
-                    <>
-                      <p className="text-xs font-light leading-5" style={{ color: C.textMuted }}>
-                        بارگذاری فهرست رشته‌ها ناموفق بود — اتصال را بررسی کنید
-                      </p>
-                      <button
-                        type="button"
-                        onClick={onRetryBoot}
-                        className="tap-scale rounded-full px-5 py-2 text-xs"
-                        style={{
-                          background: C.emeraldSoft,
-                          border: `1px solid ${C.emerald}66`,
-                          color: C.emerald,
-                          fontWeight: 500,
-                        }}
-                      >
-                        تلاش دوباره
-                      </button>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Competencies — یک یا چند انتخاب (مطابق فایل مرجع) */}
-          {group && (
-            <div className="onb-anim space-y-3 rounded-[24px] p-4" style={card()}>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium" style={{ color: C.textMain }}>صلاحیت آزمون</span>
-                <span className="text-[10px] font-light" style={{ color: C.textMuted }}>
-                  {isSingle ? "تک‌آزمون" : "انتخاب یک یا چند مورد"}
-                </span>
-              </div>
-              {isSingle ? (
-                <div
-                  className="rounded-2xl px-4 py-3 text-center text-xs font-medium"
-                  style={{ border: `1px solid ${C.emerald}66`, background: C.emeraldSoft, color: C.emerald }}
-                >
-                  این رشته تنها دارای یک آزمون یکپارچه است
-                </div>
-              ) : (
-                <div className="grid grid-cols-3 gap-2">
-                  {group.items.map((c) => {
-                    const active = comps.includes(c.majorCode);
+            <div className="space-y-2">
+              {([1, 2] as const).map((row) => (
+                <div key={row} className={row === 1 ? "grid grid-cols-4 gap-2" : "grid grid-cols-3 gap-2"}>
+                  {ONB_GROUPS.filter((g) => g.row === row).map((g) => {
+                    const active = group.code === g.code;
                     return (
                       <button
-                        key={c.majorCode}
+                        key={g.code}
                         type="button"
-                        onClick={() => toggleComp(c.majorCode)}
+                        onClick={() => pickGroup(g.code)}
                         aria-pressed={active}
-                        className="tap-scale rounded-2xl py-2.5 text-xs"
+                        className="tap-scale w-full rounded-full px-1 py-2 text-center text-[11px]"
                         style={
                           active
-                            ? { border: `1px solid ${C.emerald}`, background: C.emeraldSoft, color: C.emerald, fontWeight: 500 }
+                            ? {
+                                background: "rgba(255,255,255,0.94)",
+                                color: "#2D221B",
+                                fontWeight: 500,
+                                boxShadow: "0 14px 34px -8px rgba(0,0,0,0.28)",
+                                transform: "scale(1.06)",
+                                border: "1px solid rgba(255,255,255,0.4)",
+                              }
                             : {
-                                border: `1px solid ${C.cardBorder}`,
-                                background: C.cardFlatBg,
-                                color: C.textMuted,
+                                background: C.orbIdleBg,
+                                color: C.orbIdleColor,
                                 fontWeight: 300,
-                                backdropFilter: "blur(10px)",
-                                WebkitBackdropFilter: "blur(10px)",
+                                border: `1px solid ${C.orbIdleBorder}`,
+                                backdropFilter: "blur(16px)",
+                                WebkitBackdropFilter: "blur(16px)",
                               }
                         }
                       >
-                        {c.competency}
+                        {g.title}
                       </button>
                     );
                   })}
                 </div>
-              )}
+              ))}
             </div>
-          )}
+          </div>
+
+          {/* Competencies — عمران: اجرا/نظارت/محاسبات · معماری/مکانیک/برق: اجرا/نظارت/طراحی ·
+              شهرسازی/نقشه‌برداری/ترافیک: تک‌صلاحیت «آزمون یکپارچه» (دستور کاربر V3.1.1) */}
+          <div className="onb-anim space-y-3 rounded-[24px] p-4" style={card()}>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium" style={{ color: C.textMain }}>صلاحیت آزمون</span>
+              <span className="text-[10px] font-light" style={{ color: C.textMuted }}>
+                {isSingle ? "تک‌صلاحیت" : "انتخاب یک یا چند مورد"}
+              </span>
+            </div>
+            {isSingle ? (
+              <div
+                className="rounded-2xl px-4 py-3 text-center text-xs font-bold"
+                style={{ border: `1px solid ${C.emerald}66`, background: C.emeraldSoft, color: C.emerald }}
+              >
+                آزمون یکپارچه — این رشته تنها یک صلاحیت دارد
+              </div>
+            ) : (
+              <div className="grid grid-cols-3 gap-2" data-testid="onb-comps">
+                {group.comps.map((c) => {
+                  const active = selected.includes(c.label);
+                  return (
+                    <button
+                      key={c.label}
+                      type="button"
+                      onClick={() => toggleComp(c.label)}
+                      aria-pressed={active}
+                      className="tap-scale rounded-2xl py-2.5 text-xs"
+                      style={
+                        active
+                          ? { border: `1px solid ${C.emerald}`, background: C.emeraldSoft, color: C.emerald, fontWeight: 500 }
+                          : {
+                              border: `1px solid ${C.cardBorder}`,
+                              background: C.cardFlatBg,
+                              color: C.textMuted,
+                              fontWeight: 300,
+                              backdropFilter: "blur(10px)",
+                              WebkitBackdropFilter: "blur(10px)",
+                            }
+                      }
+                    >
+                      {c.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           {error && (
             <div
@@ -365,27 +401,19 @@ export default function Onboarding({
           )}
         </div>
 
-        {/* Submit — گرادیان طلایی مرجع */}
+        {/* Submit — گرادیان طلایی مرجع، فقط «ورود» (دستور کاربر V3.1.1) */}
         <button
           type="button"
           onClick={finish}
-          disabled={!group}
           className="tap-scale w-full rounded-2xl py-3.5 text-xs font-semibold"
           style={{
             background: "linear-gradient(90deg, #F3D266 0%, #EE9245 100%)",
             color: "#1A241E",
             boxShadow: "0 12px 30px -10px rgba(238,146,69,0.55)",
-            opacity: !group ? 0.55 : 1,
           }}
         >
-          شروع و ورود به داشبورد ←
+          ورود
         </button>
-
-        {bootstrap && (
-          <p className="num text-center text-[10px] font-light" style={{ color: C.textMuted }}>
-            {faNum(bootstrap.stats.questions)} سؤال واقعی · {faNum(bootstrap.stats.official)} رسمی · بدون نیاز به اینترنت
-          </p>
-        )}
       </div>
     </div>
   );

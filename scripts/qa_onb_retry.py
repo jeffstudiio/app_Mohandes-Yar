@@ -41,7 +41,7 @@ with sync_playwright() as p:
     pg.get_by_role("button", name="محاسبات", exact=True).click(timeout=4000)
     pg.wait_for_timeout(300)
     pg.fill("#onb-name-input", "علی رضایی")
-    pg.get_by_role("button", name="شروع و ورود به داشبورد ←").click(timeout=4000)
+    pg.get_by_role("button", name="ورود", exact=True).click(timeout=4000)
     pg.wait_for_timeout(1800)
     saved = pg.evaluate("JSON.parse(localStorage.getItem('mhy-v2-state'))?.state?.profile ?? null")
     print("profile:", json.dumps({k: saved.get(k) for k in ["onboarded", "name", "disciplineGroup", "competencies"]}, ensure_ascii=False) if saved else None)

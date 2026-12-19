@@ -41,7 +41,7 @@ jobs:
           enablement: true
 
       - name: Stage real content for static mode
-        run: mkdir -p public/data && cp db/content.json db/regulations.json db/special-books.json public/data/ && ([ -f db/news.json ] && cp db/news.json public/data/ || echo "no news.json — app falls back") && python3 scripts/gen_disciplines_json.py && python3 scripts/gen_boot_static.py
+        run: mkdir -p public/data && cp db/content.json db/regulations.json db/special-books.json public/data/ && python3 scripts/gen_news.py && ([ -f db/news.json ] && cp db/news.json public/data/ || echo "no news.json — app falls back") && python3 scripts/gen_disciplines_json.py && python3 scripts/gen_boot_static.py
 
       - name: Stash API route handlers (static export is serverless)
         run: mv src/app/api /tmp/api-stash

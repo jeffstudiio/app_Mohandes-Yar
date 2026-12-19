@@ -34,13 +34,48 @@ async def main():
         check("onboarding card transparency raised", 0 <= alpha <= 0.62, f"card alpha={alpha}")
         await page.screenshot(path=f"{OUT}/qa_v31_01_onboarding.png")
 
+        # ── 1b. V3.1.1: متن‌ها و چیدمان دو‌ردیفی صفحهٔ ورود ──
+        ob = await page.inner_text("body")
+        check("badge ویژه آزمون نظام مهندسی", "ویژه آزمون نظام مهندسی" in ob)
+        check("old badge آزمون نظام مهندسی ۱۴۰۵ removed", "آزمون نظام مهندسی ۱۴۰۵" not in ob)
+        check("title مشخصات خود را وارد کنید", "مشخصات خود را وارد کنید" in ob)
+        check("old welcome title removed", "خوش آمدید" not in ob)
+        check("footer stats line removed", "سؤال واقعی ·" not in ob)
+        check("CTA label exactly ورود", (await page.get_by_role("button", name="ورود", exact=True).count()) == 1)
+
+        async def row_y(nm):
+            bb = await page.get_by_role("button", name=nm, exact=True).first.bounding_box()
+            return bb["y"] if bb else -1.0
+        y1, y2 = await row_y("عمران"), await row_y("برق")
+        y3, y4 = await row_y("شهرسازی"), await row_y("ترافیک")
+        check("row1: عمران/برق هم‌ردیف", abs(y1 - y2) < 4, f"{y1:.0f}/{y2:.0f}")
+        check("row2: شهرسازی/ترافیک هم‌ردیف", abs(y3 - y4) < 4, f"{y3:.0f}/{y4:.0f}")
+        check("two distinct rows", abs(y1 - y3) > 10, f"{y1:.0f} vs {y3:.0f}")
+
+        async def comps_of(grp):
+            await page.get_by_role("button", name=grp, exact=True).first.click()
+            await page.wait_for_timeout(400)
+            return await page.locator('[data-testid="onb-comps"] button').all_text_contents()
+        c1 = await comps_of("عمران")
+        check("عمران comps اجرا/نظارت/محاسبات", c1 == ["اجرا", "نظارت", "محاسبات"], str(c1))
+        c2 = await comps_of("مکانیک")
+        check("مکانیک comps اجرا/نظارت/طراحی", c2 == ["اجرا", "نظارت", "طراحی"], str(c2))
+        c3 = await comps_of("برق")
+        check("برق comps اجرا/نظارت/طراحی", c3 == ["اجرا", "نظارت", "طراحی"], str(c3))
+        await page.get_by_role("button", name="ترافیک", exact=True).first.click()
+        await page.wait_for_timeout(400)
+        ob2 = await page.inner_text("body")
+        check("تک‌صلاحیت: آزمون یکپارچه", "آزمون یکپارچه" in ob2)
+        await page.get_by_role("button", name="عمران", exact=True).first.click()
+        await page.wait_for_timeout(400)
+
         # ── 2. complete onboarding: عمران + نظارت + name ──
         await page.get_by_role("button", name="عمران", exact=True).first.click()
         await page.wait_for_timeout(500)
         await page.get_by_role("button", name="نظارت", exact=True).first.click()
         await page.wait_for_timeout(300)
         await page.fill("#onb-name-input", "مصطفی جعفری")
-        await page.get_by_role("button", name="شروع و ورود به داشبورد ←").click()
+        await page.get_by_role("button", name="ورود", exact=True).click()
         await page.wait_for_timeout(2600)
 
         # ── 3. dashboard header: مهندس + name + رشته·صلاحیت ──
@@ -115,6 +150,11 @@ async def main():
         }""")
         await page.reload(wait_until="domcontentloaded")
         await page.wait_for_timeout(2500)
+        # V3.1.1: صفحهٔ ورود در هر باز شدن ظاهر می‌شود — نام پیش‌پرشده + ورود دوباره
+        gate_val = await page.input_value("#onb-name-input")
+        check("login gate on reload + name prefilled", gate_val == "مصطفی جعفری", gate_val)
+        await page.get_by_role("button", name="ورود", exact=True).click()
+        await page.wait_for_timeout(2200)
         await page.get_by_label(re.compile("فعالیت هفته — مشاهدهٔ")).click()
         await page.wait_for_timeout(1200)
         pts = await page.evaluate('document.querySelectorAll(\'svg[aria-label*="نمودار موجی"] circle\').length')

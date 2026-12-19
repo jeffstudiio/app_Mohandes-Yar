@@ -22,7 +22,7 @@ with sync_playwright() as p:
 
     # submit with name filled
     pg.fill("#onb-name-input", "علی رضایی")
-    pg.get_by_role("button", name="شروع و ورود به داشبورد ←").click(timeout=4000)
+    pg.get_by_role("button", name="ورود", exact=True).click(timeout=4000)
     pg.wait_for_timeout(2000)
     pg.screenshot(path=f"{OUT}/multi-after-submit.png")
 

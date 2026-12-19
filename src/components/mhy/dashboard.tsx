@@ -92,10 +92,16 @@ export default function Dashboard({
   );
 
   // ── زیرعنوان هدر: رشته + صلاحیت انتخاب‌شده (درخواست کاربر V3.1) ──
+  // اول برچسب ذخیره‌شدهٔ صفحهٔ ورود (competencyLabels — V3.1.1، مثلاً «اجرا/طراحی»)،
+  // بعد برچسب واقعی دیتابیس (تاسیسات برقی، ترافیک، …)
   const compLabel = useMemo(() => {
-    const code = profile.activeCompetency ?? profile.competencies[0] ?? null;
-    return code ? competencyOfCode(bootstrap?.disciplines, code) : null;
-  }, [profile.activeCompetency, profile.competencies, bootstrap]);
+    const comps = profile.competencies ?? [];
+    const labels = profile.competencyLabels ?? [];
+    const code = profile.activeCompetency ?? comps[0] ?? null;
+    const idx = code ? comps.indexOf(code) : 0;
+    const stored = idx >= 0 ? labels[idx] : undefined;
+    return stored || (code ? competencyOfCode(bootstrap?.disciplines, code) : null);
+  }, [profile.activeCompetency, profile.competencies, profile.competencyLabels, bootstrap]);
 
   // ── اخبار واقعی نظام مهندسی از inbr.ir — فایل data/news.json که ربات روزانه به‌روز می‌کند ──
   // کش آفلاین در localStorage تا بدون اینترنت هم آخرین تیترها بماند

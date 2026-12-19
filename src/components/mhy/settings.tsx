@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 
 const CONTENT_VERSION = "محتوای واقعی APK نسخه ۱.۰.۰ + متن کامل ۲۳ مبحث مقررات (۱۴۰۴) + ۳ کتاب تخصصی";
-const APP_VERSION = "V3.1.0 · Build ۱۴۰۴.۱۲";
+const APP_VERSION = "V3.1.1 · Build ۱۴۰۴.۱۲";
 
 export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null }) {
   const router = useRouter();
@@ -75,6 +75,8 @@ export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null })
   const saveComps = () => {
     updateProfile({
       competencies: draftComps,
+      // ویرایش از تنظیمات → برچسب‌های صفحهٔ ورود باطل می‌شوند تا داشبورد از برچسب واقعی دیتابیس استفاده کند (V3.1.1)
+      competencyLabels: [],
       activeCompetency: draftComps.includes(profile.activeCompetency ?? "") ? profile.activeCompetency : draftComps.length === 1 ? draftComps[0] : null,
     });
     setCompsOpen(false);

@@ -16,6 +16,9 @@ export type Profile = {
   disciplineTitle: string | null;
   /** selected competencies — REAL major codes from the DB, multi-select (§9.3/§9.4) */
   competencies: string[];
+  /** برچسب فارسی همان صلاحیت‌ها از صفحهٔ ورود — هم‌راستا با competencies (V3.1.1)؛
+      نمایش زیرعنوان داشبورد («رشته · صلاحیت») — خالی/ناهم‌راستا → fallback به برچسب دیتابیس */
+  competencyLabels?: string[];
   /** active focus: which selected competency is currently in focus (may be null = همه) */
   activeCompetency: string | null;
   /** @deprecated legacy scalar competency — kept only for v0 → v1 migration */
@@ -92,6 +95,7 @@ export const emptyProfile: Profile = {
   disciplineGroup: null,
   disciplineTitle: null,
   competencies: [],
+  competencyLabels: [],
   activeCompetency: null,
   targetExam: null,
   targetExamDate: null,

@@ -31,7 +31,7 @@ with sync_playwright() as p:
     name_visible = pg.locator("#onb-name-input").count()
     print("name-input count:", name_visible)
 
-    submit = pg.get_by_role("button", name="شروع و ورود به داشبورد ←").count()
+    submit = pg.get_by_role("button", name="ورود", exact=True).count()
     print("submit-btn count:", submit)
 
     # click عمران-like first bubble if exists, check comps appear

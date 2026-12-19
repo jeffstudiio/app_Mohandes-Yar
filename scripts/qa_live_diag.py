@@ -54,7 +54,7 @@ def run(ctx_label, throttle=None, wait_ms=20000):
             try:
                 pg.get_by_role("button", name=bubbles[0], exact=True).first.click(timeout=3000)
                 pg.wait_for_timeout(800)
-                comp = pg.locator(".grid.grid-cols-3 button").all_text_contents()
+                comp = pg.locator("[data-testid="onb-comps"] button").all_text_contents()
                 print("competencies after click:", comp[:8])
             except Exception as e:
                 print("click fail:", str(e)[:120])

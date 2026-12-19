@@ -70,7 +70,9 @@ export default function MhyShell() {
   // (ری‌استارت سندباکس/شبکهٔ موبایل)، صفحهٔ شروع تا ابد «در حال بارگذاری» گیر نمی‌کند:
   // بعد از اولین خطا، کارت «تلاش دوباره» نمایش داده می‌شود و بک‌آف در پس‌زمینه ادامه دارد.
   // static: bootstrap از قبل هم‌زمان با اولین رندر موجود است → هیچ اسپینری اصلاً نمی‌آید.
-  const [bootLoading, setBootLoading] = useState(!instantBootstrap);
+  // صفحهٔ ورود در هر باز شدن اپ ظاهر می‌شود و با «ورود» وارد می‌شود (دستور کاربر V3.1.1)
+  // entered فقط برای همین session است — با رفرش/باز شدن دوباره، صفحهٔ ورود از نو می‌آید
+  const [entered, setEntered] = useState(false);
   const [bootAttempt, setBootAttempt] = useState(0);
   const manualBootRef = useRef(false);
   const [pool, setPool] = useState<PoolItem[]>([]);
@@ -87,7 +89,6 @@ export default function MhyShell() {
     const t = setTimeout(() => {
       // static → اسنپ‌شات جاسازی‌شده در باندل، صفر شبکه، حتی آفلاین — هم‌زمان با اولین رندر
       if (instantBootstrap) {
-        setBootLoading(false);
         return;
       }
       // server → /api/mhy/bootstrap. حباب‌های رشته/صلاحیت با دادهٔ واقعی رندر می‌شوند.
@@ -97,14 +98,12 @@ export default function MhyShell() {
           if (!alive) return;
           manualBootRef.current = false;
           setBootstrap(b);
-          setBootLoading(false);
         })
         .catch(() => {
           if (!alive) return;
           manualBootRef.current = false;
           setBootstrap(null);
-          setBootLoading(false);
-          setBootAttempt((a) => (a < 8 ? a + 1 : a)); // بک‌آف خودکار تا ۸ تلاش، دکمهٔ دستی همیشه فعال
+          setBootAttempt((a) => (a < 8 ? a + 1 : a)); // بک‌آف خودکار تا ۸ تلاش
         });
     }, delay);
     return () => {
@@ -112,12 +111,6 @@ export default function MhyShell() {
       clearTimeout(t);
     };
   }, [bootAttempt]);
-
-  const retryBoot = () => {
-    manualBootRef.current = true; // تلاش دستی → فوری، بدون تأخیر بک‌آف
-    setBootLoading(true);
-    setBootAttempt((a) => a + 1);
-  };
 
   // competency-scoped pool (§9.4) — real major codes of all selected competencies, merged.
   // دانلود سنگین (content.json ~۴MB + regulations.json ~۹MB) فقط بعد از ورود و فقط برای
@@ -336,13 +329,15 @@ export default function MhyShell() {
               <span className="opacity-80">MHY V3 · GLASS</span>
             </div>
 
-            {!profile.onboarded ? (
+            {(!entered || !profile.onboarded) ? (
               <div className="flex-1 overflow-hidden max-lg:pt-[env(safe-area-inset-top)]">
+                {/* صفحهٔ ورود — هر بار باز شدن اپ ظاهر می‌شود؛ «ورود» → داشبورد (V3.1.1).
+                    حباب‌های رشته از جدول ثابت ONB_GROUPS رندر می‌شود — صفر وابستگی شبکه */}
                 <Onboarding
-                  bootstrap={bootstrap}
-                  bootLoading={bootLoading}
-                  onRetryBoot={retryBoot}
-                  onDone={() => setTab("dashboard")}
+                  onDone={() => {
+                    setEntered(true);
+                    setTab("dashboard");
+                  }}
                 />
               </div>
             ) : (

@@ -30,7 +30,7 @@ async def main():
 
         await page.get_by_role("button", name="عمران", exact=True).first.click()
         await page.get_by_role("button", name="بهسازی", exact=True).first.click()
-        await page.get_by_role("button", name=re.compile("شروع و ورود به داشبورد")).click()
+        await page.get_by_role("button", name="ورود").click()
         await page.wait_for_timeout(2500)
         body2 = await page.inner_text("body")
         check("live: dashboard", "مدت زمان مانده تا آزمون" in body2)

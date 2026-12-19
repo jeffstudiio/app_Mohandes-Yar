@@ -48,7 +48,7 @@ with sync_playwright() as p:
     pg.screenshot(path=f"{OUT}/new-onb-multiselect.png")
 
     # submit → dashboard
-    pg.get_by_role("button", name="شروع و ورود به داشبورد ←").click(timeout=4000)
+    pg.get_by_role("button", name="ورود", exact=True).click(timeout=4000)
     pg.wait_for_timeout(1800)
     pg.screenshot(path=f"{OUT}/new-after-submit.png")
     ctx.close()

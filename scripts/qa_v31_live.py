@@ -28,7 +28,7 @@ async def main():
         await page.get_by_role("button", name="نظارت", exact=True).first.click()
         await page.wait_for_timeout(400)
         await page.fill("#onb-name-input", "مصطفی جعفری")
-        await page.get_by_role("button", name="شروع و ورود به داشبورد ←").click()
+        await page.get_by_role("button", name="ورود", exact=True).click()
         await page.wait_for_timeout(3000)
 
         body = await page.inner_text("body")
@@ -40,7 +40,9 @@ async def main():
         check("live: library line removed", "کتابخانه:" not in body)
         check("live: weekly گزارش کامل", "گزارش کامل" in body)
         check("live: news real items", ("تعرفه" in body) or ("نظام مهندسی" in body and "اخبار حوزهٔ" in body or "منبع: inbr.ir" in body))
-        check("live: V3.1.0 in bundle", await page.evaluate("document.documentElement.innerHTML.includes('V3.1.0')"))
+        check("live: V3.1.1 in bundle", await page.evaluate("document.documentElement.innerHTML.includes('V3.1.1')"))
+        check("live: badge ویژه آزمون", "ویژه آزمون نظام مهندسی" in body)
+        check("live: title مشخصات خود را وارد کنید", "مشخصات خود را وارد کنید" in body)
 
         # weekly sheet live
         await page.get_by_label(re.compile("فعالیت هفته — مشاهدهٔ")).click()
