@@ -65,6 +65,9 @@ type MhyState = {
   pendingBandJump: { mabhas: number; band: string | null } | null;
   /** مورخِ مطالعات اخیر (حداکثر ۸، یکتا به‌ازای مبحث+نوع) — ردیف «اخیراً مشاهده‌شده» */
   recentStudies: StudyPosition[];
+  /** epoch نشست‌های مطالعه (هر ثبت فقط وقتی از نشست قبلی ≥۱۰ دقیقه گذشته باشد، سقف ۵۰۰) —
+      دادهٔ واقعی نمودار «مطالعه» در شیت فعالیت هفته/ماه */
+  studyLog: number[];
 
   setTheme: (t: "light" | "dark" | "system") => void;
   completeOnboarding: (p: Partial<Profile>) => void;
@@ -115,6 +118,7 @@ export const useMhy = create<MhyState>()(
       pendingPracticeMabhas: null,
       pendingBandJump: null,
       recentStudies: [],
+      studyLog: [],
 
       setTheme: (t) => set({ theme: t }),
       completeOnboarding: (p) => set((st) => ({ profile: { ...st.profile, ...p, onboarded: true } })),
@@ -134,14 +138,20 @@ export const useMhy = create<MhyState>()(
       setNote: (qid, note) => set((st) => ({ notes: { ...st.notes, [qid]: note } })),
       addAttempt: (a) => set((st) => ({ attempts: [a, ...st.attempts].slice(0, 60) })),
       setLastStudy: (p) =>
-        set((st) => ({
-          lastStudy: p,
-          // ردیف «اخیراً مشاهده‌شده» — یکتا به‌ازای مبحث+نوع، بدون bandId (شکاف ۸ بریف)
-          recentStudies: [
-            { mabhas: p.mabhas, bandId: null, kind: p.kind, at: p.at },
-            ...st.recentStudies.filter((r) => !(r.mabhas === p.mabhas && r.kind === p.kind)),
-          ].slice(0, 8),
-        })),
+        set((st) => {
+          // نشست مطالعه — فقط وقتی از آخرین ثبت بیش از ۱۰ دقیقه گذشته باشد (جلوگیری از اسپمِ اسکرول)
+          const lastTs = st.studyLog.length ? st.studyLog[st.studyLog.length - 1] : 0;
+          const studyLog = p.at - lastTs >= 10 * 60 * 1000 ? [...st.studyLog, p.at].slice(-500) : st.studyLog;
+          return {
+            lastStudy: p,
+            studyLog,
+            // ردیف «اخیراً مشاهده‌شده» — یکتا به‌ازای مبحث+نوع، بدون bandId (شکاف ۸ بریف)
+            recentStudies: [
+              { mabhas: p.mabhas, bandId: null, kind: p.kind, at: p.at },
+              ...st.recentStudies.filter((r) => !(r.mabhas === p.mabhas && r.kind === p.kind)),
+            ].slice(0, 8),
+          };
+        }),
       requestBandJump: (j) => set({ pendingBandJump: j }),
       toggleStudiedBand: (bandId) =>
         set((st) => ({
@@ -171,6 +181,7 @@ export const useMhy = create<MhyState>()(
           officialSessionsSeen: [],
           reported: [],
           wrongCounts: {},
+          studyLog: [],
         })),
     }),
     {
