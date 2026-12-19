@@ -5,7 +5,7 @@ import type React from "react";
 import type { Bootstrap } from "@/lib/mhy/server";
 import { useMhy, mabhasTitle, competencyOfCode, DEFAULT_EXAM_1405 } from "@/lib/mhy/store";
 import { useExamRuntime } from "@/lib/mhy/exam-runtime";
-import { faNum, mabhasMastery, todayPlan, type QLite } from "@/lib/mhy/engines";
+import { faNum, mabhasMastery, type QLite } from "@/lib/mhy/engines";
 import { jalaliLabel } from "@/lib/mhy/jalali";
 import { Eyebrow, ReshteAvatar, Skeleton } from "./ui";
 import { ExamDateSheet } from "./exam-date-sheet";
@@ -24,6 +24,7 @@ import {
   FileWarning,
   CalendarDays,
   CalendarCog,
+  Map as MapIcon,
 } from "lucide-react";
 
 export type Nav = {
@@ -63,7 +64,7 @@ export default function Dashboard({
   pool: (QLite & { major?: string })[];
   nav: Nav;
 }) {
-  const { profile, answers, mistakes, lastStudy, wrongCounts } = useMhy();
+  const { profile, answers, lastStudy, wrongCounts } = useMhy();
   const examActive = useExamRuntime((s) => s.active);
 
   const majorOf: MajorOf = useMemo(() => {
@@ -73,7 +74,6 @@ export default function Dashboard({
   }, [pool]);
 
   const mastery = useMemo(() => mabhasMastery(answers, (qid) => pool.find((q) => q.id === qid)?.mabhas ?? null), [answers, pool]);
-  const plan = useMemo(() => todayPlan(mastery, mistakes, (m) => mabhasTitle(m), 20), [mastery, mistakes]);
 
   const ranked = Object.entries(mastery)
     .map(([m, v]) => ({ m: Number(m), ...v }))
@@ -82,7 +82,6 @@ export default function Dashboard({
   const strong = ranked[0];
   const weak = ranked[ranked.length - 1];
 
-  const answeredCount = Object.values(answers).filter((a) => a.choice !== null).length;
   // سؤالات دام‌دار — بیش از یک‌بار پاسخ نادرست (شکاف ۶ بریف)
   const trapQids = useMemo(
     () => Object.entries(wrongCounts).filter(([, c]) => c >= 2).map(([q]) => Number(q)),
@@ -158,8 +157,6 @@ export default function Dashboard({
     return s;
   }, [answers]);
 
-  const todayQs = plan.totalQuestions;
-  const doneToday = Math.min(answeredCount, todayQs);
 
   const dateLabel = useMemo(() => new Intl.DateTimeFormat("fa-IR", { weekday: "long", day: "numeric", month: "long" }).format(new Date()), []);
 
@@ -447,76 +444,20 @@ export default function Dashboard({
           </section>
         )}
 
-        {/* ═══ برنامهٔ امروز — کارت شیشه‌ای با آیتم‌های واقعی ═══ */}
-        <section className="gcard mt-5 p-4" style={{ borderRadius: "1.3rem" }} aria-label="برنامه امروز">
+        {/* ═══ راهنمای مسیر — به زودی (درخواست کاربر، V3.0.2) ═══ */}
+        <section className="gcard mt-5 p-4" style={{ borderRadius: "1.3rem" }} aria-label="راهنمای مسیر">
           <div className="flex items-center gap-3">
             <span
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
               style={{ background: "var(--primary-soft)", color: "var(--primary)", boxShadow: "0 0 14px var(--glow1)" }}
               aria-hidden
             >
-              <Flame size={17} />
+              <MapIcon size={17} />
             </span>
             <div className="min-w-0 flex-1">
-              <b className="block text-[13.5px] font-extrabold" style={{ color: "var(--foreground)" }}>
-                {doneToday >= todayQs ? "برنامهٔ امروز کامل شد" : "برنامهٔ امروز آماده است"}
-              </b>
-              <p className="num t-meta mt-0.5" style={{ color: "var(--muted-foreground)" }}>
-                {faNum(todayQs)} سؤال هدف · {plan.items.length} گام
-              </p>
+              <b className="block text-[13.5px] font-extrabold" style={{ color: "var(--foreground)" }}>راهنمای مسیر</b>
+              <p className="t-meta mt-0.5" style={{ color: "var(--muted-foreground)" }}>به زودی ...</p>
             </div>
-            <button
-              onClick={() => {
-                const first = plan.items[0];
-                if (!first) return;
-                if (first.kind === "study" && first.mabhas != null) nav.startMabhasStudy(first.mabhas);
-                else if (first.kind === "practice") nav.startMabhasPractice(first.mabhas ?? 0);
-                else if (first.kind === "review") nav.go("practice");
-                else nav.go("exam");
-              }}
-              className="press shrink-0 rounded-full px-3.5 py-2 text-[11px] font-extrabold"
-              style={{ background: "var(--primary-soft)", color: "var(--primary)", border: "1px solid var(--primary)" }}
-              aria-label="شروع برنامه امروز"
-            >
-              شروع کن
-            </button>
-          </div>
-          <div className="mt-1 divide-y" style={{ borderColor: "var(--border)" }}>
-            {plan.items.map((it, i) => (
-              <button
-                key={i}
-                onClick={() =>
-                  it.kind === "study" && it.mabhas != null
-                    ? nav.startMabhasStudy(it.mabhas)
-                    : it.kind === "practice"
-                      ? nav.startMabhasPractice(it.mabhas ?? 0)
-                      : it.kind === "review"
-                        ? nav.go("practice")
-                        : nav.go("exam")
-                }
-                className="press flex min-h-[50px] w-full items-center gap-2.5 py-2.5 text-right"
-              >
-                <span
-                  className="num flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold"
-                  style={{
-                    background: it.kind === "review" ? "var(--warning-soft)" : it.kind === "study" ? "var(--primary-soft)" : "var(--muted)",
-                    color: it.kind === "review" ? "var(--warning)" : it.kind === "study" ? "var(--primary)" : "var(--muted-foreground)",
-                  }}
-                >
-                  {faNum(i + 1)}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-bold" style={{ color: "var(--foreground)" }}>
-                    {it.label}
-                    {it.count ? ` · ${faNum(it.count)} سؤال` : ""}
-                  </p>
-                  <p className="t-meta truncate" style={{ color: "var(--muted-foreground)" }}>
-                    {it.detail}
-                  </p>
-                </div>
-                <ChevronLeft size={15} style={{ color: "var(--muted-foreground)" }} />
-              </button>
-            ))}
           </div>
         </section>
 

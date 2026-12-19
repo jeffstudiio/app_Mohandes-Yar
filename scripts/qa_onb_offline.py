@@ -13,6 +13,10 @@ srv = subprocess.Popen(
     cwd="/home/z/my-project/.next-static",
     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
 )
+# بیلد static خروجی را از نو می‌سازد و symlink base-path را پاک می‌کند — خودترمیم
+link = "/home/z/my-project/.next-static/app_Mohandes-Yar"
+if not os.path.exists(link):
+    os.symlink(".", link)
 time.sleep(1.2)
 
 fails = []
@@ -85,7 +89,9 @@ try:
         body = pg.locator("body").inner_text()
         check("B3 no فروشگاه on dashboard", "فروشگاه" not in body)
         check("B4 no در حال خواندن on dashboard", "در حال خواندن" not in body)
-        check("B5 V3 branding present", "V3" in body)
+        check("B7 no برنامهٔ امروز/آماده است on dashboard", "آماده است" not in body and "برنامهٔ امروز" not in body)
+        check("B8 راهنمای مسیر + به زودی present", "راهنمای مسیر" in body and "به زودی" in body)
+        check("B5 V3 branding in HTML (desktop chrome)", "MHY V3" in pg.content())
         check("B6 no page errors (B)", not errors)
         pg.screenshot(path=f"{OUT}/qa-normal-dash.png")
         ctx.close()

@@ -38,6 +38,11 @@ function miniToBootstrap(m: MiniBoot): core.Bootstrap {
   return { ...m, mabhasWithRegulation: m.mabhasWithRegulation ?? [] };
 }
 
+/** bootstrap هم‌زمان با اولین رندر — فقط static (اسنپ‌شات باندل‌شده، صفر شبکه).
+ *  خروجی SSR/prerender حاوی حباب‌های رشته و صلاحیت است؛ کاربر روی شبکهٔ ضعیف حتی قبل از
+ *  دانلود کامل JS فرم کامل صفحهٔ شروع را می‌بیند (رفع قطعی گزارش «انتخاب رشته باز نمی‌شود»). */
+export const instantBootstrap: Bootstrap | null = STATIC ? miniToBootstrap(BOOT_STATIC as MiniBoot) : null;
+
 async function fetchJson(url: string, timeoutMs = 9000): Promise<unknown> {
   // timeout — fetch معلق هرگز نباید چرخهٔ تلاش مجدد bootstrap را بلوکه کند
   const ctrl = new AbortController();

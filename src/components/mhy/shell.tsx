@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import type { Bootstrap } from "@/lib/mhy/server";
-import { api } from "@/lib/mhy/api";
+import { api, instantBootstrap } from "@/lib/mhy/api";
 import { useMhy } from "@/lib/mhy/store";
 import { useExamRuntime } from "@/lib/mhy/exam-runtime";
 import { faNum } from "@/lib/mhy/engines";
@@ -65,11 +65,12 @@ export default function MhyShell() {
     navigator.storage?.persist?.().catch(() => {});
   }, []);
   const [tab, setTab] = useState<Tab>("dashboard");
-  const [bootstrap, setBootstrap] = useState<Bootstrap | null>(null);
+  const [bootstrap, setBootstrap] = useState<Bootstrap | null>(() => instantBootstrap);
   // بارگذاری bootstrap با تلاش مجدد خودکار — اگر سرور لحظهٔ باز شدن اپ در دسترس نبود
   // (ری‌استارت سندباکس/شبکهٔ موبایل)، صفحهٔ شروع تا ابد «در حال بارگذاری» گیر نمی‌کند:
-  // بعد از اولین خطا، کارت «تلاش دوباره» نمایش داده می‌شود و بک‌آف در پس‌زمینه ادامه دارد
-  const [bootLoading, setBootLoading] = useState(true);
+  // بعد از اولین خطا، کارت «تلاش دوباره» نمایش داده می‌شود و بک‌آف در پس‌زمینه ادامه دارد.
+  // static: bootstrap از قبل هم‌زمان با اولین رندر موجود است → هیچ اسپینری اصلاً نمی‌آید.
+  const [bootLoading, setBootLoading] = useState(!instantBootstrap);
   const [bootAttempt, setBootAttempt] = useState(0);
   const manualBootRef = useRef(false);
   const [pool, setPool] = useState<PoolItem[]>([]);
@@ -84,8 +85,12 @@ export default function MhyShell() {
     const manual = manualBootRef.current;
     const delay = manual || bootAttempt === 0 ? 0 : Math.min(2000 * bootAttempt, 6000);
     const t = setTimeout(() => {
-      // bootstrap سریع: static → اسنپ‌شات جاسازی‌شده در باندل، صفر شبکه، حتی آفلاین؛
-      // server → /api/mhy/bootstrap. حباب‌های رشته/صلاحیت همیشه فوری رندر می‌شوند.
+      // static → اسنپ‌شات جاسازی‌شده در باندل، صفر شبکه، حتی آفلاین — هم‌زمان با اولین رندر
+      if (instantBootstrap) {
+        setBootLoading(false);
+        return;
+      }
+      // server → /api/mhy/bootstrap. حباب‌های رشته/صلاحیت با دادهٔ واقعی رندر می‌شوند.
       api
         .bootstrapFast()
         .then((b) => {

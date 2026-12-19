@@ -91,7 +91,7 @@ async def main():
         await page.get_by_role("button", name="تنظیمات", exact=True).click()
         await page.wait_for_timeout(900)
         sbody = await page.inner_text("body")
-        check("settings shows V3", "V3.0.0" in sbody)
+        check("settings shows V3", "V3.0." in sbody)
         check("settings exam row shows Jalali", bool(jalali_re.search(sbody)))
         await page.get_by_role("button", name="آزمون تست سفارشی").click()
         await page.wait_for_timeout(600)
