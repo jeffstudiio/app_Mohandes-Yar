@@ -692,4 +692,5 @@ Work Log:
 - حذف خط footer «کتابخانه: … سؤال · رسمی · درسنامه»
 
 Stage Summary:
-- بامپ V3.1.0 (package.json + APP_VERSION)؛ QA جداگانه ثبت می‌شود
+- بامپ V3.1.0 (package.json + APP_VERSION)
+- QA: tsc پاک (فقط خطاهای examples/skills خارج از src)؛ qa_v31.py روی dev موبایل ۳۹۰×۸۴۴ — ۲۷/۲۷ ALL PASS (آلفای کارت 0.56، «مهندس مصطفی جعفری»، «عمران · نظارت»، سال تحصیلی/تاریخ روز حذف، hh:mm:ss حذف، hint تنظیم تاریخ، شیت باز می‌شود، wave-svg + تب ماه، ۱۴ نقطه با دادهٔ تزریقی، دسکتاپ سالم)؛ qa_onb_offline.py روی بیلد static — ALL PASS (صفر درخواست /data/ در onboarding)؛ بیلد static export موفق؛ verify لایو: شفافیت 0.56 در HTML prerender + data/news.json لایو (۱۰ خبر) + ۴ نشانگر V3.1 در JS بارگذاری‌شدهٔ مرورگر واقعی (V3.1.0، hint، گزارش کامل، روند ۳۰ روز) — LIVE ALL PASS
