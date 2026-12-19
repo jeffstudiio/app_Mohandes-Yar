@@ -4,7 +4,7 @@
 import asyncio, sys, re
 from playwright.async_api import async_playwright
 
-BASE = "http://localhost:3000"
+BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3000"
 OUT = "/home/z/my-project/tool-results"
 
 async def main():
