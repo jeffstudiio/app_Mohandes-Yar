@@ -149,7 +149,7 @@ export default function Study({
   pool: QLite[];
   initialView: StudyView | null;
   onViewConsumed: () => void;
-  nav: { startMabhasPractice: (m: number) => void; go: (t: "dashboard" | "study" | "practice" | "exam" | "shop" | "settings") => void; openSearch: () => void };
+  nav: { startMabhasPractice: (m: number) => void; go: (t: "dashboard" | "study" | "practice" | "exam" | "settings") => void; openSearch: () => void };
 }) {
   const { lastStudy, studiedBands, recentStudies, answers } = useMhy();
   const [view, setView] = useState<StudyView>(initialView ?? { kind: "root" });

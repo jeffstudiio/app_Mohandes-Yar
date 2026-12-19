@@ -15,24 +15,40 @@ let storeP: Promise<core.ContentStore> | null = null;
 
 function store(): Promise<core.ContentStore> {
   if (!storeP) {
+    // تایم‌اوت بلند — content.json حجیم است؛ روی شبکهٔ ضعیف (ایران/GitHub Pages)
+    // تایم‌اوت کوتاه دقیقاً همان باگ «انتخاب رشته باز نمی‌شود» را می‌سازد
     storeP = Promise.all([
-      fetch(`${BASE}/data/content.json`).then((r) => {
-        if (!r.ok) throw new Error("content.json load failed");
-        return r.json();
-      }),
-      fetch(`${BASE}/data/regulations.json`).then((r) => {
-        if (!r.ok) throw new Error("regulations.json load failed");
-        return r.json();
-      }),
-    ]).then(([content, regulations]) => core.createStore(content, regulations));
+      fetchJson(`${BASE}/data/content.json`, 60000).then((j) => j as unknown),
+      fetchJson(`${BASE}/data/regulations.json`, 60000).then((j) => j as unknown),
+    ]).then(([content, regulations]) => core.createStore(content as never, regulations as never));
   }
   return storeP;
 }
 
-async function fetchJson(url: string): Promise<unknown> {
+// ── مرحلهٔ سبک bootstrap — متادیتای کوچک (~۷KB) برای باز شدن فوری صفحهٔ شروع ──
+// حتی اگر content.json روی شبکهٔ ضعیف کند یا شکست بخورد، حباب‌های رشته و صلاحیت
+// با دادهٔ واقعی رندر می‌شوند؛ محتوای سنگین در پس‌زمینه ادامه می‌یابد.
+type MiniBoot = Pick<core.Bootstrap, "stats" | "disciplines" | "disciplineStats" | "sessions" | "mabhasIndex" | "mabhasWithRegulation">;
+
+let miniP: Promise<MiniBoot | null> | null = null;
+
+function mini(): Promise<MiniBoot | null> {
+  if (!miniP) {
+    miniP = fetchJson(`${BASE}/data/disciplines.json`, 12000)
+      .then((j) => j as MiniBoot)
+      .catch(() => null);
+  }
+  return miniP;
+}
+
+function miniToBootstrap(m: MiniBoot): core.Bootstrap {
+  return { ...m, mabhasWithRegulation: m.mabhasWithRegulation ?? [] };
+}
+
+async function fetchJson(url: string, timeoutMs = 9000): Promise<unknown> {
   // timeout — fetch معلق هرگز نباید چرخهٔ تلاش مجدد bootstrap را بلوکه کند
   const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 9000);
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const r = await fetch(url, { signal: ctrl.signal });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -70,9 +86,22 @@ export type RelatedItem = {
 };
 
 export const api = {
+  /** bootstrap کامل — static: از content.json کامل؛ server: از API */
   async bootstrap(): Promise<Bootstrap> {
     if (STATIC) return core.getBootstrap(await store());
     return fetchJson(`${BASE}/api/mhy/bootstrap`) as Promise<Bootstrap>;
+  },
+
+  /** bootstrap سریع — صفحهٔ شروع فوری باز شود (باگ کاربر: شبکهٔ ضعیف + فایل حجیم).
+   *  static: اول disciplines.json سبک (۱۲s)؛ اگر نبود، bootstrap کامل.
+   *  server: همان /api/mhy/bootstrap. */
+  async bootstrapFast(): Promise<Bootstrap> {
+    if (STATIC) {
+      const m = await mini();
+      if (m?.disciplines?.length) return miniToBootstrap(m);
+      return this.bootstrap();
+    }
+    return this.bootstrap();
   },
 
   async questions(params: QParams): Promise<{ total: number; items: MhyQuestion[] }> {

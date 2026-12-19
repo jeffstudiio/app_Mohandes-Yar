@@ -6,10 +6,11 @@ import type { Bootstrap } from "@/lib/mhy/server";
 import { useMhy, mabhasTitle, competencyOfCode, DEFAULT_EXAM_1405 } from "@/lib/mhy/store";
 import { useExamRuntime } from "@/lib/mhy/exam-runtime";
 import { faNum, mabhasMastery, todayPlan, type QLite } from "@/lib/mhy/engines";
-import { SectionHeader, Eyebrow, ReshteAvatar, Skeleton, MabhasCover } from "./ui";
+import { jalaliLabel } from "@/lib/mhy/jalali";
+import { Eyebrow, ReshteAvatar, Skeleton } from "./ui";
+import { ExamDateSheet } from "./exam-date-sheet";
 import type { PoolItem } from "./shell";
 import {
-  Play,
   ChevronLeft,
   BookOpen,
   PenLine,
@@ -22,10 +23,11 @@ import {
   TrendingDown,
   FileWarning,
   CalendarDays,
+  CalendarCog,
 } from "lucide-react";
 
 export type Nav = {
-  go: (tab: "dashboard" | "study" | "practice" | "exam" | "shop" | "settings") => void;
+  go: (tab: "dashboard" | "study" | "practice" | "exam" | "settings") => void;
   openSearch: () => void;
   startMabhasStudy: (m: number) => void;
   startMabhasPractice: (m: number) => void;
@@ -169,12 +171,20 @@ export default function Dashboard({
     return () => clearInterval(t);
   }, []);
   const targetTs = profile.targetExamDate ?? DEFAULT_EXAM_1405.at;
-  const diff = Math.max(0, (nowTs ?? targetTs) - targetTs);
-  const daysLeft = Math.floor(diff / 86400000);
-  const hh = Math.floor((diff % 86400000) / 3600000);
-  const mm = Math.floor((diff % 3600000) / 60000);
-  const ss = Math.floor((diff % 60000) / 1000);
+  const isCustomTarget = profile.targetExamDate != null;
+  // شمارش معکوس واقعی: باقی‌مانده = هدف − اکنون (قبلاً اشتباهاً now − target بود؛
+  // برای هدف آینده همیشه صفر و برای گذشته زمانِ سپری‌شده نشان می‌داد)
+  const nowSafe = nowTs ?? targetTs;
+  const examPassed = targetTs < nowSafe;
+  const remaining = Math.max(0, targetTs - nowSafe);
+  const daysLeft = Math.floor(remaining / 86400000);
+  const hh = Math.floor((remaining % 86400000) / 3600000);
+  const mm = Math.floor((remaining % 3600000) / 60000);
+  const ss = Math.floor((remaining % 60000) / 1000);
   const examTitle = profile.targetExam ?? DEFAULT_EXAM_1405.title;
+
+  // شیت تنظیم تاریخ آزمون (تقویم شمسی) — کارت شمارش معکوس همین‌جا باز می‌کند
+  const [dateSheetOpen, setDateSheetOpen] = useState(false);
 
   /* جملهٔ روز — چرخش روزانه + دکمهٔ بعدی */
   const [quoteIdx, setQuoteIdx] = useState(() => Math.floor(Date.now() / 86400000) % QUOTES.length);
@@ -192,7 +202,6 @@ export default function Dashboard({
   }, [answers, pool]);
 
   const heroMabhas = lastStudy?.mabhas ?? 9;
-  const mabhasMeta = bootstrap?.mabhasIndex.find((x) => x.mabhas === heroMabhas);
 
   const continueStudy = () => (lastStudy ? nav.resumeStudy() : nav.startMabhasStudy(heroMabhas));
 
@@ -251,12 +260,12 @@ export default function Dashboard({
 
         {/* ═══ ③ دو کارت کنارهم: شمارش آزمون + اخبار ═══ */}
         <div className="mt-2 grid grid-cols-2 gap-2">
-          {/* مدت زمان مانده تا آزمون — زنده */}
+          {/* مدت زمان مانده تا آزمون — زنده · کلیک = تنظیم تاریخ شمسی */}
           <button
-            onClick={() => nav.go("settings")}
+            onClick={() => setDateSheetOpen(true)}
             className="gcard press flex flex-col justify-between p-3 text-right"
             style={{ borderRadius: "1.1rem", minHeight: 118 }}
-            aria-label="مدت زمان مانده تا آزمون"
+            aria-label="مدت زمان مانده تا آزمون — تنظیم تاریخ"
           >
             <span className="flex items-center gap-1 t-meta" style={{ color: "var(--faint)" }}>
               <Flame size={11} style={{ color: "var(--primary)" }} aria-hidden />
@@ -272,9 +281,20 @@ export default function Dashboard({
               <b className="num text-[11.5px] font-extrabold tabular-nums" style={{ color: "var(--foreground)" }}>
                 {nowTs === null ? "در حال محاسبه…" : `${faNum(hh)}:${faNum(String(mm).padStart(2, "0"))}:${faNum(String(ss).padStart(2, "0"))}`}
               </b>
-              <ChevronLeft size={13} style={{ color: "var(--faint)" }} aria-hidden />
+              <span className="flex items-center gap-0.5" style={{ color: "var(--primary)" }} aria-hidden>
+                <CalendarCog size={13} />
+              </span>
             </span>
-            <span className="truncate text-[9px]" style={{ color: "var(--faint)" }} title={examTitle}>{examTitle}</span>
+            <span className="truncate text-[9px]" style={{ color: "var(--faint)" }} title={examTitle}>
+              {examPassed
+                ? "آزمون برگزار شده — برای دور بعد تاریخ جدید تنظیم کنید"
+                : (
+                  <>
+                    {examTitle} · <span className="num">{jalaliLabel(targetTs)}</span>
+                    {isCustomTarget ? " · سفارشی" : ""}
+                  </>
+                )}
+            </span>
           </button>
 
           {/* آخرین اخبار نظام مهندسی — واقعی از دادهٔ خود اپ */}
@@ -500,60 +520,6 @@ export default function Dashboard({
           </div>
         </section>
 
-        {/* ═══ در حال خواندن — جلد واقعی مبحث ═══ */}
-        <SectionHeader title="در حال خواندن" action="کتاب مباحث" onAction={nav.openRoadmap} />
-        {lastStudy ? (
-          <MabhasCover
-            mabhas={lastStudy.mabhas}
-            variant="hero"
-            className="mt-1"
-            onClick={nav.resumeStudy}
-            ariaLabel={`ادامه مطالعه مبحث ${faNum(lastStudy.mabhas)} — ${mabhasTitle(lastStudy.mabhas)}`}
-            badge={
-              <span
-                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-extrabold"
-                style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}
-              >
-                <Play size={11} />
-                ادامه مطالعه
-              </span>
-            }
-            title={mabhasTitle(lastStudy.mabhas)}
-            meta={
-              <>
-                {lastStudy.kind === "lesson" ? "درسنامه جامع" : "متن بندها"}
-                {" · مبحث "}
-                {faNum(lastStudy.mabhas)}
-                {mastery[lastStudy.mabhas] ? ` · ٪${faNum(mastery[lastStudy.mabhas].mastery)} تسلط` : ""}
-              </>
-            }
-            progress={mastery[lastStudy.mabhas]?.mastery ?? null}
-          />
-        ) : (
-          <MabhasCover
-            mabhas={heroMabhas}
-            variant="hero"
-            className="mt-1"
-            onClick={() => nav.startMabhasStudy(heroMabhas)}
-            ariaLabel="شروع مطالعه مقررات"
-            badge={
-              <span
-                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-extrabold"
-                style={{ background: "rgba(255,255,255,0.9)", color: "#10141b" }}
-              >
-                <Play size={11} />
-                شروع مطالعه
-              </span>
-            }
-            title={mabhasTitle(heroMabhas)}
-            meta={
-              <>
-                متن بندها · {faNum(mabhasMeta?.questions ?? 0)} سؤال واقعی
-              </>
-            }
-          />
-        )}
-
         {/* ═══ سؤالات دام‌دار ═══ */}
         {trapQids.length > 0 && (
           <section className="mt-5" aria-label="سؤالات دام‌دار">
@@ -618,6 +584,9 @@ export default function Dashboard({
           </div>
         )}
       </div>
+
+      {/* شیت تنظیم تاریخ آزمون — تقویم شمسی (mount-on-open: هر باز شدن، draft تازه از پروفایل) */}
+      {dateSheetOpen && <ExamDateSheet onClose={() => setDateSheetOpen(false)} />}
     </div>
   );
 }

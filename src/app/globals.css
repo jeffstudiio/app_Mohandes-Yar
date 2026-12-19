@@ -28,34 +28,12 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-ring: var(--ring);
-  --font-sans: "Vazirmatn", system-ui, sans-serif;
+  --font-sans: var(--font-vazir), system-ui, sans-serif;
 }
 
-/* ─── Vazirmatn (bundled) ─── */
-@font-face {
-  font-family: "Vazirmatn";
-  src: url("/fonts/Vazirmatn-Regular.ttf") format("truetype");
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Vazirmatn";
-  src: url("/fonts/Vazirmatn-Medium.ttf") format("truetype");
-  font-weight: 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Vazirmatn";
-  src: url("/fonts/Vazirmatn-Bold.ttf") format("truetype");
-  font-weight: 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Vazirmatn";
-  src: url("/fonts/Vazirmatn-ExtraBold.ttf") format("truetype");
-  font-weight: 800;
-  font-display: swap;
-}
+/* ═══ فونت وزیرمتن — با next/font/local بارگذاری می‌شود (layout.tsx).
+   مسیر مطلق /fonts/ روی GitHub Pages 404 می‌شد (بدون BASE_PATH)؛
+   next/font مسیر را خودکار با basePath درست می‌کند و فونت را باندل می‌کند. ═══ */
 
 @layer base {
   :root {

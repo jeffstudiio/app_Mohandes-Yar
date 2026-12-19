@@ -3,8 +3,10 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Bootstrap } from "@/lib/mhy/server";
-import { useMhy, groupDisciplines, competencyOfCode, mabhasTitle } from "@/lib/mhy/store";
+import { useMhy, groupDisciplines, competencyOfCode, mabhasTitle, DEFAULT_EXAM_1405 } from "@/lib/mhy/store";
 import { faNum, daysUntil } from "@/lib/mhy/engines";
+import { jalaliToEpoch, epochToJalali, jalaliLabel, safeJalaliDay } from "@/lib/mhy/jalali";
+import { JalaliDatePicker } from "./exam-date-sheet";
 import { Card, SectionHeader, Btn, EmptyState, Toggle, BottomSheet, Modal, CheckBadge, ReshteAvatar, CountdownRing, SearchField, DenseRow, DenseList, Eyebrow, SegmentedControl } from "./ui";
 import {
   KeyRound,
@@ -25,7 +27,7 @@ import {
 } from "lucide-react";
 
 const CONTENT_VERSION = "محتوای واقعی APK نسخه ۱.۰.۰ + متن کامل ۲۳ مبحث مقررات (۱۴۰۴) + ۳ کتاب تخصصی";
-const APP_VERSION = "V2.1.0 · Build ۱۴۰۴.۱۱";
+const APP_VERSION = "V3.0.0 · Build ۱۴۰۴.۱۲";
 
 export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null }) {
   const router = useRouter();
@@ -37,7 +39,11 @@ export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null })
   const [examOpen, setExamOpen] = useState(false);
   const [draftComps, setDraftComps] = useState<string[]>([]);
   const [draftExam, setDraftExam] = useState<string | null>(null);
-  const [draftDate, setDraftDate] = useState("");
+  // draft تاریخ هدف — تقویم شمسی (روز/ماه/سال)
+  const [draftJy, setDraftJy] = useState(1405);
+  const [draftJm, setDraftJm] = useState(8);
+  const [draftJd, setDraftJd] = useState(15);
+  const [draftUseDefault, setDraftUseDefault] = useState(true);
   const [sessionQuery, setSessionQuery] = useState("");
 
   // license state machine (§40) — offline-first friendly
@@ -76,11 +82,19 @@ export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null })
 
   const openExamEditor = () => {
     setDraftExam(profile.targetExam);
-    setDraftDate(profile.targetExamDate ? new Date(profile.targetExamDate).toISOString().slice(0, 10) : "");
+    const j = epochToJalali(profile.targetExamDate ?? DEFAULT_EXAM_1405.at);
+    setDraftJy(j.jy);
+    setDraftJm(j.jm);
+    setDraftJd(j.jd);
+    setDraftUseDefault(profile.targetExamDate == null);
     setExamOpen(true);
   };
+  const draftEpoch = jalaliToEpoch(draftJy, draftJm, safeJalaliDay(draftJy, draftJm, draftJd));
   const saveExam = () => {
-    updateProfile({ targetExam: draftExam, targetExamDate: draftDate ? new Date(draftDate).getTime() : null });
+    updateProfile({
+      targetExam: draftUseDefault ? null : draftExam,
+      targetExamDate: draftUseDefault ? null : draftEpoch,
+    });
     setExamOpen(false);
   };
 
@@ -137,7 +151,7 @@ export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null })
             title={profile.targetExam ?? "آزمون هدف ثبت نشده"}
             desc={
               <span className="num">
-                {profile.targetExamDate ? new Date(profile.targetExamDate).toLocaleDateString("fa-IR") : "بدون تاریخ"}
+                {jalaliLabel(profile.targetExamDate ?? DEFAULT_EXAM_1405.at)}
                 {daysLeft !== null && daysLeft >= 0 ? ` · ${faNum(daysLeft)} روز مانده` : ""}
               </span>
             }
@@ -288,7 +302,7 @@ export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null })
         <div className="flex items-start gap-2.5">
           <ShieldCheck size={17} style={{ color: "var(--success)" }} className="mt-0.5 shrink-0" />
           <p className="t-caption leading-6" style={{ color: "var(--muted-foreground)" }}>
-            مهندس‌یار V2 — محتوای این نسخه مستقیماً از پایگاه داده رسمی اپلیکیشن (۲۱۹۱ سؤال واقعی) خوانده می‌شود. هیچ سؤال یا پاسخی ساختگی اضافه نشده و سؤالات نیازمند بازبینی با برچسب شفاف نمایش داده می‌شوند.
+            مهندس‌یار V3 — محتوای این نسخه مستقیماً از پایگاه داده رسمی اپلیکیشن (۲۱۹۱ سؤال واقعی) خوانده می‌شود. هیچ سؤال یا پاسخی ساختگی اضافه نشده و سؤالات نیازمند بازبینی با برچسب شفاف نمایش داده می‌شوند.
           </p>
         </div>
       </Card>
@@ -379,8 +393,27 @@ export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null })
           </Btn>
         }
       >
-        <p className="t-caption mb-2 font-bold" style={{ color: "var(--muted-foreground)" }}>
-          جلسه رسمی (از کتابخانه واقعی)
+        {/* هدف پیش‌فرض اپ */}
+        <button
+          type="button"
+          onClick={() => setDraftUseDefault(true)}
+          aria-pressed={draftUseDefault}
+          className="press gcard flex min-h-[52px] w-full items-center gap-3 rounded-2xl p-3.5 text-right"
+          style={{ background: draftUseDefault ? "var(--primary-soft)" : "var(--card)", borderColor: "transparent" }}
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block text-[13px] font-extrabold" style={{ color: "var(--foreground)" }}>
+              آزمون رسمی نظام مهندسی ۱۴۰۵
+            </span>
+            <span className="num t-caption" style={{ color: "var(--muted-foreground)" }}>
+              پیش‌فرض اپ · {jalaliLabel(DEFAULT_EXAM_1405.at)}
+            </span>
+          </span>
+          {draftUseDefault && <Check size={17} style={{ color: "var(--primary)" }} strokeWidth={3} />}
+        </button>
+
+        <p className="t-caption mb-2 mt-4 font-bold" style={{ color: "var(--muted-foreground)" }}>
+          جلسه رسمی (از کتابخانه واقعی) — برای هدف سفارشی اختیاری است
         </p>
         <SearchField value={sessionQuery} onChange={setSessionQuery} placeholder="جستجوی جلسه…" ariaLabel="جستجوی جلسه" />
         <div className="mt-2.5 space-y-2">
@@ -389,7 +422,10 @@ export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null })
             return (
               <button
                 key={s.session}
-                onClick={() => setDraftExam(on ? null : s.session)}
+                onClick={() => {
+                  setDraftExam(on ? null : s.session);
+                  setDraftUseDefault(false);
+                }}
                 aria-pressed={on}
                 className="press gcard flex min-h-[50px] w-full items-center gap-3 rounded-2xl px-3.5 text-right"
                 style={{ background: on ? "var(--primary-soft)" : "var(--card)", borderColor: "transparent" }}
@@ -409,23 +445,33 @@ export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null })
         </div>
         <p className="t-caption mb-1.5 mt-4 flex items-center gap-1.5 font-bold" style={{ color: "var(--muted-foreground)" }}>
           <CalendarDays size={14} />
-          تاریخ آزمون هدف
+          تاریخ آزمون هدف — تقویم شمسی
         </p>
-        <input
-          type="date"
-          value={draftDate}
-          onChange={(e) => setDraftDate(e.target.value)}
-          className="h-12 w-full rounded-2xl px-4 text-[13px] outline-none"
-          style={{ background: "var(--card)", border: "1px solid var(--border-strong)", color: "var(--foreground)" }}
-          aria-label="تاریخ آزمون هدف"
-        />
-        {draftDate && (
-          <div className="mt-3">
-            <CountdownRing daysLeft={daysUntil(new Date(draftDate).getTime())} examTitle={draftExam} />
+        {!draftUseDefault ? (
+          <div className="space-y-3">
+            <JalaliDatePicker
+              jy={draftJy}
+              jm={draftJm}
+              jd={draftJd}
+              onJy={setDraftJy}
+              onJm={setDraftJm}
+              onJd={setDraftJd}
+              idPrefix="exam-settings"
+            />
+            <CountdownRing daysLeft={daysUntil(draftEpoch)} examTitle={draftExam} />
+            <p className="num t-caption" style={{ color: "var(--muted-foreground)" }}>
+              تاریخ انتخابی: {jalaliLabel(draftEpoch)}
+            </p>
+          </div>
+        ) : (
+          <div className="rounded-2xl p-3.5" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
+            <p className="t-caption leading-5" style={{ color: "var(--muted-foreground)" }}>
+              شمارش معکوس روی آزمون رسمی ۱۴۰۵ ({jalaliLabel(DEFAULT_EXAM_1405.at)}) تنظیم می‌شود. برای تاریخ سفارشی، گزینهٔ بالا را بردارید یا یک جلسه رسمی انتخاب کنید.
+            </p>
           </div>
         )}
         <p className="t-meta mt-2" style={{ color: "var(--muted-foreground)" }}>
-          تاریخ از تقویم دستگاه شما خوانده می‌شود؛ هیچ تاریخ ثابتی در برنامه درج نشده است.
+          تاریخ شمسی را خودتان انتخاب می‌کنید؛ هیچ تاریخ ثابتی در برنامه درج نشده است.
         </p>
       </BottomSheet>
     </div>

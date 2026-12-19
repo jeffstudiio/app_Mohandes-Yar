@@ -13,7 +13,6 @@ import Dashboard, { type Nav } from "./dashboard";
 import Study from "./study";
 import Practice from "./practice";
 import Exam from "./exam";
-import Shop from "./shop";
 import Settings from "./settings";
 import SearchOverlay from "./search-overlay";
 import { MhyGlyph } from "./ui";
@@ -22,20 +21,19 @@ import {
   BookOpen,
   PenLine,
   ClipboardList,
-  ShoppingBag,
   Settings as SettingsIcon,
 } from "lucide-react";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const STATIC = process.env.NEXT_PUBLIC_DATA_MODE === "static";
 
-type Tab = "dashboard" | "study" | "practice" | "exam" | "shop" | "settings";
+type Tab = "dashboard" | "study" | "practice" | "exam" | "settings";
 
 const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
   { id: "dashboard", label: "داشبورد", icon: LayoutDashboard },
   { id: "study", label: "مطالعه", icon: BookOpen },
   { id: "practice", label: "تمرین", icon: PenLine },
   { id: "exam", label: "آزمون", icon: ClipboardList },
-  { id: "shop", label: "فروشگاه", icon: ShoppingBag },
   { id: "settings", label: "تنظیمات", icon: SettingsIcon },
 ];
 
@@ -74,6 +72,7 @@ export default function MhyShell() {
   const [bootLoading, setBootLoading] = useState(true);
   const [bootAttempt, setBootAttempt] = useState(0);
   const manualBootRef = useRef(false);
+  const bootFullRef = useRef(false); // bootstrap کامل (سنگین) رسیده است؟
   const [pool, setPool] = useState<PoolItem[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [studyView, setStudyView] = useState<StudyView | null>(null);
@@ -86,7 +85,10 @@ export default function MhyShell() {
     const manual = manualBootRef.current;
     const delay = manual || bootAttempt === 0 ? 0 : Math.min(2000 * bootAttempt, 6000);
     const t = setTimeout(() => {
-      api.bootstrap()
+      // مرحلهٔ ۱ — bootstrap سریع: در حالت static متادیتای سبک disciplines.json (~۷KB)
+      // → حباب‌های رشته/صلاحیت حتی روی شبکهٔ ضعیف فوری رندر می‌شوند
+      api
+        .bootstrapFast()
         .then((b) => {
           if (!alive) return;
           manualBootRef.current = false;
@@ -99,6 +101,20 @@ export default function MhyShell() {
           setBootstrap(null);
           setBootLoading(false);
           setBootAttempt((a) => (a < 8 ? a + 1 : a)); // بک‌آف خودکار تا ۸ تلاش، دکمهٔ دستی همیشه فعال
+          return;
+        })
+        .then(() => {
+          // مرحلهٔ ۲ — پس‌زمینه: ارتقا به bootstrap کامل (آمار صحیح + جلسات + ایندکس مباحث).
+          // ناموفق بودنش بی‌صدا است — دادهٔ سبک از قبل صفحه را زنده نگه داشته.
+          if (!STATIC || !alive || bootFullRef.current) return;
+          api
+            .bootstrap()
+            .then((full) => {
+              if (!alive) return;
+              bootFullRef.current = true;
+              setBootstrap(full);
+            })
+            .catch(() => {});
         });
     }, delay);
     return () => {
@@ -239,8 +255,6 @@ export default function MhyShell() {
             onPresetConsumed={() => setExamPreset(null)}
           />
         );
-      case "shop":
-        return <Shop />;
       case "settings":
         return <Settings bootstrap={bootstrap} />;
     }
@@ -260,7 +274,7 @@ export default function MhyShell() {
       <div aria-hidden className="noise-veil max-lg:hidden" />
 
       {/* desktop side panel — product identity + trust stats (glass) */}
-      <aside className="relative z-10 hidden max-w-[400px] flex-col lg:flex" aria-label="درباره مهندس‌یار V2">
+      <aside className="relative z-10 hidden max-w-[400px] flex-col lg:flex" aria-label="درباره مهندس‌یار V3">
         <div className="flex items-center gap-3">
           <img src={`${BASE}/app-icon.webp`} alt="آیکون مهندس‌یار" className="h-14 w-14 rounded-[1rem] shadow-lg" style={{ background: "var(--primary)" }} />
           <div>
@@ -268,7 +282,7 @@ export default function MhyShell() {
               مهندس‌یار
             </h1>
             <p className="text-[12px]" style={{ color: dark ? "#929fad" : "#5c6b63" }}>
-              V2 — دفتر فنی آمادگی آزمون نظام مهندسی
+              V3 — دفتر فنی آمادگی آزمون نظام مهندسی
             </p>
           </div>
         </div>
@@ -294,8 +308,8 @@ export default function MhyShell() {
           ))}
         </div>
         <p className="mt-5 t-body-sm leading-7" style={{ color: dark ? "#929fad" : "#5c6b63" }}>
-          این نسخه، معماری کامل دستور V2 را روی <b style={{ color: dark ? "#e9edf3" : "#131a17" }}>محتوای واقعی APK</b> پیاده می‌کند:
-          پنج فضای کاری (داشبورد، مطالعه، تمرین، آزمون، تنظیمات)، انتخاب چند صلاحیت، نقشه راه و برنامه امروز پویا،
+          این نسخه، معماری کامل دستور V3 را روی <b style={{ color: dark ? "#e9edf3" : "#131a17" }}>محتوای واقعی APK</b> پیاده می‌کند:
+          چهار فضای کاری (داشبورد، مطالعه، تمرین، آزمون) + تنظیمات، انتخاب چند صلاحیت، نقشه راه و برنامه امروز پویا،
           موتور آزمون رسمی/جامع با زمان‌سنج مبتنی بر زمان واقعی، هویت منبع هر سؤال (رسمی/تألیفی + جلسه + شماره)،
           مرورگر مقررات با متن واقعی بندها، اشتباهات و نشانک‌ها، جستجوی سراسری و دارک‌مود کامل.
         </p>
@@ -323,7 +337,7 @@ export default function MhyShell() {
             {/* status bar (desktop frame chrome only) */}
             <div className="hidden items-center justify-between px-6 pb-1 pt-3 text-[11px] font-medium select-none lg:flex" style={{ background: "var(--statusbar)", color: "#c9e8d8" }}>
               <span className="num">۲۱:۴۵</span>
-              <span className="opacity-80">MHY V2 · GLASS</span>
+              <span className="opacity-80">MHY V3 · GLASS</span>
             </div>
 
             {!profile.onboarded ? (
