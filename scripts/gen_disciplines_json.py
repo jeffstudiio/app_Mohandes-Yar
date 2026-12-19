@@ -11,6 +11,9 @@ import json, collections, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 content = json.load(open(os.path.join(ROOT, "db/content.json")))
+# regulations corpus — فقط شمارش بندها برای فیلد bands ایندکس مباحث
+# (دقیقاً مثل getBootstrap(): regulations[String(mabhas)]?.length ?? 0)
+regulations = json.load(open(os.path.join(ROOT, "db/regulations.json")))
 
 qs = content["questions"]
 
@@ -36,7 +39,14 @@ for q in qs:
         e["topics"].add(q["topic"])
 
 mabhas_index = [
-    {k: (sorted(v["topics"]) if k == "topics" else v[k]) for k in v}
+    {
+        "mabhas": v["mabhas"],
+        "questions": v["questions"],
+        "official": v["official"],
+        # شمارش واقعی بند مقررات این مبحث (0 → هنوز متن کامل ندارد)
+        "bands": len(regulations.get(str(v["mabhas"]), [])),
+        "topics": sorted(v["topics"])[:40],
+    }
     for v in sorted(mabhas_index.values(), key=lambda x: x["mabhas"])
 ]
 
@@ -51,7 +61,7 @@ out = {
     "disciplineStats": disc_stats,
     "sessions": sessions,
     "mabhasIndex": mabhas_index,
-    "mabhasWithRegulation": [],
+    "mabhasWithRegulation": sorted(int(k) for k in regulations.keys()),
 }
 
 os.makedirs(os.path.join(ROOT, "public/data"), exist_ok=True)

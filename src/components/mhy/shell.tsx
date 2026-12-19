@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-const STATIC = process.env.NEXT_PUBLIC_DATA_MODE === "static";
+
 
 type Tab = "dashboard" | "study" | "practice" | "exam" | "settings";
 
@@ -72,7 +72,6 @@ export default function MhyShell() {
   const [bootLoading, setBootLoading] = useState(true);
   const [bootAttempt, setBootAttempt] = useState(0);
   const manualBootRef = useRef(false);
-  const bootFullRef = useRef(false); // bootstrap کامل (سنگین) رسیده است؟
   const [pool, setPool] = useState<PoolItem[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [studyView, setStudyView] = useState<StudyView | null>(null);
@@ -85,8 +84,8 @@ export default function MhyShell() {
     const manual = manualBootRef.current;
     const delay = manual || bootAttempt === 0 ? 0 : Math.min(2000 * bootAttempt, 6000);
     const t = setTimeout(() => {
-      // مرحلهٔ ۱ — bootstrap سریع: در حالت static متادیتای سبک disciplines.json (~۷KB)
-      // → حباب‌های رشته/صلاحیت حتی روی شبکهٔ ضعیف فوری رندر می‌شوند
+      // bootstrap سریع: static → اسنپ‌شات جاسازی‌شده در باندل، صفر شبکه، حتی آفلاین؛
+      // server → /api/mhy/bootstrap. حباب‌های رشته/صلاحیت همیشه فوری رندر می‌شوند.
       api
         .bootstrapFast()
         .then((b) => {
@@ -101,20 +100,6 @@ export default function MhyShell() {
           setBootstrap(null);
           setBootLoading(false);
           setBootAttempt((a) => (a < 8 ? a + 1 : a)); // بک‌آف خودکار تا ۸ تلاش، دکمهٔ دستی همیشه فعال
-          return;
-        })
-        .then(() => {
-          // مرحلهٔ ۲ — پس‌زمینه: ارتقا به bootstrap کامل (آمار صحیح + جلسات + ایندکس مباحث).
-          // ناموفق بودنش بی‌صدا است — دادهٔ سبک از قبل صفحه را زنده نگه داشته.
-          if (!STATIC || !alive || bootFullRef.current) return;
-          api
-            .bootstrap()
-            .then((full) => {
-              if (!alive) return;
-              bootFullRef.current = true;
-              setBootstrap(full);
-            })
-            .catch(() => {});
         });
     }, delay);
     return () => {
@@ -129,10 +114,16 @@ export default function MhyShell() {
     setBootAttempt((a) => a + 1);
   };
 
-  // competency-scoped pool (§9.4) — real major codes of all selected competencies, merged
+  // competency-scoped pool (§9.4) — real major codes of all selected competencies, merged.
+  // دانلود سنگین (content.json ~۴MB + regulations.json ~۹MB) فقط بعد از ورود و فقط برای
+  // صلاحیت‌های واقعی انتخاب‌شده شروع می‌شود — روی شبکهٔ ضعیف نباید صفحهٔ شروع را گرسنه کند.
   useEffect(() => {
-    let cancelled = false;
     const majors = profile.competencies ?? [];
+    if (!profile.onboarded || !majors.length) {
+      setPool([]);
+      return;
+    }
+    let cancelled = false;
     const params: Record<string, string> = { limit: "1500" };
     api
       .questionsForMajors(majors, params)
@@ -154,7 +145,7 @@ export default function MhyShell() {
     return () => {
       cancelled = true;
     };
-  }, [profile.competencies]);
+  }, [profile.competencies, profile.onboarded]);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", resolvedTheme === "dark");

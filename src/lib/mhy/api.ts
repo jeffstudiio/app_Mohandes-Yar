@@ -7,6 +7,7 @@
 
 import * as core from "./content-core";
 import type { Bootstrap, MhyQuestion, QuestionFilter, SearchHit, MhyBand, MhyLesson } from "./content-core";
+import { BOOT_STATIC } from "./boot-static";
 
 const STATIC = process.env.NEXT_PUBLIC_DATA_MODE === "static";
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -25,21 +26,13 @@ function store(): Promise<core.ContentStore> {
   return storeP;
 }
 
-// ── مرحلهٔ سبک bootstrap — متادیتای کوچک (~۷KB) برای باز شدن فوری صفحهٔ شروع ──
-// حتی اگر content.json روی شبکهٔ ضعیف کند یا شکست بخورد، حباب‌های رشته و صلاحیت
-// با دادهٔ واقعی رندر می‌شوند؛ محتوای سنگین در پس‌زمینه ادامه می‌یابد.
+// ── bootstrap سبک جاسازی‌شده در باندل — فیکس ریشه‌ای «انتخاب رشته باز نمی‌شود» ──
+// فاز قبلی این فایل، disciplines.json را از شبکه می‌گرفت (تایم‌اوت ۱۲s)؛ روی شبکهٔ ضعیف
+// (ایران/GitHub Pages) اسپینر تا بیش از یک دقیقه می‌ماند و کاربر آن را «خراب» می‌خواند.
+// حالا اسنپ‌شات واقعی داخل JS است: صفحهٔ شروع با صفر درخواست شبکه باز می‌شود،
+// حتی اگر اتصال کاملاً قطع باشد؛ محتوای سنگین lazy و فقط برای قابلیت‌های واقعی می‌آید.
+
 type MiniBoot = Pick<core.Bootstrap, "stats" | "disciplines" | "disciplineStats" | "sessions" | "mabhasIndex" | "mabhasWithRegulation">;
-
-let miniP: Promise<MiniBoot | null> | null = null;
-
-function mini(): Promise<MiniBoot | null> {
-  if (!miniP) {
-    miniP = fetchJson(`${BASE}/data/disciplines.json`, 12000)
-      .then((j) => j as MiniBoot)
-      .catch(() => null);
-  }
-  return miniP;
-}
 
 function miniToBootstrap(m: MiniBoot): core.Bootstrap {
   return { ...m, mabhasWithRegulation: m.mabhasWithRegulation ?? [] };
@@ -92,15 +85,11 @@ export const api = {
     return fetchJson(`${BASE}/api/mhy/bootstrap`) as Promise<Bootstrap>;
   },
 
-  /** bootstrap سریع — صفحهٔ شروع فوری باز شود (باگ کاربر: شبکهٔ ضعیف + فایل حجیم).
-   *  static: اول disciplines.json سبک (۱۲s)؛ اگر نبود، bootstrap کامل.
+  /** bootstrap سریع — صفحهٔ شروع بدون هیچ شبکه‌ای باز شود.
+   *  static: اسنپ‌شات واقعی جاسازی‌شده در باندل (فوری، حتی آفلاین).
    *  server: همان /api/mhy/bootstrap. */
   async bootstrapFast(): Promise<Bootstrap> {
-    if (STATIC) {
-      const m = await mini();
-      if (m?.disciplines?.length) return miniToBootstrap(m);
-      return this.bootstrap();
-    }
+    if (STATIC) return miniToBootstrap(BOOT_STATIC as MiniBoot);
     return this.bootstrap();
   },
 
