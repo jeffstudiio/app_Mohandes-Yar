@@ -93,6 +93,7 @@ export default function Onboarding({
   };
 
   // ── palette — exact tokens of the reference file (dark & light) ──
+  // V3.1: شفافیت بیشتر طبق درخواست کاربر — پس‌زمینهٔ عکس مهندسی از پشت شیشه دیده می‌شود
   const C = dark
     ? {
         textMain: "#FDF8F3",
@@ -100,18 +101,18 @@ export default function Onboarding({
         gold: "#F3D266",
         emerald: "#4BD19E",
         emeraldSoft: "rgba(75,209,158,0.14)",
-        cardBg: "rgba(255,255,255,0.12)",
-        cardBorder: "rgba(255,255,255,0.18)",
-        cardFlatBg: "rgba(255,255,255,0.08)",
+        cardBg: "rgba(255,255,255,0.09)",
+        cardBorder: "rgba(255,255,255,0.20)",
+        cardFlatBg: "rgba(255,255,255,0.06)",
         cardShadow: "0 14px 32px -14px rgba(0,0,0,0.45)",
         blur: "blur(22px) saturate(1.35)",
         overlay:
-          "linear-gradient(180deg, rgba(15,23,21,0.72) 0%, rgba(15,23,21,0.86) 55%, rgba(15,23,21,0.94) 100%)",
-        orbIdleBg: "rgba(255,255,255,0.24)",
+          "linear-gradient(180deg, rgba(15,23,21,0.50) 0%, rgba(15,23,21,0.68) 55%, rgba(15,23,21,0.86) 100%)",
+        orbIdleBg: "rgba(255,255,255,0.15)",
         orbIdleColor: "#FFFFFF",
         orbIdleBorder: "rgba(255,255,255,0.32)",
-        inputBg: "rgba(255,255,255,0.08)",
-        inputBorder: "rgba(255,255,255,0.18)",
+        inputBg: "rgba(255,255,255,0.07)",
+        inputBorder: "rgba(255,255,255,0.20)",
         errorBg: "rgba(244,63,94,0.20)",
         errorBorder: "rgba(251,113,133,0.40)",
         errorText: "#FDA4AF",
@@ -122,17 +123,17 @@ export default function Onboarding({
         gold: "#B8722C",
         emerald: "#0E9F6E",
         emeraldSoft: "rgba(47,179,128,0.14)",
-        cardBg: "rgba(255,255,255,0.92)",
-        cardBorder: "rgba(24,52,42,0.12)",
-        cardFlatBg: "rgba(255,255,255,0.72)",
+        cardBg: "rgba(255,255,255,0.56)",
+        cardBorder: "rgba(24,52,42,0.14)",
+        cardFlatBg: "rgba(255,255,255,0.42)",
         cardShadow: "0 10px 28px -12px rgba(24,39,34,0.18)",
         blur: "blur(14px) saturate(1.3)",
         overlay:
-          "linear-gradient(180deg, rgba(245,246,244,0.78) 0%, rgba(245,246,244,0.88) 55%, rgba(245,246,244,0.95) 100%)",
-        orbIdleBg: "rgba(255,255,255,0.48)",
+          "linear-gradient(180deg, rgba(245,246,244,0.55) 0%, rgba(245,246,244,0.72) 55%, rgba(245,246,244,0.88) 100%)",
+        orbIdleBg: "rgba(255,255,255,0.34)",
         orbIdleColor: "#3D2E24",
         orbIdleBorder: "rgba(255,255,255,0.72)",
-        inputBg: "rgba(255,255,255,0.72)",
+        inputBg: "rgba(255,255,255,0.46)",
         inputBorder: "rgba(24,52,42,0.16)",
         errorBg: "rgba(244,63,94,0.12)",
         errorBorder: "rgba(244,63,94,0.35)",

@@ -5,13 +5,16 @@ import type React from "react";
 import type { Bootstrap } from "@/lib/mhy/server";
 import { useMhy, mabhasTitle, competencyOfCode, DEFAULT_EXAM_1405 } from "@/lib/mhy/store";
 import { useExamRuntime } from "@/lib/mhy/exam-runtime";
-import { faNum, mabhasMastery, type QLite } from "@/lib/mhy/engines";
+import { faNum, mabhasMastery, daysUntil, type QLite } from "@/lib/mhy/engines";
 import { jalaliLabel } from "@/lib/mhy/jalali";
 import { Eyebrow, ReshteAvatar, Skeleton } from "./ui";
 import { ExamDateSheet } from "./exam-date-sheet";
+import { WeeklyActivitySheet } from "./weekly-activity-sheet";
 import type { PoolItem } from "./shell";
 import {
+  Activity,
   ChevronLeft,
+  ExternalLink,
   BookOpen,
   PenLine,
   ClipboardList,
@@ -64,7 +67,7 @@ export default function Dashboard({
   pool: (QLite & { major?: string })[];
   nav: Nav;
 }) {
-  const { profile, answers, lastStudy, wrongCounts } = useMhy();
+  const { profile, answers, lastStudy, wrongCounts, studyLog } = useMhy();
   const examActive = useExamRuntime((s) => s.active);
 
   const majorOf: MajorOf = useMemo(() => {
@@ -87,6 +90,42 @@ export default function Dashboard({
     () => Object.entries(wrongCounts).filter(([, c]) => c >= 2).map(([q]) => Number(q)),
     [wrongCounts]
   );
+
+  // ── زیرعنوان هدر: رشته + صلاحیت انتخاب‌شده (درخواست کاربر V3.1) ──
+  const compLabel = useMemo(() => {
+    const code = profile.activeCompetency ?? profile.competencies[0] ?? null;
+    return code ? competencyOfCode(bootstrap?.disciplines, code) : null;
+  }, [profile.activeCompetency, profile.competencies, bootstrap]);
+
+  // ── اخبار واقعی نظام مهندسی از inbr.ir — فایل data/news.json که ربات روزانه به‌روز می‌کند ──
+  // کش آفلاین در localStorage تا بدون اینترنت هم آخرین تیترها بماند
+  type NewsItem = { title: string; link: string; ts?: number; src?: string };
+  const [news, setNews] = useState<NewsItem[] | null>(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      const c = window.localStorage.getItem("mhy-news-cache");
+      return c ? (JSON.parse(c) as NewsItem[]) : null;
+    } catch {
+      return null;
+    }
+  });
+  useEffect(() => {
+    let dead = false;
+    fetch(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/data/news.json`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("no-news"))))
+      .then((j: { items?: NewsItem[] }) => {
+        const items = (j.items ?? []).filter((n) => n?.title && n?.link).slice(0, 3);
+        if (!items.length) return;
+        try {
+          window.localStorage.setItem("mhy-news-cache", JSON.stringify(items));
+        } catch {}
+        if (!dead) setNews(items);
+      })
+      .catch(() => {});
+    return () => {
+      dead = true;
+    };
+  }, []);
 
   // ── per-competency progress — real accuracy + coverage from pool.major ──
   const competencyRows = useMemo(() => {
@@ -158,30 +197,22 @@ export default function Dashboard({
   }, [answers]);
 
 
-  const dateLabel = useMemo(() => new Intl.DateTimeFormat("fa-IR", { weekday: "long", day: "numeric", month: "long" }).format(new Date()), []);
+  const dateLabel = useMemo(
+    () => new Intl.DateTimeFormat("fa-IR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date()),
+    []
+  );
 
-  /* شمارش زنده تا آزمون — تیک هر ثانیه */
-  const [nowTs, setNowTs] = useState<number | null>(null);
-  useEffect(() => {
-    setNowTs(Date.now());
-    const t = setInterval(() => setNowTs(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
+  // شمارش معکوس — فقط «روز» (درخواست کاربر V3.1: ساعت‌شمار حذف شد) + تنظیم تاریخ از خود کارت
   const targetTs = profile.targetExamDate ?? DEFAULT_EXAM_1405.at;
   const isCustomTarget = profile.targetExamDate != null;
-  // شمارش معکوس واقعی: باقی‌مانده = هدف − اکنون (قبلاً اشتباهاً now − target بود؛
-  // برای هدف آینده همیشه صفر و برای گذشته زمانِ سپری‌شده نشان می‌داد)
-  const nowSafe = nowTs ?? targetTs;
-  const examPassed = targetTs < nowSafe;
-  const remaining = Math.max(0, targetTs - nowSafe);
-  const daysLeft = Math.floor(remaining / 86400000);
-  const hh = Math.floor((remaining % 86400000) / 3600000);
-  const mm = Math.floor((remaining % 3600000) / 60000);
-  const ss = Math.floor((remaining % 60000) / 1000);
+  const daysLeft = Math.max(0, daysUntil(targetTs));
+  const examPassed = daysUntil(targetTs) < 0;
   const examTitle = profile.targetExam ?? DEFAULT_EXAM_1405.title;
 
   // شیت تنظیم تاریخ آزمون (تقویم شمسی) — کارت شمارش معکوس همین‌جا باز می‌کند
   const [dateSheetOpen, setDateSheetOpen] = useState(false);
+  // شیت فعالیت هفته/ماه — نمودار سینوسی/کسینوسی (درخواست کاربر V3.1)
+  const [activityOpen, setActivityOpen] = useState(false);
 
   /* جملهٔ روز — چرخش روزانه + دکمهٔ بعدی */
   const [quoteIdx, setQuoteIdx] = useState(() => Math.floor(Date.now() / 86400000) % QUOTES.length);
@@ -211,19 +242,19 @@ export default function Dashboard({
           <div className="min-w-0 flex-1">
             <span className="block text-[9.5px] leading-3.5" style={{ color: "var(--faint)" }}>نام و نام خانوادگی</span>
             <b className="block truncate text-[13.5px] font-extrabold leading-5" style={{ color: "var(--foreground)" }}>
-              {profile.name?.trim() || "مهندس"}
+              {profile.name?.trim() ? `مهندس ${profile.name.trim()}` : "مهندس"}
             </b>
             <span className="block truncate text-[9.5px] leading-3.5" style={{ color: "var(--muted-foreground)" }}>
               {profile.disciplineTitle ?? "رشته ثبت نشده"}
+              {compLabel ? ` · ${compLabel}` : ""}
             </span>
           </div>
         </div>
-        <div className="gcard flex flex-col justify-center p-2.5" style={{ borderRadius: "1.1rem" }} aria-label="تاریخ روز">
+        <div className="gcard flex flex-col justify-center p-2.5" style={{ borderRadius: "1.1rem" }} aria-label="تاریخ امروز">
           <span className="flex items-center gap-1 text-[9.5px] leading-3.5" style={{ color: "var(--faint)" }}>
-            <CalendarDays size={10} aria-hidden /> تاریخ روز
+            <CalendarDays size={10} aria-hidden />
           </span>
-          <b className="num block text-[12px] font-extrabold leading-5" style={{ color: "var(--foreground)" }}>{dateLabel}</b>
-          <span className="num block text-[9px] leading-3" style={{ color: "var(--faint)" }}>سال تحصیلی ۱۴۰۵</span>
+          <b className="num block text-[11.5px] font-extrabold leading-5" style={{ color: "var(--foreground)" }}>{dateLabel}</b>
         </div>
       </header>
 
@@ -270,14 +301,12 @@ export default function Dashboard({
             </span>
             <span className="flex items-baseline gap-1">
               <b className="num text-[27px] font-extrabold leading-8" style={{ color: "var(--primary)" }}>
-                {nowTs === null ? "—" : faNum(daysLeft)}
+                {faNum(daysLeft)}
               </b>
               <span className="text-[10.5px] font-bold" style={{ color: "var(--muted-foreground)" }}>روز</span>
             </span>
             <span className="flex items-center justify-between">
-              <b className="num text-[11.5px] font-extrabold tabular-nums" style={{ color: "var(--foreground)" }}>
-                {nowTs === null ? "در حال محاسبه…" : `${faNum(hh)}:${faNum(String(mm).padStart(2, "0"))}:${faNum(String(ss).padStart(2, "0"))}`}
-              </b>
+              <span className="text-[10px] font-bold" style={{ color: "var(--muted-foreground)" }}>برای تنظیم تاریخ بزنید</span>
               <span className="flex items-center gap-0.5" style={{ color: "var(--primary)" }} aria-hidden>
                 <CalendarCog size={13} />
               </span>
@@ -301,7 +330,26 @@ export default function Dashboard({
               آخرین اخبار نظام مهندسی
             </span>
             <ul className="space-y-1">
-              {bootstrap ? (
+              {news?.length ? (
+                news.slice(0, 2).map((n, i) => (
+                  <li key={i}>
+                    <a
+                      href={n.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-start gap-1.5 text-[10px] leading-4"
+                      style={{ color: "var(--foreground)" }}
+                      title={n.title}
+                    >
+                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full" style={{ background: "var(--primary)" }} aria-hidden />
+                      <span className="min-w-0 flex-1 truncate">
+                        {n.title}
+                        {n.ts ? <span className="num" style={{ color: "var(--faint)" }}> · {jalaliLabel(n.ts)}</span> : null}
+                      </span>
+                    </a>
+                  </li>
+                ))
+              ) : bootstrap ? (
                 <>
                   <li className="flex items-start gap-1.5 text-[10px] leading-4" style={{ color: "var(--foreground)" }}>
                     <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full" style={{ background: "var(--primary)" }} aria-hidden />
@@ -316,18 +364,38 @@ export default function Dashboard({
                 <li className="text-[10px] leading-4" style={{ color: "var(--muted-foreground)" }}>در حال دریافت اطلاعیه‌ها…</li>
               )}
             </ul>
-            <span className="text-[9px] leading-3.5" style={{ color: "var(--faint)" }}>
-              اخبار رسمی سازمان نظام مهندسی به‌محض انتشار همین‌جا اطلاع‌رسانی می‌شود
-            </span>
+            {news?.length && news[0].src && news[0].src !== "inbr.ir" ? (
+              <span className="truncate text-[9px] leading-3.5" style={{ color: "var(--faint)" }}>
+                اخبار حوزهٔ نظام مهندسی — {news[0].src}
+              </span>
+            ) : (
+              <a
+                href="https://inbr.ir/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1 text-[9px] leading-3.5"
+                style={{ color: "var(--primary)" }}
+              >
+                <ExternalLink size={9} aria-hidden />
+                منبع: inbr.ir — آخرین اخبار نظام مهندسی
+              </a>
+            )}
           </div>
         </div>
 
         {/* ═══ ④ فعالیت هفته — مقدار مطالعهٔ روزانه ═══ */}
-        <section className="gcard mt-2 p-3.5" style={{ borderRadius: "1.2rem" }} aria-label="فعالیت هفته">
+        <button
+          type="button"
+          onClick={() => setActivityOpen(true)}
+          className="gcard press mt-2 w-full p-3.5 text-right"
+          style={{ borderRadius: "1.2rem" }}
+          aria-label="فعالیت هفته — مشاهدهٔ نمودارها و گزارش کامل"
+        >
           <div className="flex items-center justify-between">
             <Eyebrow>فعالیت هفته</Eyebrow>
-            <span className="num t-meta" style={{ color: "var(--muted-foreground)" }}>
-              {faNum(weekTotal)} تمرین در ۷ روز اخیر
+            <span className="flex items-center gap-1 text-[9.5px] font-bold" style={{ color: "var(--primary)" }}>
+              <Activity size={11} aria-hidden />
+              گزارش کامل
             </span>
           </div>
           <div className="mt-3 flex items-end justify-between gap-1.5">
@@ -363,7 +431,7 @@ export default function Dashboard({
               هفتهٔ جاری
             </span>
           </div>
-        </section>
+        </button>
 
         {/* ═══ ⑤ سه دکمهٔ ادامه: مطالعه / تمرین / آزمون ═══ */}
         <div className="mt-3 grid grid-cols-3 gap-2" aria-label="ادامه فعالیت‌ها">
@@ -513,11 +581,8 @@ export default function Dashboard({
           </section>
         )}
 
-        {/* footer — library trust line */}
+        {/* footer — خط اعتماد کتابخانه حذف شد (درخواست کاربر V3.1) */}
         <div className="construction mt-6" />
-        <p className="t-meta mt-3 flex items-center justify-center gap-1.5" style={{ color: "var(--muted-foreground)" }}>
-          کتابخانه: {bootstrap ? `${faNum(bootstrap.stats.questions)} سؤال · ${faNum(bootstrap.stats.official)} رسمی · ${faNum(bootstrap.stats.lessons)} درسنامه` : "در حال بارگذاری…"}
-        </p>
         {!bootstrap && (
           <div className="mt-3 space-y-2">
             <Skeleton h={64} />
@@ -528,6 +593,8 @@ export default function Dashboard({
 
       {/* شیت تنظیم تاریخ آزمون — تقویم شمسی (mount-on-open: هر باز شدن، draft تازه از پروفایل) */}
       {dateSheetOpen && <ExamDateSheet onClose={() => setDateSheetOpen(false)} />}
+      {/* شیت فعالیت هفته/ماه — نمودار موجی سینوسی/کسینوسی از دادهٔ واقعی */}
+      {activityOpen && <WeeklyActivitySheet onClose={() => setActivityOpen(false)} />}
     </div>
   );
 }
