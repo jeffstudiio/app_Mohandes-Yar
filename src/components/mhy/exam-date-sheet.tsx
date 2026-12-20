@@ -6,7 +6,7 @@ import { useMhy, DEFAULT_EXAM_1405 } from "@/lib/mhy/store";
 import { faNum, daysUntil } from "@/lib/mhy/engines";
 import { jalaliToEpoch, epochToJalali, jalaliLabel, jalaaliMonthLength, safeJalaliDay, JALALI_MONTHS } from "@/lib/mhy/jalali";
 import { BottomSheet, Btn } from "./ui";
-import { CalendarDays, RotateCcw, Check } from "lucide-react";
+import { CalendarDays, RotateCcw, Check, PenLine } from "lucide-react";
 
 // ─── تقویم شمسی برای «آزمون هدف» — مشترک بین داشبورد و تنظیمات ───
 // شمارش روز مانده تا آزمون همین تاریخ را هدف می‌گیرد؛ بدون تاریخ سفارشی،
@@ -122,12 +122,17 @@ export function ExamDateSheet({ onClose }: { onClose: () => void }) {
   const draftEpoch = useMemo(() => jalaliToEpoch(jy, jm, safeJalaliDay(jy, jm, jd)), [jy, jm, jd]);
   const draftDays = daysUntil(draftEpoch);
 
+  // عنوان و تاریخ مستقل‌اند (V3.1.3): با تاریخ پیش‌فرض هم می‌توان متن را عوض کرد؛
+  // خالی یا برابر متن پیش‌فرض → بازگشت به عنوان پیش‌فرض اپ
   const save = () => {
+    const t = draftTitle.trim();
     if (useDefault) {
-      // بازگشت به هدف پیش‌فرض اپ (آزمون رسمی ۱۴۰۵)
-      updateProfile({ targetExam: null, targetExamDate: null });
+      updateProfile({
+        targetExam: t && t !== DEFAULT_EXAM_1405.title ? t : null,
+        targetExamDate: null,
+      });
     } else {
-      updateProfile({ targetExam: draftTitle.trim() || null, targetExamDate: draftEpoch });
+      updateProfile({ targetExam: t || null, targetExamDate: draftEpoch });
     }
     onClose();
   };
@@ -145,7 +150,29 @@ export function ExamDateSheet({ onClose }: { onClose: () => void }) {
         </Btn>
       }
     >
-      {/* هدف پیش‌فرض اپ */}
+      {/* عنوان آزمون — همیشه قابل ویرایش (V3.1.3 — درخواست کاربر: متن پیش‌فرض قابل تغییر باشد) */}
+      <div className="mb-3">
+        <label className="t-caption mb-1.5 flex items-center gap-1.5 font-bold" style={{ color: "var(--muted-foreground)" }} htmlFor="exam-title-input">
+          <PenLine size={14} aria-hidden />
+          عنوان آزمون (اختیاری)
+        </label>
+        <input
+          id="exam-title-input"
+          type="text"
+          value={draftTitle}
+          onChange={(e) => setDraftTitle(e.target.value)}
+          placeholder="مثلاً: آزمون نظارت آبان ۱۴۰۶"
+          aria-label="عنوان آزمون هدف"
+          maxLength={60}
+          className="h-11 w-full rounded-xl px-3.5 text-[13px] outline-none"
+          style={{ background: "var(--surface)", border: "1px solid var(--border-strong)", color: "var(--foreground)" }}
+        />
+        <p className="t-meta mt-1.5 leading-4">
+          همین متن در کارت «مدت زمان مانده تا آزمون» داشبورد نشان داده می‌شود — خالی بگذارید تا عنوان پیش‌فرض اپ برسد.
+        </p>
+      </div>
+
+      {/* هدف پیش‌فرض اپ — عنوان، زنده از ورودی بالا */}
       <button
         type="button"
         onClick={() => setUseDefault(true)}
@@ -155,11 +182,11 @@ export function ExamDateSheet({ onClose }: { onClose: () => void }) {
       >
         <RotateCcw size={17} style={{ color: "var(--primary)" }} aria-hidden />
         <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-extrabold" style={{ color: "var(--foreground)" }}>
-            آزمون رسمی نظام مهندسی ۱۴۰۵
+          <span className="block truncate text-[13px] font-extrabold" style={{ color: "var(--foreground)" }}>
+            {draftTitle.trim() || DEFAULT_EXAM_1405.title}
           </span>
           <span className="num t-caption" style={{ color: "var(--muted-foreground)" }}>
-            پیش‌فرض اپ · {jalaliLabel(DEFAULT_EXAM_1405.at)} · {faNum(Math.max(0, daysUntil(DEFAULT_EXAM_1405.at)))} روز مانده
+            تاریخ پیش‌فرض اپ · {jalaliLabel(DEFAULT_EXAM_1405.at)} · {faNum(Math.max(0, daysUntil(DEFAULT_EXAM_1405.at)))} روز مانده
           </span>
         </span>
         {useDefault && <Check size={17} style={{ color: "var(--primary)" }} strokeWidth={3} />}
@@ -182,23 +209,6 @@ export function ExamDateSheet({ onClose }: { onClose: () => void }) {
 
       {!useDefault && (
         <div className="mt-3 space-y-3">
-          {/* عنوان آزمون — اختیاری */}
-          <div>
-            <label className="t-caption mb-1.5 block font-bold" style={{ color: "var(--muted-foreground)" }} htmlFor="exam-title-input">
-              عنوان آزمون (اختیاری)
-            </label>
-            <input
-              id="exam-title-input"
-              type="text"
-              value={draftTitle}
-              onChange={(e) => setDraftTitle(e.target.value)}
-              placeholder="مثلاً: آزمون نظارت آبان ۱۴۰۶"
-              aria-label="عنوان آزمون هدف"
-              className="h-11 w-full rounded-xl px-3.5 text-[13px] outline-none"
-              style={{ background: "var(--surface)", border: "1px solid var(--border-strong)", color: "var(--foreground)" }}
-            />
-          </div>
-
           <div>
             <p className="t-caption mb-1.5 flex items-center gap-1.5 font-bold" style={{ color: "var(--muted-foreground)" }}>
               <CalendarDays size={14} aria-hidden />

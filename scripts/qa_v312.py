@@ -41,13 +41,20 @@ async def main():
         check("no مهندس prefix on name line", "مهندس مصطفی جعفری" not in name_card)
         await page.screenshot(path=f"{OUT}/qa_v312_01_dashboard.png")
 
-        # ── بند ۲: تاریخ کامل درست ──
+        # ── بند ۲: تاریخ کامل درست (داینامیک — با jdatetime محاسبه می‌شود) ──
         date_card = await page.get_by_label("تاریخ امروز", exact=True).inner_text()
         dm = re.search(r"(یکشنبه|دوشنبه|سه‌شنبه|چهارشنبه|پنجشنبه|جمعه|شنبه)\s+([۰-۹]+)\s+([آ-ی‌]+)\s+([۰-۹]+)", date_card)
         check("date card full jalali format", dm is not None, repr(date_card.strip()))
-        if dm:
-            check("date = شنبه ۲۸ آذر ۱۴۰۵", dm.group(0).replace("\u200c", "‌") == "شنبه ۲۸ آذر ۱۴۰۵", repr(dm.group(0)))
-        check("date wrong-order removed", "۱۴۰۵ آذر" not in date_card)
+        import jdatetime
+        from datetime import datetime, timezone, timedelta
+        tehran = datetime.now(timezone(timedelta(hours=3, minutes=30)))
+        j = jdatetime.date.fromgregorian(date=tehran.date())
+        wd = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"][j.weekday()]
+        fa = lambda n: "".join("۰۱۲۳۴۵۶۷۸۹"[int(c)] for c in str(n))
+        months = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"]
+        expected_date = f"{wd} {fa(j.day)} {months[j.month - 1]} {fa(j.year)}"
+        check("date card matches today (dynamic)", expected_date in date_card, f"expected {expected_date!r} got {date_card.strip()!r}")
+        check("date wrong-order removed", "آذر ۲۸, شنبه" not in date_card and re.search(r"[۰-۹]+ [آ-ی]+ [۰-۹]+, ", date_card) is None)
 
         # ── بند ۳: حذف متن آزمون برگزار شده ──
         body = await page.inner_text("body")

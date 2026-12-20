@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 
 const CONTENT_VERSION = "محتوای واقعی APK نسخه ۱.۰.۰ + متن کامل ۲۳ مبحث مقررات (۱۴۰۴) + ۳ کتاب تخصصی";
-const APP_VERSION = "V3.1.2 · Build ۱۴۰۴.۱۲";
+const APP_VERSION = "V3.1.3 · Build ۱۴۰۴.۱۲";
 
 export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null }) {
   const router = useRouter();
@@ -94,7 +94,10 @@ export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null })
   const draftEpoch = jalaliToEpoch(draftJy, draftJm, safeJalaliDay(draftJy, draftJm, draftJd));
   const saveExam = () => {
     updateProfile({
-      targetExam: draftUseDefault ? null : draftExam,
+      // V3.1.3: با تاریخ پیش‌فرض، عنوان سفارشیِ ذخیره‌شده (از شیت داشبورد) حفظ می‌شود، پاک نمی‌شود
+      targetExam: draftUseDefault
+        ? (profile.targetExam && profile.targetExam !== DEFAULT_EXAM_1405.title ? profile.targetExam : null)
+        : draftExam,
       targetExamDate: draftUseDefault ? null : draftEpoch,
     });
     setExamOpen(false);
