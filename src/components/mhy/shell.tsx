@@ -31,7 +31,7 @@ type Tab = "dashboard" | "study" | "practice" | "exam" | "settings";
 
 const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
   { id: "dashboard", label: "داشبورد", icon: LayoutDashboard },
-  { id: "study", label: "مطالعه", icon: BookOpen },
+  { id: "study", label: "کتابخانه", icon: BookOpen },
   { id: "practice", label: "تمرین", icon: PenLine },
   { id: "exam", label: "آزمون", icon: ClipboardList },
   { id: "settings", label: "تنظیمات", icon: SettingsIcon },

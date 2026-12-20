@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { faNum } from "@/lib/mhy/engines";
 import { mabhasTitle, mabhasEdition } from "@/lib/mhy/store";
-import { mabhasCoverSrc } from "@/lib/mhy/covers";
 import { reshtePhotoSrc, reshteThumbSrc } from "@/lib/mhy/reshte";
 import {
   ShieldCheck,
@@ -1407,10 +1406,48 @@ export function CompareCard({
 /* ═══════════ Imagery system — MabhasCover + SnapRail (directive §9–§22) ═══════════ */
 
 /**
- * MabhasCover — the visual object of مباحث مقررات ملی ساختمان (§19).
- * Real generated asset + ink veil + oversized number in HTML (§14: text never baked in image).
- * Variants: rail (browse card) · hero (continue-reading) · thumb (dense row) · banner (reader head)
+ * MabhasCover — جلد چاپی واقعی «مقررات ملّی ساختمان» (V3.2.0 — طراحی تأییدشدهٔ کاربر از HTML مرجع):
+ * زمینهٔ تیرهٔ مبحثی + بافت خطوط مورب + لوگوی ستاره‌ای قرمز + بج هشت‌ضلعی طلایی شمارهٔ مبحث
+ * + خط «مبحث N» + نوار طلایی «مقررات ملّی ساختمان» + عنوان کتاب — کاملاً CSS/SVG، بدون تصویر.
+ * Variants: rail (168×238) · mini (56×80 — قفسهٔ ۶تایی) · thumb (56×72) · hero (تمام‌عرض) · banner
  */
+
+const MABHAS_COVER_BG = ["#183B2E", "#1B3447", "#233D2E", "#2D3628", "#2B263B", "#1E3A3D", "#3B262B", "#1F3B36"];
+const mabhasCoverBg = (m: number | null) => MABHAS_COVER_BG[((m ?? 1) - 1) % MABHAS_COVER_BG.length];
+
+const COVER_BAND_BG = "linear-gradient(90deg, #F0D264 0%, #FCE588 50%, #E8C547 100%)";
+
+/** بج هشت‌ضلعی طلایی با شمارهٔ مبحث — بالا-چپ جلد (مثل تصویر مرجع) */
+function CoverStarNum({ mabhas, size }: { mabhas: number | null; size: number }) {
+  return (
+    <svg viewBox="0 0 60 60" width={size} height={size} aria-hidden className="shrink-0">
+      <g fill="none" stroke="#F3D266" strokeWidth={2.1}>
+        <rect x="13" y="13" width="34" height="34" />
+        <rect x="13" y="13" width="34" height="34" transform="rotate(45 30 30)" />
+      </g>
+      <text x="30" y="36" textAnchor="middle" fill="#F3D266" fontSize="19" fontWeight="600">
+        {mabhas == null ? "—" : faNum(mabhas)}
+      </text>
+    </svg>
+  );
+}
+
+/** لوگوی ستاره‌ای قرمز — بالا-راست جلد */
+function CoverStarLogo({ size }: { size: number }) {
+  return (
+    <svg viewBox="0 0 60 60" width={size} height={size} aria-hidden className="shrink-0">
+      <g fill="#C9594C" stroke="#E88B7F" strokeWidth={1.2}>
+        <rect x="14" y="14" width="32" height="32" />
+        <rect x="14" y="14" width="32" height="32" transform="rotate(45 30 30)" />
+      </g>
+      <g fill="none" stroke="#183B2E" strokeWidth={1.8}>
+        <circle cx="30" cy="30" r="8" />
+        <path d="M22 30 H38 M30 22 V38" />
+      </g>
+    </svg>
+  );
+}
+
 export function MabhasCover({
   mabhas,
   title,
@@ -1435,80 +1472,156 @@ export function MabhasCover({
   ariaLabel?: string;
   className?: string;
 }) {
-  const src = mabhasCoverSrc(mabhas);
-  const dims: Record<string, React.CSSProperties> = {
-    rail: { width: 168, height: 224 },
-    hero: { width: "100%", height: 196 },
-    thumb: { width: 56, height: 72 },
-    // banner carries edition + 2-line title + meta — 92px clipped the title block
-    banner: { width: "100%", height: 116 },
-    mini: { width: 78, height: 104 },
+  const spine = (
+    <span
+      aria-hidden
+      className="absolute inset-y-0 right-0 z-[6]"
+      style={{ width: 6, background: "linear-gradient(to left, rgba(255,255,255,0.16), rgba(0,0,0,0.35))", pointerEvents: "none" }}
+    />
+  );
+  const texture: React.CSSProperties = {
+    backgroundColor: mabhasCoverBg(mabhas),
+    backgroundImage:
+      "radial-gradient(circle at 25% 20%, rgba(255,255,255,0.09) 0%, transparent 42%), radial-gradient(circle at 75% 78%, rgba(0,0,0,0.34) 0%, transparent 50%), repeating-linear-gradient(125deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 2px, transparent 2px, transparent 9px)",
+    boxShadow: "0 10px 24px -8px rgba(0,0,0,0.45), inset -4px 0 10px rgba(0,0,0,0.28)",
+    border: "1px solid rgba(255,255,255,0.12)",
   };
-  const numSize = variant === "hero" ? 44 : variant === "rail" ? 30 : variant === "thumb" ? 16 : variant === "mini" ? 15 : 24;
-  const showText = variant !== "thumb" && variant !== "mini";
-  const showMicroLabel = variant !== "thumb" && variant !== "mini";
 
-  const body = (
-    <>
-      {src ? (
-        <img src={src} alt="" loading="lazy" decoding="async" className="cover-img" draggable={false} />
-      ) : (
-        <span className="absolute inset-0 blueprint-grid-sm" aria-hidden style={{ background: "var(--surface)" }} />
-      )}
-      <span aria-hidden className="cover-veil" />
-      <span aria-hidden className="cover-grid" />
-      <span aria-hidden className="cover-grain" />
-      {/* oversized number — top inline-start (§19) */}
-      <span className="absolute right-3.5 top-3 z-10 flex flex-col items-start gap-0.5" style={variant === "mini" ? { right: 8, top: 7 } : undefined}>
-        {showMicroLabel && (
-        <span className="text-[9px] font-bold tracking-[0.14em]" style={{ color: "rgba(255,255,255,0.55)" }}>
-          مبحث
+  let body: React.ReactNode = null;
+  if (variant === "rail" || variant === "hero") {
+    const big = variant === "hero";
+    body = (
+      <span className="absolute inset-0 flex flex-col">
+        <span className={`flex items-start justify-between ${big ? "px-5 pt-4" : "px-3.5 pt-3"}`}>
+          <CoverStarLogo size={big ? 40 : 30} />
+          <CoverStarNum mabhas={mabhas} size={big ? 44 : 34} />
         </span>
-        )}
-        <span className="cover-num num" style={{ fontSize: numSize }}>
-          {mabhas == null ? "—" : faNum(mabhas)}
+        <span className={`text-left font-medium ${big ? "px-5 pt-1.5 text-[12px]" : "px-3.5 pt-1.5 text-[10.5px]"}`} style={{ color: "#FCEAA2", opacity: 0.95 }}>
+          مبحث {mabhas == null ? "—" : faNum(mabhas)}
         </span>
-      </span>
-      {badge && (
-        <span className="absolute left-3 top-3 z-10">{badge}</span>
-      )}
-      {showText && (
-        <span className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-1.5 p-3.5">
+        <span
+          className="block w-full text-center font-bold"
+          style={{ background: COVER_BAND_BG, color: "#1A241E", boxShadow: "0 2px 6px rgba(0,0,0,0.22)", fontSize: big ? 14.5 : 13, padding: big ? "9px 4px" : "7px 3px" }}
+        >
+          مقررات ملّی ساختمان
+        </span>
+        <span className={`flex flex-1 flex-col justify-end gap-1 text-center ${big ? "px-4 pb-4 pt-2" : "px-3 pb-3 pt-2"}`}>
           {mabhasEdition(mabhas) && (
-            <span
-              className="num text-[9px] font-bold tracking-[0.12em]"
-              style={{ color: "rgba(255,255,255,0.52)" }}
-            >
+            <span className="num text-[9px] font-bold tracking-[0.12em]" style={{ color: "rgba(252,234,162,0.62)" }}>
               {mabhasEdition(mabhas)}
             </span>
           )}
           {title && (
-            <span
-              className="line-clamp-2 text-[13px] font-extrabold leading-5"
-              style={{ color: "#f2f5f4", textShadow: "0 1px 8px rgba(0,0,0,0.5)" }}
-            >
+            <span className="line-clamp-2 font-bold" style={{ fontSize: big ? 15 : 13.5, lineHeight: 1.45, color: "#FDF6DC" }}>
               {title}
             </span>
           )}
           {meta && (
-            <span className="num text-[10px] font-bold" style={{ color: "rgba(255,255,255,0.62)" }}>
+            <span className="num text-[10px] font-bold" style={{ color: "rgba(253,246,220,0.72)" }}>
               {meta}
             </span>
           )}
           {progress != null && (
-            <span className="mt-0.5 block h-[3px] w-full overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,0.18)" }} aria-hidden>
+            <span className="mt-1 block h-[3px] w-full overflow-hidden rounded-full" style={{ background: "rgba(0,0,0,0.3)" }} aria-hidden>
               <span
-                className="block h-full rounded-full"
-                style={{ width: `${Math.min(100, Math.max(0, progress))}%`, background: "var(--primary)", transition: "width 0.5s cubic-bezier(0.2,0.8,0.2,1)" }}
+                className="barfill block h-full rounded-full"
+                style={{ width: `${Math.min(100, Math.max(0, progress))}%`, background: "var(--primary)", boxShadow: "0 0 8px var(--glow1)" }}
               />
             </span>
           )}
         </span>
-      )}
-    </>
-  );
+        {spine}
+      </span>
+    );
+  } else if (variant === "mini" || variant === "thumb") {
+    const mini = variant === "mini";
+    body = (
+      <span className="absolute inset-0 flex flex-col">
+        <span className={`flex items-start justify-between ${mini ? "px-1.5 pt-1.5" : "px-1.5 pt-2"}`}>
+          <CoverStarLogo size={mini ? 10 : 12} />
+          <CoverStarNum mabhas={mabhas} size={mini ? 13 : 16} />
+        </span>
+        {mini && (
+          <span className="px-1.5 pt-[3px] text-left text-[6px] font-medium" style={{ color: "#FCEAA2" }}>
+            مبحث {mabhas == null ? "—" : faNum(mabhas)}
+          </span>
+        )}
+        <span
+          className="block w-full text-center font-bold"
+          style={{ background: COVER_BAND_BG, color: "#1A241E", fontSize: mini ? 5.5 : 6, padding: "2px 1px", boxShadow: "0 1px 3px rgba(0,0,0,0.25)" }}
+        >
+          مقررات ملّی ساختمان
+        </span>
+        <span className={`flex flex-1 flex-col justify-end gap-0.5 text-center ${mini ? "px-1 pb-1.5 pt-0.5" : "px-1.5 pb-2 pt-1"}`}>
+          {title && (
+            <span className="line-clamp-2 font-bold" style={{ fontSize: mini ? 7.5 : 8.5, lineHeight: 1.3, color: "#FDF6DC" }}>
+              {title}
+            </span>
+          )}
+          {progress != null && (
+            <span className="block h-[2px] w-full overflow-hidden rounded-full" style={{ background: "rgba(0,0,0,0.3)" }} aria-hidden>
+              <span className="block h-full rounded-full" style={{ width: `${Math.min(100, Math.max(0, progress))}%`, background: "var(--primary)" }} />
+            </span>
+          )}
+        </span>
+        {spine}
+      </span>
+    );
+  } else {
+    // banner — سربرگ خواننده: لوگو+«مبحث N» راست، بج شماره چپ، نوار طلایی، عنوان+متا+پیشرفت
+    body = (
+      <span className="absolute inset-0 flex flex-col">
+        <span className="flex items-center justify-between px-4 pt-2">
+          <span className="flex items-center gap-1.5">
+            <CoverStarLogo size={18} />
+            <span className="num text-[10px] font-medium" style={{ color: "#FCEAA2" }}>
+              مبحث {mabhas == null ? "—" : faNum(mabhas)}
+            </span>
+          </span>
+          <CoverStarNum mabhas={mabhas} size={24} />
+        </span>
+        <span
+          className="mt-1 block w-full text-center font-bold"
+          style={{ background: COVER_BAND_BG, color: "#1A241E", fontSize: 11, padding: "4px 3px", boxShadow: "0 2px 5px rgba(0,0,0,0.2)" }}
+        >
+          مقررات ملّی ساختمان
+        </span>
+        <span className="flex flex-1 flex-col justify-center gap-1 px-4 pb-2 pt-1.5 text-center">
+          {title && (
+            <span className="line-clamp-1 text-[13px] font-extrabold" style={{ color: "#FDF6DC" }}>
+              {title}
+            </span>
+          )}
+          {meta && (
+            <span className="num text-[10px] font-bold" style={{ color: "rgba(253,246,220,0.72)" }}>
+              {meta}
+            </span>
+          )}
+          {progress != null && (
+            <span className="mx-auto block h-[3px] w-[72%] overflow-hidden rounded-full" style={{ background: "rgba(0,0,0,0.3)" }} aria-hidden>
+              <span
+                className="barfill block h-full rounded-full"
+                style={{ width: `${Math.min(100, Math.max(0, progress))}%`, background: "var(--primary)", boxShadow: "0 0 8px var(--glow1)" }}
+              />
+            </span>
+          )}
+        </span>
+        {spine}
+      </span>
+    );
+  }
 
-  const style: React.CSSProperties = { ...dims[variant], ...(variant === "hero" || variant === "banner" ? { borderRadius: "1.4rem" } : {}) };
+  const dims: Record<string, React.CSSProperties> = {
+    rail: { width: 168, height: 238 },
+    hero: { width: "100%", height: 196 },
+    thumb: { width: 56, height: 72 },
+    banner: { width: "100%", height: 116 },
+    mini: { width: 56, height: 80 },
+  };
+  const style: React.CSSProperties = {
+    ...dims[variant],
+    borderRadius: variant === "mini" || variant === "thumb" ? 7 : 12,
+  };
 
   if (onClick) {
     return (
@@ -1519,6 +1632,7 @@ export function MabhasCover({
         style={style}
       >
         {body}
+        {badge && <span className="absolute bottom-2 left-2 z-20">{badge}</span>}
       </button>
     );
   }
@@ -1529,6 +1643,7 @@ export function MabhasCover({
       style={style}
     >
       {body}
+      {badge && <span className="absolute bottom-2 left-2 z-20">{badge}</span>}
     </div>
   );
 }

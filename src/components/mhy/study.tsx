@@ -4,24 +4,18 @@ import { useEffect, useMemo, useState } from "react";
 import type { Bootstrap, MhyBand, LessonJson } from "@/lib/mhy/server";
 import { api } from "@/lib/mhy/api";
 import { useMhy, mabhasTitle, mabhasEdition, SPECIAL_BOOKS } from "@/lib/mhy/store";
-import { faNum, mabhasMastery, type QLite } from "@/lib/mhy/engines";
-import { SectionHeader, ProgressBar, EmptyState, Btn, SearchField, LoadingBlock, ProgressRing, Eyebrow, CheckBadge, MabhasCover, BookCover, SnapRail, BidiText, SegmentedControl } from "./ui";
+import { faNum, type QLite } from "@/lib/mhy/engines";
+import { SectionHeader, ProgressBar, EmptyState, Btn, SearchField, LoadingBlock, ProgressRing, Eyebrow, CheckBadge, MabhasCover, BookCover, SnapRail, BidiText } from "./ui";
 import {
   BookOpen,
   BookMarked,
   GraduationCap,
-  Check,
   CheckCheck,
   X,
   CheckCircle2,
   ChevronLeft,
+  ChevronDown,
   LibraryBig,
-  Layers,
-  Building2,
-  ShieldCheck,
-  Zap,
-  Droplets,
-  Gauge,
 } from "lucide-react";
 
 type StudyView =
@@ -29,118 +23,20 @@ type StudyView =
   | { kind: "regulations" }
   | { kind: "regulation-reader"; mabhas: number; jumpBand?: string }
   | { kind: "lesson-reader"; mabhas: number }
-  | { kind: "special-books" }
   | { kind: "special-book"; bookId: string };
 
-/* ═══ دسته‌بندی استاندارد مباحث مقررات ملی ساختمان — V2 (approved library grouping) ═══
-   هر ۲۳ مبحث رسمی، بدون جاافتادن و بدون تکرار، در ۶ دستهٔ موضوعی واقعی */
-type MabhasGroup = { id: string; icon: React.ElementType; name: string; sub: string; items: number[] };
-const MABHAS_GROUPS: MabhasGroup[] = [
-  { id: "general", icon: Layers, name: "عمومی و نظامات", sub: "مبانی، اداری و علائم — مباحث پایه", items: [1, 2, 4, 5, 20] },
-  { id: "structure", icon: Building2, name: "سازه و پی", sub: "قلب آزمون عمران — از بار تا فولاد", items: [6, 7, 8, 9, 10, 11] },
-  { id: "safety", icon: ShieldCheck, name: "ایمنی و حفاظت", sub: "حریق، حین اجرا و پدافند غیرعامل", items: [3, 12, 21] },
-  { id: "electric", icon: Zap, name: "برق و بالابر", sub: "تأسیسات برقی، آسانسور و پلهٔ برقی", items: [13, 15] },
-  { id: "mech", icon: Droplets, name: "تأسیسات، آب و گاز", sub: "مکانیک، بهداشتی، گاز و عایق‌بندی", items: [14, 16, 17, 18] },
-  { id: "energy", icon: Gauge, name: "انرژی، نگهداشت و ترافیک", sub: "بهره‌وری انرژی، مراقبت و ترافیک", items: [19, 22, 23] },
-];
+/** رنگ پیل کد کتاب‌های تخصصی — چرخهٔ سه‌رنگ مثل HTML مرجع (نارنجی/سبز/آبی) */
+const SPECIAL_ACCENTS = ["#EE9245", "#2FB380", "#60A5FA"];
 
-/** آکاردئون دسته‌بندی مباحث — حلقهٔ تسلط هر دسته + نوار تسلط هر مبحث */
-function MabhasGroups({
-  mastery,
-  onOpen,
-  hasText,
-}: {
-  mastery: Record<number, { attempts: number; accPct: number; mastery: number }>;
-  onOpen: (m: number) => void;
-  hasText: (m: number) => boolean;
-}) {
-  const [open, setOpen] = useState<string | null>("structure");
-  return (
-    <div className="space-y-2.5">
-      {MABHAS_GROUPS.map((g) => {
-        const isOpen = open === g.id;
-        const vals = g.items.map((m) => mastery[m]?.mastery ?? 0);
-        const avg = Math.round(vals.reduce((a, b) => a + b, 0) / Math.max(g.items.length, 1));
-        const Icon = g.icon;
-        return (
-          <div key={g.id} className="gcard overflow-hidden" style={{ borderRadius: "1.15rem" }}>
-            <button
-              onClick={() => setOpen(isOpen ? null : g.id)}
-              aria-expanded={isOpen}
-              className="press flex w-full items-center gap-3 px-3.5 py-3 text-right"
-            >
-              <span
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
-                style={{ background: "var(--primary-soft)", color: "var(--primary)", boxShadow: isOpen ? "0 0 16px var(--glow1)" : undefined }}
-              >
-                <Icon size={19} strokeWidth={1.9} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[13.5px] font-extrabold" style={{ color: "var(--foreground)" }}>
-                  {g.name}
-                </span>
-                <span className="num t-meta" style={{ color: "var(--muted-foreground)" }}>
-                  {faNum(g.items.length)} مبحث · {g.sub}
-                </span>
-              </span>
-              <ProgressRing pct={avg} size={40} strokeWidth={5} bare />
-              <ChevronLeft
-                size={17}
-                aria-hidden
-                style={{ color: "var(--muted-foreground)", transform: isOpen ? "rotate(-90deg)" : "none", transition: "transform 0.3s ease", flexShrink: 0 }}
-              />
-            </button>
-            <div
-              className="grid transition-all duration-300"
-              style={{ gridTemplateRows: isOpen ? "1fr" : "0fr", opacity: isOpen ? 1 : 0 }}
-              aria-hidden={!isOpen}
-            >
-              <div className="overflow-hidden">
-                <div className="grid grid-cols-2 gap-2 px-3 pb-3">
-                  {g.items.map((m) => {
-                    const ms = mastery[m];
-                    return (
-                      <button
-                        key={m}
-                        onClick={() => onOpen(m)}
-                        className="press rounded-xl border p-2.5 text-right"
-                        style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-                        aria-label={`مبحث ${faNum(m)} — ${mabhasTitle(m)}`}
-                      >
-                        <span className="flex items-center gap-1.5">
-                          <span
-                            className="num rounded-md px-1.5 py-0.5 text-[9px] font-extrabold"
-                            style={{ background: "var(--primary-soft)", color: "var(--primary)" }}
-                          >
-                            م{faNum(m)}
-                          </span>
-                          <span className="flex-1 truncate text-[11px] font-bold" style={{ color: "var(--foreground)" }} title={mabhasTitle(m)}>
-                            {mabhasTitle(m)}
-                          </span>
-                          {ms && <Check size={13} strokeWidth={3} style={{ color: "var(--primary)", flexShrink: 0 }} aria-label="شروع‌شده" />}
-                        </span>
-                        <span className="mt-2 block">
-                          <ProgressBar pct={ms?.mastery ?? 0} height={4} />
-                        </span>
-                        <span className="num t-meta mt-1 block" style={{ color: ms ? "var(--primary)" : "var(--muted-foreground)" }}>
-                          {ms ? `٪${faNum(ms.mastery)} تسلط` : hasText(m) ? "متن کامل · شروع نکرده‌اید" : "در انتظار متن"}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
+/** تعداد ردیف کتاب تخصصی در حالت خلاصه — بقیه با «مشاهده همه» باز می‌شوند (بند ۶ درخواست کاربر) */
+const SPECIAL_PREVIEW = 4;
+
+/** برچسب درصد مبحثی — زیر ۱۰٪ با یک رقم اعشار تا «٪۰» گمراه‌کننده نشود (کل بندها ~۹۵۰۰ است) */
+const pctLabel = (pct: number) =>
+  faNum(pct >= 10 || pct === 0 ? String(Math.round(pct)) : pct.toFixed(1)).replace(".", "٫");
 
 export default function Study({
   bootstrap,
-  pool,
   initialView,
   onViewConsumed,
   nav,
@@ -151,15 +47,8 @@ export default function Study({
   onViewConsumed: () => void;
   nav: { startMabhasPractice: (m: number) => void; go: (t: "dashboard" | "study" | "practice" | "exam" | "settings") => void; openSearch: () => void };
 }) {
-  const { lastStudy, studiedBands, recentStudies, answers } = useMhy();
+  const { studiedBands, studiedBandsByMabhas, recentStudies } = useMhy();
   const [view, setView] = useState<StudyView>(initialView ?? { kind: "root" });
-  // تسلط هر مبحث — همان موتور واقعی داشبورد (V2: دسته‌بندی زنده)
-  const mastery = useMemo(
-    () => mabhasMastery(answers, (qid) => pool.find((q) => q.id === qid)?.mabhas ?? null),
-    [answers, pool]
-  );
-  // نمایش «همهٔ مباحث»: دسته‌بندی موضوعی (پیش‌فرض) یا جلد به جلد
-  const [regBrowse, setRegBrowse] = useState<"groups" | "wall">("groups");
 
   useEffect(() => {
     if (!initialView) return;
@@ -177,6 +66,34 @@ export default function Study({
     api.lessons().then((j) => setLessons(j.lessons)).catch(() => setLessons([]));
   }, []);
   const lessonSet = useMemo(() => new Set(lessons.map((l) => l.mabhas)), [lessons]);
+
+  /* ── «مطالعه بندها» — پیشرفت واقعی از دادهٔ مطالعهٔ کاربر (بند ۴ درخواست V3.2.0) ──
+     count = بندهای تیک‌خورده در خواننده‌ها · total = کل بندهای موجود در دیتابیس */
+  const totalBands = bootstrap?.stats.regulationBandTexts ?? 0;
+  const readCount = studiedBands.length;
+  const readPct = totalBands ? Math.min(100, Math.round((readCount / totalBands) * 100)) : 0;
+  const [clausesOpen, setClausesOpen] = useState(false);
+  const [specialAll, setSpecialAll] = useState(false);
+  /** پیشرفت هر مبحث — فقط مباحثی که دست‌کم یک بندشان مطالعه شده؛ درصد float تا زیر ۱۰٪ اعشار بماند */
+  const bandProgress = useMemo(() => {
+    const byM = studiedBandsByMabhas ?? {};
+    const studied = new Set(studiedBands);
+    return mabhasIndex
+      .map(({ mabhas, bands }) => {
+        const done = (byM[mabhas] ?? []).filter((id) => studied.has(id)).length;
+        return { mabhas, total: bands, done, pct: bands ? (done / bands) * 100 : 0 };
+      })
+      .filter((r) => r.done > 0)
+      .sort((a, b) => b.pct - a.pct || b.done - a.done || a.mabhas - b.mabhas);
+  }, [studiedBandsByMabhas, studiedBands, mabhasIndex]);
+
+  /** فهرست کامل کتاب‌های مقررات (بند ۵) — مباحث دیتابیس + مبحث ۲۴ «انطباق شهری ساختمان»
+   *  (ابلاغ رسمی وزارت راه و شهرسازی ۱۴۰۴؛ متن کاملش هنوز در کتابخانه نیست → «در انتظار متن کامل») */
+  const libraryBooks = useMemo(() => {
+    const items = mabhasIndex.map((mi) => ({ mabhas: mi.mabhas, bands: mi.bands, hasText: mabhasRegs.includes(mi.mabhas) }));
+    if (!items.some((x) => x.mabhas === 24)) items.push({ mabhas: 24, bands: 0, hasText: false });
+    return items.sort((a, b) => a.mabhas - b.mabhas);
+  }, [mabhasIndex, mabhasRegs]);
 
   if (view.kind === "regulation-reader") {
     return (
@@ -197,37 +114,7 @@ export default function Study({
     return b ? <SpecialBookReader book={b} onBack={() => setView({ kind: "root" })} /> : null;
   }
 
-  /* ── special-books — «همه»: same original-size wall, vertical scroll (user spec) ── */
-  if (view.kind === "special-books") {
-    return (
-      <div className="phone-scroll flex-1 overflow-y-auto pb-8 screen-in">
-        <SubHeader title="کتاب‌های تخصصی" onBack={() => setView({ kind: "root" })} />
-        <div className="px-5 pt-2">
-          <Eyebrow tone="accent">قفسه تخصصی</Eyebrow>
-          <p className="num t-caption mt-1 leading-6" style={{ color: "var(--muted-foreground)" }}>
-            {faNum(SPECIAL_BOOKS.length)} کتاب مرجع — استانداردها، دستورالعمل‌ها و منابع اختصاصی آزمون
-          </p>
-        </div>
-        <section className="mt-5 px-4" aria-label="فهرست کامل کتاب‌های تخصصی">
-          <div className="grid grid-cols-2 gap-x-3 gap-y-5">
-            {SPECIAL_BOOKS.map((b) => (
-              <BookCover
-                key={b.id}
-                book={b}
-                variant="rail"
-                className="mx-auto"
-                onClick={() => setView({ kind: "special-book", bookId: b.id })}
-                title={b.title}
-                meta={b.meta ?? undefined}
-              />
-            ))}
-          </div>
-        </section>
-      </div>
-    );
-  }
-
-  /* ── regulations — «همه»: دسته‌بندی استاندارد ۲۳ مبحث (V2) یا دیوار جلدها ── */
+  /* ── regulations — «مشاهده همه»: فهرست کامل ۲۴ مبحث با جلد واقعی (V3.2.0 — دسته‌بندی موضوعی حذف شد) ── */
   if (view.kind === "regulations") {
     return (
       <div className="phone-scroll flex-1 overflow-y-auto pb-8 screen-in">
@@ -237,78 +124,48 @@ export default function Study({
         <div className="px-5 pt-2">
           <Eyebrow tone="accent">کتابخانه مقررات</Eyebrow>
           <p className="num t-caption mt-1 leading-6" style={{ color: "var(--muted-foreground)" }}>
-            {faNum(mabhasIndex.length)} مبحث · {faNum(mabhasRegs.length)} مبحث با متن کامل بند ·{" "}
-            {faNum(bootstrap?.stats.regulationBandTexts ?? 0)} بند واقعی
+            {faNum(libraryBooks.length)} مبحث · {faNum(mabhasRegs.length)} مبحث با متن کامل بند ·{" "}
+            {faNum(totalBands)} بند واقعی
           </p>
         </div>
 
-        {/* browse mode — دسته‌بندی موضوعی (V2) یا جلد به جلد */}
-        <div className="px-4 pt-3">
-          <SegmentedControl
-            ariaLabel="نوع نمایش مباحث"
-            value={regBrowse}
-            onChange={setRegBrowse}
-            options={[
-              { value: "groups", label: "دسته‌بندی موضوعی", icon: Layers },
-              { value: "wall", label: "جلد به جلد", icon: LibraryBig },
-            ]}
-          />
-        </div>
-
-        {regBrowse === "groups" ? (
-          <section className="mt-3.5 px-4" aria-label="دسته‌بندی موضوعی مباحث">
-            <MabhasGroups
-              mastery={mastery}
-              hasText={(m) => mabhasRegs.includes(m)}
-              onOpen={(m) => setView({ kind: "regulation-reader", mabhas: m })}
-            />
-          </section>
-        ) : (
-          <section className="mt-5 px-4" aria-label="فهرست کامل مباحث">
-            <div className="grid grid-cols-2 gap-x-3 gap-y-5">
-              {mabhasIndex.map((mi) => {
-                const hasText = mabhasRegs.includes(mi.mabhas);
-                return (
-                  <MabhasCover
-                    key={mi.mabhas}
-                    mabhas={mi.mabhas}
-                    variant="rail"
-                    onClick={() => setView({ kind: "regulation-reader", mabhas: mi.mabhas })}
-                    title={mabhasTitle(mi.mabhas)}
-                    meta={hasText ? `متن کامل · ${faNum(mi.bands)} بند` : "در انتظار متن کامل"}
-                    className="mx-auto"
-                  />
-                );
-              })}
-            </div>
-          </section>
-        )}
+        <section className="mt-4 px-4" aria-label="فهرست کامل مباحث">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-5">
+            {libraryBooks.map((b) => (
+              <MabhasCover
+                key={b.mabhas}
+                mabhas={b.mabhas}
+                variant="rail"
+                onClick={() => setView({ kind: "regulation-reader", mabhas: b.mabhas })}
+                title={mabhasTitle(b.mabhas)}
+                meta={b.hasText ? `متن کامل · ${faNum(b.bands)} بند` : "در انتظار متن کامل"}
+                className="mx-auto"
+              />
+            ))}
+          </div>
+        </section>
       </div>
     );
   }
 
-  /* ── root — «کتاب مباحث» نسخهٔ تأییدشده: جست‌وجو + مسیر شما + درخت دسته‌بندی ۶ گانه ── */
-  const readPct = bootstrap && mabhasRegs.length ? Math.round((new Set(studiedBands).size / (bootstrap.stats.regulationBandTexts || 1)) * 100) : 0;
-  const touchedMabhas = Object.keys(mastery).length;
-  const libPct = mabhasIndex.length ? Math.min(100, Math.round((touchedMabhas / mabhasIndex.length) * 100)) : 0;
-
+  /* ── root — کتابخانه (V3.2.0): جست‌وجو + مطالعه بندها + قفسهٔ ۶ کتابی + اخیر + تخصصی + پیشرفت ── */
   return (
     <div className="phone-scroll flex-1 overflow-y-auto pb-8 screen-in">
-      {/* masthead — کتاب مباحث (approved V2) */}
+      {/* masthead — کتابخانه (بند ۱ و ۲ درخواست کاربر) */}
       <header
         className="blueprint-grid relative px-5 pb-3 pt-5"
         style={{ maskImage: "linear-gradient(180deg, black 62%, transparent 100%)", WebkitMaskImage: "linear-gradient(180deg, black 62%, transparent 100%)" }}
       >
-        <Eyebrow tone="accent">مطالعه</Eyebrow>
+        <Eyebrow tone="accent">کتابخانه</Eyebrow>
         <h1 className="t-title mt-1" style={{ color: "var(--foreground)" }}>
-          کتاب مباحث
+          مباحث مقررات ملی ساختمان
         </h1>
         <p className="num t-caption mt-0.5" style={{ color: "var(--muted-foreground)" }}>
-          مقررات ملی ساختمان — {faNum(mabhasIndex.length)} مبحث · {faNum(bootstrap?.stats.regulationBandTexts ?? 0)} بند واقعی
+          {faNum(libraryBooks.length)} مبحث · {faNum(totalBands)} بند واقعی
         </p>
       </header>
 
-      {/* search — همان فیلد جست‌وجوی ماکاپ؛ جست‌وجوی سراسری واقعی را باز می‌کند */}
+      {/* search — بند ۳ درخواست: باقی می‌ماند */}
       <div className="px-4">
         <button
           onClick={nav.openSearch}
@@ -324,42 +181,122 @@ export default function Study({
         >
           <SearchIcon />
           <span className="num flex-1 text-[12px] font-medium">
-            جست‌وجو در {faNum(mabhasIndex.length)} مبحث و کل فصل‌ها…
+            جست‌وجو در {faNum(libraryBooks.length)} مبحث و کل فصل‌ها…
           </span>
         </button>
 
-        {/* مسیر شما در کتاب مباحث — نوار پیشرفت زنده (approved V2) */}
-        <div
-          className="gcard mt-3 flex items-center gap-3 p-3.5"
-          style={{ borderRadius: "1.1rem" }}
-          role="status"
-          aria-label={`مسیر شما در کتاب مباحث — ${faNum(touchedMabhas)} مبحث از ${faNum(mabhasIndex.length)}`}
-        >
-          <div className="min-w-0 flex-1">
-            <b className="block text-[12.5px] font-extrabold" style={{ color: "var(--foreground)" }}>
-              مسیر شما در کتاب مباحث
-            </b>
-            <div className="mt-2 h-[6px] overflow-hidden rounded-full" style={{ background: "var(--muted)", border: "1px solid var(--border)" }} aria-hidden>
-              <div
-                className="barfill h-full rounded-full"
-                style={{ width: `${libPct}%`, background: "linear-gradient(270deg, var(--primary-strong), var(--primary))", boxShadow: "0 0 10px var(--glow1)" }}
+        {/* کارت «مطالعه بندها» (بند ۴) — مثل کارت HTML مرجع؛ کلیک = پنل جزئیات همین‌جا باز می‌شود */}
+        <div className="gcard mt-3 overflow-hidden" style={{ borderRadius: "1.1rem" }}>
+          <button
+            onClick={() => setClausesOpen((v) => !v)}
+            aria-expanded={clausesOpen}
+            aria-controls="clauses-panel"
+            className="press w-full p-3.5 text-right"
+            aria-label="مطالعه بندها — نمایش جزئیات پیشرفت"
+          >
+            <span className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5 text-[11px] font-bold" style={{ color: "var(--foreground)" }}>
+                <span className="h-2 w-2 rounded-full" style={{ background: "var(--primary)" }} aria-hidden />
+                مطالعه بندها
+              </span>
+              <ChevronDown
+                size={15}
+                aria-hidden
+                style={{ color: "var(--muted-foreground)", transform: clausesOpen ? "rotate(180deg)" : "none", transition: "transform 0.25s ease" }}
               />
+            </span>
+            <span className="mt-3 flex items-baseline justify-between">
+              <span className="num text-[19px] font-extrabold" style={{ color: "var(--primary)" }}>
+                {faNum(readCount)}
+              </span>
+              <span className="num t-caption" style={{ color: "var(--muted-foreground)" }}>
+                از {faNum(totalBands)} بند
+              </span>
+            </span>
+            <span className="mt-2 block h-2 overflow-hidden rounded-full" style={{ background: "var(--muted)", border: "1px solid var(--border)" }} aria-hidden>
+              <span className="barfill block h-full rounded-full" style={{ width: `${readPct}%`, background: "linear-gradient(90deg, var(--primary), var(--gold))", boxShadow: "0 0 10px var(--glow1)" }} />
+            </span>
+          </button>
+
+          {clausesOpen && (
+            <div id="clauses-panel" className="fade-in border-t px-3.5 pb-3.5 pt-3" style={{ borderColor: "var(--border)" }}>
+              <div className="flex items-center justify-between">
+                <b className="text-[11.5px] font-extrabold" style={{ color: "var(--primary)" }}>
+                  جزئیات پیشرفت مطالعه بندها
+                </b>
+                <button
+                  onClick={() => setClausesOpen(false)}
+                  className="press flex items-center gap-1 t-meta"
+                  style={{ color: "var(--muted-foreground)" }}
+                  aria-label="بستن جزئیات پیشرفت مطالعه بندها"
+                >
+                  بستن
+                  <X size={13} aria-hidden />
+                </button>
+              </div>
+              <p className="num t-caption mt-1.5 leading-5" style={{ color: "var(--foreground)" }}>
+                شما تاکنون <b style={{ color: "var(--primary)" }}>{faNum(readCount)} بند</b> از مجموع {faNum(totalBands)} بند را
+                مطالعه کرده‌اید ({faNum(Math.max(0, totalBands - readCount))} بند باقی‌مانده).
+              </p>
+              {bandProgress.length ? (
+                <div className="mt-2.5 space-y-2.5">
+                  {bandProgress.map((r) => (
+                    <div key={r.mabhas} className="space-y-1">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="min-w-0 truncate text-[10.5px] font-bold" style={{ color: "var(--foreground)" }} title={mabhasTitle(r.mabhas)}>
+                          مبحث {faNum(r.mabhas)} — {mabhasTitle(r.mabhas)}
+                        </span>
+                        <span className="num shrink-0 text-[10.5px] font-extrabold" style={{ color: "var(--primary)" }}>
+                          ٪{pctLabel(r.pct)}
+                        </span>
+                      </div>
+                      <div className="h-1.5 overflow-hidden rounded-full" style={{ background: "var(--muted)" }} aria-hidden>
+                        <div className="barfill h-full rounded-full" style={{ width: `${Math.max(r.pct > 0 ? 1.5 : 0, r.pct)}%`, background: "linear-gradient(90deg, var(--primary), var(--gold))" }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="t-caption mt-2.5 leading-5" style={{ color: "var(--muted-foreground)" }}>
+                  هنوز بندی مطالعه نشده است — یک مبحث را باز کنید و با زدن تیک کنار هر بند، پیشرفت شما همین‌جا ثبت می‌شود.
+                </p>
+              )}
             </div>
-          </div>
-          <b className="num shrink-0 text-[15px] font-extrabold" style={{ color: "var(--primary)" }}>
-            {faNum(touchedMabhas)} از {faNum(mabhasIndex.length)}
-          </b>
+          )}
         </div>
       </div>
 
-      {/* درخت دسته‌بندی مباحث — قلب نسخهٔ تأییدشده (آکاردئون ۶ دسته با حلقهٔ تسلط) */}
-      <SectionHeader title="دسته‌بندی موضوعی" action="جلد به جلد" onAction={() => setView({ kind: "regulations" })} />
-      <section className="px-4" aria-label="دسته‌بندی موضوعی مباحث">
-        <MabhasGroups
-          mastery={mastery}
-          hasText={(m) => mabhasRegs.includes(m)}
-          onOpen={(m) => setView({ kind: "regulation-reader", mabhas: m })}
-        />
+      {/* فهرست کامل کتاب‌های مقررات (بند ۵) — ابتدا ۶ کتاب در کنار هم، اسکرول افقی + «مشاهده همه» */}
+      <SectionHeader title="کتاب‌های مقررات ملی ساختمان" action="مشاهده همه" onAction={() => setView({ kind: "regulations" })} />
+      <section aria-label="قفسهٔ کتاب‌های مقررات ملی ساختمان">
+        <div className="rail-scroll no-scrollbar rail-fade px-4" style={{ gap: 4 }} role="group" aria-label="کتاب‌های مقررات — اسکرول افقی">
+          {libraryBooks.map((b) => (
+            <div className="rail-item" key={b.mabhas}>
+              <MabhasCover
+                mabhas={b.mabhas}
+                variant="mini"
+                title={mabhasTitle(b.mabhas)}
+                className="mx-auto"
+                onClick={() => setView({ kind: "regulation-reader", mabhas: b.mabhas })}
+                ariaLabel={`باز کردن مبحث ${faNum(b.mabhas)} — ${mabhasTitle(b.mabhas)}`}
+              />
+            </div>
+          ))}
+          {/* مشاهده همه — کل مباحث (۲۴) */}
+          <div className="rail-item flex items-center">
+            <button
+              onClick={() => setView({ kind: "regulations" })}
+              className="press flex h-[80px] w-[56px] flex-col items-center justify-center gap-1 rounded-lg border"
+              style={{ background: "var(--surface)", borderColor: "var(--border)" }}
+              aria-label={`مشاهده همهٔ ${faNum(libraryBooks.length)} مبحث`}
+            >
+              <LibraryBig size={16} style={{ color: "var(--primary)" }} />
+              <span className="num text-[9px] font-bold" style={{ color: "var(--muted-foreground)" }}>
+                همه ({faNum(libraryBooks.length)})
+              </span>
+            </button>
+          </div>
+        </div>
       </section>
 
       {/* مباحث اخیر — بازگشت یک‌ضربه‌ای */}
@@ -378,7 +315,7 @@ export default function Study({
                   ariaLabel={`بازگشت به ${r.kind === "lesson" ? "درسنامه" : "متن بندهای"} مبحث ${faNum(r.mabhas)}`}
                 />
                 <p
-                  className="mt-1.5 w-[78px] truncate text-[10px] font-bold leading-4"
+                  className="mx-auto mt-1.5 w-[56px] truncate text-center text-[9.5px] font-bold leading-4"
                   style={{ color: "var(--foreground)" }}
                   title={mabhasTitle(r.mabhas)}
                 >
@@ -391,47 +328,48 @@ export default function Study({
         </>
       )}
 
-      {/* کتاب‌های تخصصی — قفسهٔ دوم کتابخانه */}
-      <SectionHeader
-        title="کتاب‌های تخصصی"
-        action="همه"
-        onAction={() => setView({ kind: "special-books" })}
-      />
-      <SnapRail ariaLabel="کتاب‌های تخصصی — مرور افقی دوطرفه" arrows>
-        {SPECIAL_BOOKS.map((b) => (
-          <div className="rail-item" key={b.id}>
-            <BookCover
-              book={b}
-              variant="mini"
-              onClick={() => setView({ kind: "special-book", bookId: b.id })}
-              ariaLabel={b.title}
-            />
-            <p
-              className="mt-1.5 line-clamp-2 w-[78px] text-[10px] font-bold leading-4"
-              style={{ color: "var(--foreground)" }}
-              title={b.title}
-            >
-              {b.title}
-            </p>
-          </div>
-        ))}
-        {/* end-cap — keep browsing */}
-        <div className="rail-item flex items-center">
-          <button
-            onClick={() => setView({ kind: "special-books" })}
-            className="press flex h-[104px] w-[78px] flex-col items-center justify-center gap-1.5 rounded-2xl border"
-            style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-            aria-label="مشاهده همه کتاب‌های تخصصی"
-          >
-            <LibraryBig size={17} style={{ color: "var(--primary)" }} />
-            <span className="num text-[10px] font-bold" style={{ color: "var(--muted-foreground)" }}>
-              همه
-            </span>
-          </button>
+      {/* کتاب‌های تخصصی (بند ۶) — لیست ردیفی مثل HTML مرجع + «مشاهده همه» برای لیست کامل */}
+      <SectionHeader title="کتاب‌های تخصصی" />
+      <section className="px-4" aria-label="فهرست کتاب‌های تخصصی">
+        <div className="space-y-2">
+          {(specialAll ? SPECIAL_BOOKS : SPECIAL_BOOKS.slice(0, SPECIAL_PREVIEW)).map((b, i) => {
+            const accent = SPECIAL_ACCENTS[i % SPECIAL_ACCENTS.length];
+            return (
+              <button
+                key={b.id}
+                onClick={() => setView({ kind: "special-book", bookId: b.id })}
+                className="press gcard flex w-full items-center justify-between gap-3 rounded-2xl p-3.5 text-right"
+                aria-label={`باز کردن ${b.title}`}
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[12.5px] font-extrabold leading-5" style={{ color: "var(--foreground)" }}>
+                    {b.title}
+                  </span>
+                  <span className="t-meta mt-1 block" style={{ color: "var(--muted-foreground)" }}>
+                    {b.meta ?? "کتاب مرجع تخصصی"}
+                  </span>
+                </span>
+                <span className="num shrink-0 rounded-lg px-2.5 py-1 text-[10px] font-bold" style={{ background: `${accent}22`, color: accent }}>
+                  {b.code}
+                </span>
+              </button>
+            );
+          })}
         </div>
-      </SnapRail>
+        {SPECIAL_BOOKS.length > SPECIAL_PREVIEW && (
+          <button
+            onClick={() => setSpecialAll((v) => !v)}
+            aria-expanded={specialAll}
+            className="press mt-2.5 flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-2xl text-[11.5px] font-bold"
+            style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--primary)" }}
+          >
+            {specialAll ? "نمایش خلاصه" : `مشاهده همه (${faNum(SPECIAL_BOOKS.length)})`}
+            <ChevronDown size={14} aria-hidden style={{ transform: specialAll ? "rotate(180deg)" : "none", transition: "transform 0.25s ease" }} />
+          </button>
+        )}
+      </section>
 
-      {/* پیشرفت بندها — editorial visualization (§16) */}
+      {/* پیشرفت کتابخانه (بند ۴ — حفظ شد) — از مجموع کل بندهای موجود */}
       <section className="mt-7 px-4" aria-label="پیشرفت مطالعه">
         <div className="construction mb-4" />
         <Eyebrow>پیشرفت کتابخانه</Eyebrow>
@@ -439,7 +377,7 @@ export default function Study({
           <ProgressRing pct={readPct} size={84} strokeWidth={8} label="بندها" />
           <div className="min-w-0 flex-1">
             <p className="num text-[13px] font-bold" style={{ color: "var(--foreground)" }}>
-              {faNum(new Set(studiedBands).size)} بند از {faNum(bootstrap?.stats.regulationBandTexts ?? 0)} بند موجود
+              {faNum(readCount)} بند از {faNum(totalBands)} بند موجود
             </p>
             <p className="t-caption mt-1 leading-5" style={{ color: "var(--muted-foreground)" }}>
               با علامت‌گذاری هر بند در حالت مطالعه، پیشرفت اینجا ثبت می‌شود.
@@ -782,7 +720,8 @@ function RegulationReader({
                   </div>
                   <button
                     onClick={() => {
-                      toggleStudiedBand(b.id);
+                      // مبحث هم ثبت می‌شود — پایهٔ پیشرفت مبحثی کارت «مطالعه بندها» کتابخانه (V3.2.0)
+                      toggleStudiedBand(b.id, mabhas);
                       if (!studied) setLastStudy({ mabhas, bandId: b.id, kind: "regulation", at: Date.now() });
                     }}
                     aria-pressed={studied}

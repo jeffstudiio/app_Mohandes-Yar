@@ -71,6 +71,9 @@ type MhyState = {
   /** epoch نشست‌های مطالعه (هر ثبت فقط وقتی از نشست قبلی ≥۱۰ دقیقه گذشته باشد، سقف ۵۰۰) —
       دادهٔ واقعی نمودار «مطالعه» در شیت فعالیت هفته/ماه */
   studyLog: number[];
+  /** نگاشت مبحث ← بندهای مطالعه‌شده (V3.2.0) — پایهٔ پیشرفت مبحثیِ کارت «مطالعه بندها» کتابخانه؛
+   *  مکمل studiedBands (فهرست سراسری idها) — در لحظهٔ تیک بند، مبحث هم ثبت می‌شود */
+  studiedBandsByMabhas: Record<number, number[]>;
 
   setTheme: (t: "light" | "dark" | "system") => void;
   completeOnboarding: (p: Partial<Profile>) => void;
@@ -81,7 +84,7 @@ type MhyState = {
   addAttempt: (a: ExamAttempt) => void;
   setLastStudy: (p: StudyPosition) => void;
   requestBandJump: (j: { mabhas: number; band: string | null } | null) => void;
-  toggleStudiedBand: (bandId: number) => void;
+  toggleStudiedBand: (bandId: number, mabhas?: number) => void;
   markSessionSeen: (s: string) => void;
   reportQuestion: (qid: number) => void;
   activateLicense: (token: string) => void;
@@ -123,6 +126,7 @@ export const useMhy = create<MhyState>()(
       pendingBandJump: null,
       recentStudies: [],
       studyLog: [],
+      studiedBandsByMabhas: {},
 
       setTheme: (t) => set({ theme: t }),
       completeOnboarding: (p) => set((st) => ({ profile: { ...st.profile, ...p, onboarded: true } })),
@@ -157,12 +161,23 @@ export const useMhy = create<MhyState>()(
           };
         }),
       requestBandJump: (j) => set({ pendingBandJump: j }),
-      toggleStudiedBand: (bandId) =>
-        set((st) => ({
-          studiedBands: st.studiedBands.includes(bandId)
+      toggleStudiedBand: (bandId, mabhas) =>
+        set((st) => {
+          const on = st.studiedBands.includes(bandId);
+          const studiedBands = on
             ? st.studiedBands.filter((x) => x !== bandId)
-            : [bandId, ...st.studiedBands],
-        })),
+            : [bandId, ...st.studiedBands];
+          // ثبت مبحثی (V3.2.0) — فقط وقتی مبحث شناخته است؛ دادهٔ قدیم بدون مبحث همچنان در studiedBands می‌ماند
+          let studiedBandsByMabhas = st.studiedBandsByMabhas ?? {};
+          if (mabhas != null) {
+            const cur = studiedBandsByMabhas[mabhas] ?? [];
+            studiedBandsByMabhas = {
+              ...studiedBandsByMabhas,
+              [mabhas]: on ? cur.filter((x) => x !== bandId) : [...new Set([bandId, ...cur])],
+            };
+          }
+          return { studiedBands, studiedBandsByMabhas };
+        }),
       markSessionSeen: (s) =>
         set((st) => ({
           officialSessionsSeen: st.officialSessionsSeen.includes(s) ? st.officialSessionsSeen : [...st.officialSessionsSeen, s],
@@ -186,11 +201,12 @@ export const useMhy = create<MhyState>()(
           reported: [],
           wrongCounts: {},
           studyLog: [],
+          studiedBandsByMabhas: {},
         })),
     }),
     {
       name: "mhy-v2-state",
-      version: 2,
+      version: 3,
       // ── v0 → v1 migration: scalar competency → multi-select competencies (§9.3/§32.6) ──
       migrate: (persisted, version) => {
         const p = (persisted ?? {}) as Record<string, unknown>;
@@ -221,6 +237,10 @@ export const useMhy = create<MhyState>()(
           // v1 → v2: exam autosave draft (شکاف ۲ — بازیابی آزمون ناتمام)
           if (p.examDraft === undefined) p.examDraft = null;
           if (p.wrongCounts === undefined) p.wrongCounts = {};
+        }
+        if (version < 3) {
+          // v2 → v3: نگاشت مبحث بندهای مطالعه‌شده (کارت «مطالعه بندها» کتابخانه)
+          if (p.studiedBandsByMabhas === undefined) p.studiedBandsByMabhas = {};
         }
         return p as MhyState;
       },
@@ -253,6 +273,9 @@ export const MABHAS_TITLES: Record<number, string> = {
   21: "پدافند غیرعامل",
   22: "مراقبت و نگهداری از ساختمان‌ها",
   23: "مقررات ترافیکی ساختمان‌ها",
+  /** مبحث ۲۴ «انطباق شهری ساختمان» — اولین ویرایش، ابلاغ رسمی وزارت راه و شهرسازی (۱۴۰۴).
+   *  متن کاملش هنوز در دیتابیس نیست؛ در کتابخانه با وضعیت «در انتظار متن کامل» دیده می‌شود. */
+  24: "انطباق شهری ساختمان",
 };
 
 /** Official edition (ویرایش) of each مبحث مقررات ملی ساختمان — user-provided authoritative list. */
@@ -280,6 +303,7 @@ export const MABHAS_EDITIONS: Record<number, number> = {
   21: 1395,
   22: 1392,
   23: 1401,
+  24: 1404,
 };
 
 export const mabhasTitle = (m: number | null | undefined) =>
@@ -297,6 +321,8 @@ export const mabhasEdition = (m: number | null | undefined): string | null => {
 export type SpecialBook = {
   id: string;
   title: string;
+  /** برچسب کوتاه پیل کنار هر ردیف — مثل طراحی HTML تأییدشده (۲۸۰۰، نشریه ۵۵، ...) */
+  code: string;
   meta: string | null;
   desc: string;
   cover: string;
@@ -306,6 +332,7 @@ export const SPECIAL_BOOKS: SpecialBook[] = [
   {
     id: "std2800",
     title: "آیین‌نامه طراحی ساختمان‌ها در برابر زلزله استاندارد ۲۸۰۰",
+    code: "۲۸۰۰",
     meta: "مختص رشته عمران · ویرایش پنجم",
     desc: "مرجع طراحی لرزه‌ای ساختمان‌ها و از منابع کلیدی درس محاسبات آزمون‌های ورود به حرفه رشته عمران.",
     cover: "/special-books/book-01.webp",
@@ -313,6 +340,7 @@ export const SPECIAL_BOOKS: SpecialBook[] = [
   {
     id: "structural-calc-guide",
     title: "پیش‌نویس راهنمای محاسبات و طراحی سازه‌ای",
+    code: "راهنمای سازه",
     meta: "پیش‌نویس راهنما · ۱۴۰۴",
     desc: "راهنمای گام‌به‌گام محاسبات و طراحی سازه‌ای بر پایه استاندارد ۲۸۰۰ و مبحث نهم — نامنظمی‌ها، نیروی قائم، خرپشته و کنترل‌های طراحی.",
     cover: "/special-books/book-08.webp",
@@ -320,6 +348,7 @@ export const SPECIAL_BOOKS: SpecialBook[] = [
   {
     id: "damper-guide",
     title: "پیش‌نویس راهنمای طراحی میراگرها و جداگرهای لرزه‌ای",
+    code: "میراگر",
     meta: "پیش‌نویس راهنما · ۱۴۰۴",
     desc: "طراحی سیستم‌های کنترل لرزه‌ای: میراگرهای تسلیمی، اصطکاکی و سیال ویسکوز، جداگرهای لرزه‌ای و مراحل تحلیل و پذیرش.",
     cover: "/special-books/book-09.webp",
@@ -327,6 +356,7 @@ export const SPECIAL_BOOKS: SpecialBook[] = [
   {
     id: "ethics",
     title: "اصول اخلاق حرفه‌ای و نظامنامه رفتار حرفه‌ای اخلاقی در مهندسی ساختمان",
+    code: "اخلاق حرفه‌ای",
     meta: null,
     desc: "مبانی و موازین رفتار حرفه‌ای مهندسان؛ منبع مطالعاتی اخلاق حرفه‌ای در آزمون‌های ورود به حرفه.",
     cover: "/special-books/book-02.webp",
@@ -334,6 +364,7 @@ export const SPECIAL_BOOKS: SpecialBook[] = [
   {
     id: "accessibility",
     title: "ضوابط و مقررات شهرسازی و معماری برای افراد دارای معلولیت",
+    code: "بدون مانع",
     meta: null,
     desc: "ضوابط طراحی بدون مانع در شهرسازی و معماری؛ موضوع پرتکرار در آزمون‌های نظارت و طراحی معماری.",
     cover: "/special-books/book-03.webp",
@@ -341,6 +372,7 @@ export const SPECIAL_BOOKS: SpecialBook[] = [
   {
     id: "masonry-wall",
     title: "دستورالعمل طراحی و اجرای دیوارهای بنایی محوطه",
+    code: "دیوار بنایی",
     meta: "ویرایش سوم · پاییز ۱۴۰۴",
     desc: "دستورالعمل اجرایی طراحی، اجرا و کنترل کیفیت دیوارهای بنایی محوطه در پروژه‌های ساختمانی.",
     cover: "/special-books/book-04.webp",
@@ -348,6 +380,7 @@ export const SPECIAL_BOOKS: SpecialBook[] = [
   {
     id: "n55-guide",
     title: "راهنمای جامع و سریع نشریه ۵۵",
+    code: "نشریه ۵۵",
     meta: null,
     desc: "جمع‌بندی کاربردی ضوابط نشریه ۵۵ برای مرور سریع و منظم پیش از آزمون.",
     cover: "/special-books/book-05.webp",
@@ -355,6 +388,7 @@ export const SPECIAL_BOOKS: SpecialBook[] = [
   {
     id: "welding",
     title: "خلاصه راهنمای جوش و اتصالات جوشی در ساختمان‌های فولادی",
+    code: "جوش و اتصالات",
     meta: "ویژه آزمون‌های نظام مهندسی",
     desc: "موضوعات پرتکرار جوش و اتصالات جوشی ساختمان‌های فولادی، خلاصه‌شده برای آمادگی آزمون.",
     cover: "/special-books/book-06.webp",
@@ -362,6 +396,7 @@ export const SPECIAL_BOOKS: SpecialBook[] = [
   {
     id: "nezam-law",
     title: "قانون نظام مهندسی و کنترل ساختمان و آیین‌نامه‌های اجرایی آن",
+    code: "قانون نظام مهندسی",
     meta: null,
     desc: "متن قانون، مقررات انتظامی و آیین‌نامه‌های اجرایی نظام مهندسی و کنترل ساختمان.",
     cover: "/special-books/book-07.webp",
