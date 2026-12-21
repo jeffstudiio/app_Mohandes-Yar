@@ -1,0 +1,948 @@
+"use client";
+
+/* ═══ Mabhas2Reader — کتابِ ساختاریافتهٔ مبحث ۲ «نظامات اداری» (V3.3.0) ═══
+ * دقیقاً طبق فایل ساختار کاربر: ۶ فصل (۲-۱…۲-۶) ← ۲۴ بخش ← بند ← تبصره + ۳ پیوست مرجع.
+ * قابلیت‌ها (بند ۲ فایل ساختار):
+ *  ۱) نوار مسیر (Breadcrumb) زنده در بالای صفحه: مبحث ۲ ← فصل … ← بخش … ← بند …
+ *  ۲) شماره‌گذاری ثابت و رسمی کتاب — هیچ فصل/بخش/پیوستی حذف یا تغییر شماره نمی‌شود
+ *  ۳) جعبه‌های بصری متمایز: تبصره (نوار کناری آبی)، تعاریف کلیدی (برجسته + خط‌کشی)،
+ *     نکته آزمونی/پرتکرار (برچسب طلایی کنار کد بند) — بدون تغییر متن اصلی کتاب
+ *  ۴) دکمهٔ ثابت «جداول مرجع» در بالای صفحه → پیوست‌های ۱ تا ۳ به‌صورت بازشو
+ *  ۵) پرش مستقیم از تست به بند (jumpBand) و دکمهٔ «تست‌های مرتبط» زیر هر بند
+ */
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { MhyQuestion } from "@/lib/mhy/content-core";
+import { api } from "@/lib/mhy/api";
+import { useMhy, mabhasTitle } from "@/lib/mhy/store";
+import { faNum } from "@/lib/mhy/engines";
+import { LoadingBlock, EmptyState, SearchField, Eyebrow, ProgressBar, CheckBadge, MabhasCover, BidiText } from "./ui";
+import {
+  BookMarked,
+  X,
+  ChevronLeft,
+  CheckCircle2,
+  CheckCheck,
+  Table2,
+  Lightbulb,
+  PenLine,
+  Bookmark,
+} from "lucide-react";
+
+type M2Note = { type: string; code?: string; text: string };
+type M2Clause = {
+  id: number;
+  code: string;
+  title: string;
+  text: string;
+  kind?: "definition";
+  notes: M2Note[];
+  isHighYield?: boolean;
+  examTip?: string;
+  bandRefs?: string[];
+  relatedTableId?: string;
+  page?: number;
+  sourceMateria?: string;
+};
+type M2Section = { id: string; code: string; title: string; clauses: M2Clause[] };
+type M2Chapter = { id: string; code: string; title: string; sections: M2Section[] };
+type M2Appendix =
+  | { id: string; code: string; title: string; type: "table"; columns: string[]; rows: string[][]; footnote?: string }
+  | { id: string; code: string; title: string; type: "forms"; groups: { title: string; items: { label: string; note?: string }[] }[]; footnote?: string };
+type Mabhas2Book = {
+  num: number;
+  code: string;
+  title: string;
+  edition: string;
+  source: string;
+  chapters: M2Chapter[];
+  appendices: M2Appendix[];
+};
+
+const toEn = (s: string) => s.replace(/[۰-۹٠-٩]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d) % 10));
+
+export default function Mabhas2Reader({
+  jumpBand,
+  onBack,
+  hasLesson,
+  onOpenLesson,
+}: {
+  mabhas: number;
+  jumpBand?: string;
+  onBack: () => void;
+  hasLesson: boolean;
+  onOpenLesson: () => void;
+}) {
+  const [book, setBook] = useState<Mabhas2Book | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [tocOpen, setTocOpen] = useState(false);
+  const [tablesOpen, setTablesOpen] = useState(false);
+  const [relatedOpen, setRelatedOpen] = useState<number | null>(null);
+  const [flashId, setFlashId] = useState<number | null>(null);
+  const [loc, setLoc] = useState<{ ch?: M2Chapter; sec?: M2Section; clause?: M2Clause }>({});
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const { studiedBands, toggleStudiedBand, setLastStudy } = useMhy();
+  const [m2Questions, setM2Questions] = useState<MhyQuestion[]>([]);
+
+  useEffect(() => {
+    const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+    fetch(`${BASE}/data/mabhas2-structure.json`, { cache: "force-cache" })
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((j) => setBook(j))
+      .catch(() => setError("ساختار مبحث ۲ بارگذاری نشد."));
+    setLastStudy({ mabhas: 2, bandId: null, kind: "regulation", at: Date.now() });
+  }, [setLastStudy]);
+
+  // تست‌های مرتبط — داده‌محور از ارجاع بندها در کارت منبع سؤالات (بدون جعل)
+  useEffect(() => {
+    api.questions({ mabhas: 2, limit: 100 })
+      .then((j) => setM2Questions(j.items ?? []))
+      .catch(() => setM2Questions([]));
+  }, []);
+
+  const chapters = book?.chapters ?? [];
+  const allClauses = useMemo(() => chapters.flatMap((c) => c.sections.flatMap((s) => s.clauses)), [chapters]);
+  const appendices = book?.appendices ?? [];
+
+  /** نقشهٔ بند ← سؤالات مرتبط (مطابقت کد بند کتاب با citation.band سؤال) */
+  const relatedMap = useMemo(() => {
+    const map = new Map<number, MhyQuestion[]>();
+    for (const q of m2Questions) {
+      const band = toEn((q.citation?.band ?? "").trim());
+      if (!band) continue;
+      for (const c of allClauses) {
+        const refs = (c.bandRefs ?? []).map(toEn);
+        if (refs.includes(band) || toEn(c.code) === band) {
+          map.set(c.id, [...(map.get(c.id) ?? []), q]);
+        }
+      }
+    }
+    return map;
+  }, [m2Questions, allClauses]);
+
+  const total = allClauses.length;
+  const studiedInBook = useMemo(() => allClauses.filter((c) => studiedBands.includes(c.id)).length, [allClauses, studiedBands]);
+  const pct = total ? Math.round((studiedInBook / total) * 100) : 0;
+
+  const filterClause = (c: M2Clause, q: string) => {
+    const t = q.trim();
+    if (!t) return true;
+    const en = toEn(t);
+    if (toEn(c.code).includes(en)) return true;
+    if (c.title.includes(t)) return true;
+    if (c.text.includes(t)) return true;
+    return c.notes.some((n) => n.text.includes(t) || (n.code ?? "").includes(t));
+  };
+  const filteredFlat = useMemo(() => {
+    if (!query.trim()) return null;
+    const out: { sec: M2Section; ch: M2Chapter; clause: M2Clause }[] = [];
+    for (const ch of chapters)
+      for (const sec of ch.sections)
+        for (const c of sec.clauses)
+          if (filterClause(c, query)) out.push({ ch, sec, clause: c });
+    return out;
+  }, [query, chapters]);
+
+  // پرش ارجاع از رانر سؤال («مشاهده بند دقیق در مبحث ۲») — کد بند یا ارجاع بند
+  useEffect(() => {
+    if (!book || !jumpBand) return;
+    const jb = toEn(jumpBand);
+    const target =
+      allClauses.find((c) => toEn(c.code) === jb) ?? allClauses.find((c) => (c.bandRefs ?? []).map(toEn).includes(jb));
+    if (!target) return;
+    const t1 = setTimeout(() => {
+      document.getElementById(`band-${target.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setFlashId(target.id);
+      const t2 = setTimeout(() => setFlashId(null), 2400);
+      return () => clearTimeout(t2);
+    }, 220);
+    return () => clearTimeout(t1);
+  }, [book, jumpBand, allClauses]);
+
+  const jumpTo = (id: string, close?: () => void) => {
+    close?.();
+    const t = setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      clearTimeout(t);
+    }, 60);
+  };
+
+  // نوار مسیر زنده — آخرین بند پدیدار در زیر هدر چسبان
+  useEffect(() => {
+    if (!book) return;
+    const el = scrollRef.current;
+    if (!el) return;
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const nodes = el.querySelectorAll<HTMLElement>("[data-clause-loc]");
+        let cur: { ch?: M2Chapter; sec?: M2Section; clause?: M2Clause } = {};
+        for (const n of Array.from(nodes)) {
+          if (n.getBoundingClientRect().top <= 150) {
+            cur = JSON.parse(n.dataset.clauseLoc || "{}") as { ch?: M2Chapter; sec?: M2Section; clause?: M2Clause };
+          } else break;
+        }
+        setLoc((p) => (p.clause?.id === cur.clause?.id && p.sec?.code === cur.sec?.code ? p : cur));
+      });
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [book, query]);
+
+  if (error) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col screen-in">
+        <SubHeader onBack={onBack} />
+        <div className="phone-scroll min-h-0 flex-1 overflow-y-auto">
+          <MabhasCover mabhas={2} variant="hero" className="mx-5 mt-2" title={mabhasTitle(2)} meta="ویرایش ۱۳۸۴" />
+          <EmptyState icon={BookMarked} title="ساختار کتاب بارگذاری نشد" desc="اتصال را بررسی کنید و صفحه را مجدد باز کنید." />
+        </div>
+      </div>
+    );
+  }
+  if (!book) return <LoadingBlock label="بارگذاری کتاب…" />;
+
+  const crumbs = (
+    <>
+      {loc.ch && (
+        <button onClick={() => jumpTo(`m2-ch-${loc.ch!.code}`)} className="num hover:opacity-80 shrink-0 whitespace-nowrap" aria-label={`پرش به فصل ${faNum(loc.ch!.code)}`}>
+          فصل {faNum(loc.ch!.code)}
+        </button>
+      )}
+      {loc.sec && (
+        <>
+          <span aria-hidden className="shrink-0"> ← </span>
+          <button onClick={() => jumpTo(`m2-sec-${loc.sec!.code}`)} className="num hover:opacity-80 shrink-0 whitespace-nowrap" aria-label={`پرش به بخش ${faNum(loc.sec!.code)}`}>
+            بخش {faNum(loc.sec!.code)}
+          </button>
+        </>
+      )}
+      {loc.clause && (
+        <>
+          <span aria-hidden className="shrink-0"> ← </span>
+          <button onClick={() => jumpTo(`band-${loc.clause!.id}`)} className="num hover:opacity-80 shrink-0 whitespace-nowrap" aria-label={`پرش به بند ${faNum(loc.clause!.code)}`}>
+            بند {faNum(loc.clause!.code)}
+          </button>
+        </>
+      )}
+    </>
+  );
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col screen-in">
+      {/* reader top bar — همان کالبدشناسی خوانندهٔ مباحث + دکمهٔ ثابت «جداول مرجع» */}
+      <div className="flex items-center gap-1.5 border-b px-3 pb-2.5 pt-4" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
+        <button onClick={onBack} aria-label="بازگشت" className="press flex h-11 w-11 items-center justify-center rounded-xl" style={{ color: "var(--muted-foreground)" }}>
+          <ChevronLeft size={20} style={{ transform: "rotate(180deg)" }} />
+        </button>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-[14px] font-extrabold" style={{ color: "var(--foreground)", direction: "rtl" }}>
+            مبحث {faNum(2)} — نظامات اداری
+          </h1>
+          <p className="num t-meta" style={{ color: "var(--muted-foreground)" }}>
+            مبحث {faNum(2)} · {faNum(chapters.length)} فصل · {faNum(chapters.reduce((a, c) => a + c.sections.length, 0))} بخش · {faNum(total)} بند · ٪{faNum(pct)} مطالعه‌شده
+          </p>
+        </div>
+        <button
+          onClick={() => setTablesOpen(true)}
+          aria-label="جداول مرجع"
+          className="press flex h-10 w-10 items-center justify-center rounded-xl"
+          style={{ color: "var(--primary)", background: "var(--primary-soft)" }}
+        >
+          <Table2 size={18} />
+        </button>
+        <button onClick={() => setTocOpen(true)} aria-label="فهرست کتاب" className="press flex h-10 w-10 items-center justify-center rounded-xl" style={{ color: "var(--primary)", background: "var(--primary-soft)" }}>
+          <BookMarked size={18} />
+        </button>
+        <button
+          onClick={() => {
+            setSearchOpen((v) => {
+              // بستن جست‌وجو = بازگشت به جریان پیوستهٔ کتاب — عبارت فیلتر پاک می‌شود
+              if (v) setQuery("");
+              return !v;
+            });
+          }}
+          aria-label="جستجو در بندها"
+          aria-expanded={searchOpen}
+          className="press flex h-10 w-10 items-center justify-center rounded-xl"
+          style={{ color: "var(--muted-foreground)" }}
+        >
+          {searchOpen ? <X size={18} /> : <SearchGlyph />}
+        </button>
+      </div>
+
+      {/* نوار مسیر (Breadcrumb) — کاربر همیشه می‌بیند دقیقاً کجای کتاب است */}
+      <div
+        className="flex items-center gap-1 overflow-x-auto whitespace-nowrap border-b px-4 py-1.5 no-scrollbar"
+        style={{ borderColor: "var(--border)", background: "var(--card)" }}
+        aria-label="نوار مسیر کتاب"
+      >
+        <span className="num text-[10.5px] font-extrabold shrink-0 whitespace-nowrap" style={{ color: "var(--primary)" }}>
+          مبحث {faNum(2)}
+        </span>
+        {loc.ch ? crumbs : (
+          <span className="t-meta" style={{ color: "var(--muted-foreground)" }}>
+            {" ← فهرست کتاب"}
+          </span>
+        )}
+      </div>
+
+      <div className="px-4 pt-2.5">
+        <ProgressBar pct={pct} height={4} gradient />
+      </div>
+
+      {searchOpen && (
+        <div className="fade-in px-4 pt-2.5">
+          <SearchField value={query} onChange={setQuery} placeholder="جستجو در کد، عنوان، متن و تبصرهٔ بندها…" ariaLabel="جستجو در بندهای مبحث ۲" autoFocus />
+        </div>
+      )}
+
+      {/* سطح مطالعه — خودِ کتاب: جلد، فهرست، فصل‌ها، بخش‌ها، بندها */}
+      <div ref={scrollRef} className="phone-scroll min-h-0 flex-1 overflow-y-auto px-5 py-4">
+        <div className="mx-auto max-w-[560px]">
+          <MabhasCover
+            mabhas={2}
+            variant="banner"
+            className="mb-4"
+            title={mabhasTitle(2)}
+            meta={`${faNum(chapters.length)} فصل · ${faNum(total)} بند · ٪${faNum(pct)} مطالعه‌شده`}
+            progress={pct}
+          />
+          <p className="t-caption mb-4 text-center leading-5" style={{ color: "var(--muted-foreground)" }}>
+            {book.edition}
+          </p>
+
+          {/* فهرست کتاب — هر ردیف به جای خودش پرش می‌کند */}
+          {!query.trim() && (
+            <section aria-label="فهرست کتاب" className="mb-6">
+              <div className="construction mb-3" />
+              <div className="mb-2 flex items-baseline justify-between">
+                <Eyebrow tone="accent">فهرست کتاب</Eyebrow>
+                <span className="t-meta" style={{ color: "var(--muted-foreground)" }}>
+                  مطالعه پیوسته: از پایین ادامه دهید
+                </span>
+              </div>
+              <div className="divide-y rounded-2xl border" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
+                {chapters.map((ch, ci) => (
+                  <div key={ch.code} className="py-1">
+                    <button
+                      onClick={() => jumpTo(`m2-ch-${ch.code}`)}
+                      className="press flex min-h-[50px] w-full items-center gap-3 px-3.5 py-2.5 text-right"
+                      aria-label={`پرش به فصل ${faNum(ch.code)} — ${ch.title}`}
+                    >
+                      <span className="num flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[10px] font-extrabold" style={{ background: "var(--primary-soft)", color: "var(--primary)" }}>
+                        {faNum(ch.code)}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[13px] font-bold" style={{ color: "var(--foreground)" }}>
+                          فصل {faNum(ch.code)} — {ch.title}
+                        </span>
+                        <span className="num t-meta" style={{ color: "var(--muted-foreground)" }}>
+                          {faNum(ch.sections.length)} بخش · {faNum(ch.sections.reduce((a, s) => a + s.clauses.length, 0))} بند
+                        </span>
+                      </span>
+                      <ChevronLeft size={15} style={{ color: "var(--muted-foreground)", flexShrink: 0 }} />
+                    </button>
+                    {/* بخش‌های فصل — مطابق فهرست رسمی، بدون تغییر شماره */}
+                    <div className="mt-1 divide-y" style={{ borderColor: "var(--border)" }}>
+                      {ch.sections.map((sec) => {
+                        const secStudied = sec.clauses.filter((c) => studiedBands.includes(c.id)).length;
+                        return (
+                          <button
+                            key={sec.code}
+                            onClick={() => jumpTo(`m2-sec-${sec.code}`)}
+                            className="press flex min-h-[42px] w-full items-center gap-2.5 py-2 pl-3 pr-12 text-right"
+                            aria-label={`پرش به بخش ${faNum(sec.code)}`}
+                          >
+                            <span className="num min-w-0 shrink-0 text-[11px] font-extrabold" style={{ color: "var(--primary)" }}>
+                              {faNum(sec.code)}
+                            </span>
+                            <span className="t-caption min-w-0 flex-1 truncate" style={{ color: "var(--muted-foreground)" }}>
+                              {sec.title}
+                            </span>
+                            {secStudied > 0 && (
+                              <span className="num shrink-0 text-[9.5px] font-bold" style={{ color: "var(--success)" }}>
+                                {faNum(secStudied)}/{faNum(sec.clauses.length)}
+                              </span>
+                            )}
+                            <ChevronLeft size={13} style={{ color: "var(--muted-foreground)", flexShrink: 0 }} />
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {ci < chapters.length - 1 && <div className="construction mx-3 my-2" aria-hidden />}
+                  </div>
+                ))}
+                {/* پیوست‌ها و جداول مرجع + تمرین + درسنامه */}
+                <button
+                  onClick={() => setTablesOpen(true)}
+                  className="press flex min-h-[52px] w-full items-center gap-3 px-3.5 py-2.5 text-right"
+                  aria-label="پیوست‌ها و جداول مرجع"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg" style={{ background: "var(--warning-soft)", color: "var(--warning)" }}>
+                    <Table2 size={16} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[13px] font-bold" style={{ color: "var(--foreground)" }}>
+                      پیوست‌ها و جداول مرجع
+                    </span>
+                    <span className="t-meta" style={{ color: "var(--muted-foreground)" }}>
+                      پیوست ۱ تا ۳ — گروه‌بندی، گزارش‌های نظارت، فرم‌ها
+                    </span>
+                  </span>
+                  <ChevronLeft size={15} style={{ color: "var(--muted-foreground)", flexShrink: 0 }} />
+                </button>
+                <button
+                  onClick={() => useMhy.getState().requestPracticeMabhas(2)}
+                  className="press flex min-h-[52px] w-full items-center gap-3 px-3.5 py-2.5 text-right"
+                  aria-label="تمرین سؤالات مبحث ۲"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg" style={{ background: "var(--primary-soft)", color: "var(--primary)" }}>
+                    <PenLine size={16} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[13px] font-bold" style={{ color: "var(--foreground)" }}>
+                      تمرین سؤالات این مبحث
+                    </span>
+                    <span className="num t-meta" style={{ color: "var(--muted-foreground)" }}>
+                      {faNum(m2Questions.length)} سؤال مرتبط با مبحث {faNum(2)}
+                    </span>
+                  </span>
+                  <ChevronLeft size={15} style={{ color: "var(--muted-foreground)", flexShrink: 0 }} />
+                </button>
+                {hasLesson && (
+                  <button onClick={onOpenLesson} className="press flex min-h-[52px] w-full items-center gap-3 px-3.5 py-2.5 text-right" aria-label="درسنامه آموزشی این مبحث">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg" style={{ background: "var(--success-soft)", color: "var(--success)" }}>
+                      <Bookmark size={16} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13px] font-bold" style={{ color: "var(--foreground)" }}>
+                        درسنامه آموزشی مبحث {faNum(2)}
+                      </span>
+                      <span className="t-meta" style={{ color: "var(--muted-foreground)" }}>
+                        جمع‌بندی آموزشی — پیوست کتاب
+                      </span>
+                    </span>
+                    <ChevronLeft size={15} style={{ color: "var(--muted-foreground)", flexShrink: 0 }} />
+                  </button>
+                )}
+              </div>
+            </section>
+          )}
+
+          {/* حالت جستجو — بندهای یافته‌شده با برچسب فصل/بخش */}
+          {filteredFlat ? (
+            <>
+              {filteredFlat.map(({ ch, sec, clause }) => (
+                <div key={clause.id} data-clause-loc={JSON.stringify({ ch: { code: ch.code, title: ch.title }, sec: { code: sec.code, title: sec.title }, clause: { id: clause.id, code: clause.code } })}>
+                  <p className="num t-meta mb-1 mt-5" style={{ color: "var(--muted-foreground)" }}>
+                    فصل {faNum(ch.code)} ← بخش {faNum(sec.code)}
+                  </p>
+                  <ClauseCard
+                    clause={clause}
+                    studied={studiedBands.includes(clause.id)}
+                    related={relatedMap.get(clause.id) ?? []}
+                    flash={flashId === clause.id}
+                    onOpenRelated={() => setRelatedOpen(clause.id)}
+                  />
+                </div>
+              ))}
+              {filteredFlat.length === 0 && (
+                <p className="py-10 text-center t-body-sm" style={{ color: "var(--muted-foreground)" }}>
+                  بندی با این عبارت پیدا نشد.
+                </p>
+              )}
+            </>
+          ) : (
+            /* جریان پیوستهٔ کتاب — فصل‌ها و بخش‌ها با شمارهٔ رسمی */
+            chapters.flatMap((ch) =>
+              ch.sections.flatMap((sec) =>
+                sec.clauses.map((clause, ci) => (
+                  <section
+                    key={clause.id}
+                    id={`band-${clause.id}`}
+                    aria-label={`بند ${clause.code}`}
+                    className="rounded-2xl scroll-mt-4"
+                    data-clause-loc={JSON.stringify({ ch: { code: ch.code, title: ch.title }, sec: { code: sec.code, title: sec.title }, clause: { id: clause.id, code: clause.code } })}
+                    style={{
+                      transition: "background 0.6s ease, box-shadow 0.6s ease",
+                      background: flashId === clause.id ? "var(--primary-soft)" : "transparent",
+                      boxShadow: flashId === clause.id ? "0 0 0 1.5px var(--primary)" : "none",
+                      scrollMarginTop: "8px",
+                    }}
+                  >
+                    {/* سرآغاز فصل */}
+                    {ci === 0 && (
+                      <div id={`m2-ch-${ch.code}`} className="mb-3 mt-8 first:mt-0 scroll-mt-4">
+                        <div className="construction mb-3" />
+                        <p className="num text-[11px] font-extrabold tracking-[0.1em]" style={{ color: "var(--primary)" }}>
+                          فصل {faNum(ch.code)}
+                        </p>
+                        <h2 className="text-[15px] font-extrabold" style={{ color: "var(--foreground)" }}>
+                          {ch.title}
+                        </h2>
+                      </div>
+                    )}
+                    {/* سرآغاز بخش */}
+                    {ci === 0 && (
+                      <div id={`m2-sec-${sec.code}`} className="mb-2 mt-4 scroll-mt-4">
+                        <h3 className="text-[13px] font-bold leading-6" style={{ color: "var(--primary)" }}>
+                          بخش {faNum(sec.code)} — {sec.title}
+                        </h3>
+                        <div className="mt-1.5 h-px w-full" style={{ background: "var(--border)" }} aria-hidden />
+                      </div>
+                    )}
+                    <ClauseCard
+                      clause={clause}
+                      studied={studiedBands.includes(clause.id)}
+                      related={relatedMap.get(clause.id) ?? []}
+                      flash={flashId === clause.id}
+                      onOpenRelated={() => setRelatedOpen(clause.id)}
+                    />
+                    {ci === sec.clauses.length - 1 && <div className="construction my-5" aria-hidden />}
+                  </section>
+                ))
+              )
+            )
+          )}
+
+          {/* پیوست‌ها — در انتهای جریان کتاب هم قابل مطالعه هستند */}
+          {!query.trim() && (
+            <section id="m2-appendices" aria-label="پیوست‌ها و جداول مرجع" className="mt-8">
+              <div className="construction mb-3" />
+              <Eyebrow tone="accent">پیوست‌ها و جداول مرجع</Eyebrow>
+              <div className="mt-3 space-y-3">
+                {appendices.map((a) => (
+                  <button
+                    key={a.id}
+                    onClick={() => setTablesOpen(true)}
+                    className="press gcard flex w-full items-center justify-between gap-3 rounded-2xl p-3.5 text-right"
+                    aria-label={`باز کردن ${a.title}`}
+                  >
+                    <span className="min-w-0">
+                      <span className="num block text-[11px] font-extrabold" style={{ color: "var(--warning)" }}>
+                        {a.code}
+                      </span>
+                      <span className="block truncate text-[12.5px] font-bold" style={{ color: "var(--foreground)" }}>
+                        {a.title}
+                      </span>
+                    </span>
+                    <ChevronLeft size={16} style={{ color: "var(--muted-foreground)", flexShrink: 0 }} />
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
+
+      {/* فهرست sheet */}
+      {tocOpen && (
+        <div className="absolute inset-0 z-40 flex flex-col justify-end" role="dialog" aria-modal="true" aria-label="فهرست کتاب">
+          <div className="fade-in absolute inset-0" style={{ background: "var(--scrim)" }} onClick={() => setTocOpen(false)} aria-hidden />
+          <div className="sheet-up relative flex max-h-[78%] flex-col rounded-t-3xl border-t" style={{ background: "linear-gradient(var(--card), var(--card)), var(--background)", borderColor: "var(--border)" }}>
+            <div className="flex items-center justify-between px-5 pb-2 pt-4">
+              <h2 className="t-section">فهرست کتاب</h2>
+              <button onClick={() => setTocOpen(false)} aria-label="بستن" className="press flex h-9 w-9 items-center justify-center rounded-xl" style={{ color: "var(--muted-foreground)" }}>
+                <X size={18} />
+              </button>
+            </div>
+            <p className="num px-5 t-caption" style={{ color: "var(--muted-foreground)" }}>
+              {faNum(studiedInBook)} از {faNum(total)} بند مطالعه‌شده · {faNum(chapters.length)} فصل · {faNum(chapters.reduce((a, c) => a + c.sections.length, 0))} بخش
+            </p>
+            <div className="phone-scroll min-h-0 flex-1 overflow-y-auto px-4 py-3">
+              {chapters.map((ch) => (
+                <div key={ch.code} className="mb-3">
+                  <button
+                    onClick={() => jumpTo(`m2-ch-${ch.code}`, () => setTocOpen(false))}
+                    className="press flex min-h-[44px] w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-right"
+                    style={{ background: "var(--surface)" }}
+                    aria-label={`پرش به فصل ${faNum(ch.code)}`}
+                  >
+                    <span className="num text-[11.5px] font-extrabold" style={{ color: "var(--primary)" }}>
+                      فصل {faNum(ch.code)}
+                    </span>
+                    <span className="t-caption min-w-0 flex-1 truncate" style={{ color: "var(--foreground)" }}>
+                      {ch.title}
+                    </span>
+                    <ChevronLeft size={14} style={{ color: "var(--muted-foreground)", flexShrink: 0 }} />
+                  </button>
+                  <div className="mt-1 divide-y" style={{ borderColor: "var(--border)" }}>
+                    {ch.sections.map((sec) => {
+                      const secStudied = sec.clauses.filter((c) => studiedBands.includes(c.id)).length;
+                      return (
+                        <div key={sec.code}>
+                          <button onClick={() => jumpTo(`m2-sec-${sec.code}`, () => setTocOpen(false))} className="press flex min-h-[40px] w-full items-center gap-2.5 py-2 pl-2 pr-6 text-right" aria-label={`پرش به بخش ${faNum(sec.code)}`}>
+                            <span className="num min-w-0 shrink-0 text-[10.5px] font-extrabold" style={{ color: "var(--primary)" }}>
+                              {faNum(sec.code)}
+                            </span>
+                            <span className="t-caption min-w-0 flex-1 truncate" style={{ color: "var(--muted-foreground)" }}>
+                              {sec.title}
+                            </span>
+                            {secStudied > 0 && (
+                              <span className="num shrink-0 text-[9.5px] font-bold" style={{ color: "var(--success)" }}>
+                                {faNum(secStudied)}/{faNum(sec.clauses.length)}
+                              </span>
+                            )}
+                          </button>
+                          <div className="divide-y" style={{ borderColor: "var(--border)" }}>
+                            {sec.clauses.map((c) => (
+                              <button key={c.id} onClick={() => jumpTo(`band-${c.id}`, () => setTocOpen(false))} className="press flex min-h-[40px] w-full items-center gap-2.5 py-1.5 pl-2 pr-12 text-right" aria-label={`پرش به بند ${faNum(c.code)}`}>
+                                <CheckBadge on={studiedBands.includes(c.id)} />
+                                <span className="num shrink-0 text-[11px] font-bold" style={{ color: "var(--foreground)" }}>
+                                  {faNum(c.code)}
+                                </span>
+                                <span className="t-caption min-w-0 flex-1 truncate" style={{ color: "var(--muted-foreground)" }}>
+                                  {c.title}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+              <button onClick={() => { setTocOpen(false); setTablesOpen(true); }} className="press flex min-h-[48px] w-full items-center gap-2.5 rounded-xl px-3 py-2 text-right" style={{ background: "var(--warning-soft)" }} aria-label="پیوست‌ها و جداول مرجع">
+                <Table2 size={16} style={{ color: "var(--warning)" }} />
+                <span className="text-[13px] font-bold" style={{ color: "var(--warning)" }}>
+                  پیوست‌ها و جداول مرجع (۱ تا ۳)
+                </span>
+              </button>
+              {hasLesson && (
+                <button
+                  onClick={() => {
+                    setTocOpen(false);
+                    onOpenLesson();
+                  }}
+                  className="press mt-2 flex min-h-[48px] w-full items-center gap-2.5 rounded-xl px-3 py-2 text-right"
+                  style={{ background: "var(--success-soft)" }}
+                  aria-label="درسنامه آموزشی این مبحث"
+                >
+                  <Bookmark size={16} style={{ color: "var(--success)" }} />
+                  <span className="text-[13px] font-bold" style={{ color: "var(--success)" }}>
+                    درسنامه آموزشی مبحث {faNum(2)}
+                  </span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* جداول مرجع sheet — پیوست‌های ۱ تا ۳ */}
+      {tablesOpen && (
+        <div className="absolute inset-0 z-40 flex flex-col justify-end" role="dialog" aria-modal="true" aria-label="جداول مرجع مبحث ۲">
+          <div className="fade-in absolute inset-0" style={{ background: "var(--scrim)" }} onClick={() => setTablesOpen(false)} aria-hidden />
+          <div className="sheet-up relative flex max-h-[85%] flex-col rounded-t-3xl border-t" style={{ background: "linear-gradient(var(--card), var(--card)), var(--background)", borderColor: "var(--border)" }}>
+            <div className="flex items-center justify-between px-5 pb-2 pt-4">
+              <h2 className="t-section">جداول مرجع مبحث {faNum(2)}</h2>
+              <button onClick={() => setTablesOpen(false)} aria-label="بستن" className="press flex h-9 w-9 items-center justify-center rounded-xl" style={{ color: "var(--muted-foreground)" }}>
+                <X size={18} />
+              </button>
+            </div>
+            <p className="px-5 t-meta" style={{ color: "var(--muted-foreground)" }}>
+              پیوست‌های انتهای کتاب — بدون بستن بند فعلی قابل مرور است
+            </p>
+            <div className="phone-scroll min-h-0 flex-1 overflow-y-auto px-4 py-3">
+              {appendices.map((a) => (
+                <div key={a.id} className="mb-5">
+                  <p className="num text-[11px] font-extrabold" style={{ color: "var(--warning)" }}>
+                    {a.code}
+                  </p>
+                  <h3 className="text-[13px] font-extrabold" style={{ color: "var(--foreground)" }}>
+                    {a.title}
+                  </h3>
+                  {a.type === "table" ? (
+                    <div className="mt-2 overflow-x-auto rounded-2xl border" style={{ borderColor: "var(--border)" }}>
+                      <table className="w-full min-w-[460px] border-collapse text-right" style={{ background: "var(--card)" }}>
+                        <thead>
+                          <tr>
+                            {a.columns.map((col, i) => (
+                              <th
+                                key={i}
+                                className="px-2.5 py-2 text-[10.5px] font-extrabold"
+                                style={{ background: "var(--primary-soft)", color: "var(--primary)", borderColor: "var(--border)", border: "1px solid var(--border)" }}
+                              >
+                                {col}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {a.rows.map((row, ri) => (
+                            <tr key={ri}>
+                              {row.map((cell, ci) => (
+                                <td
+                                  key={ci}
+                                  className="px-2.5 py-2 text-[10.5px] leading-5 align-top"
+                                  style={{ color: ci === 0 ? "var(--foreground)" : "var(--muted-foreground)", fontWeight: ci === 0 ? 800 : 500, borderColor: "var(--border)", border: "1px solid var(--border)" }}
+                                >
+                                  {cell}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <div className="mt-2 space-y-3">
+                      {a.groups.map((g) => (
+                        <div key={g.title}>
+                          <p className="text-[11.5px] font-extrabold" style={{ color: "var(--foreground)" }}>
+                            {g.title}
+                          </p>
+                          <div className="mt-1.5 space-y-1.5">
+                            {g.items.map((it, i) => (
+                              <div key={i} className="rounded-xl border px-3 py-2" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
+                                <p className="text-[11px] font-bold leading-5" style={{ color: "var(--foreground)" }}>
+                                  {it.label}
+                                </p>
+                                {it.note && (
+                                  <p className="t-meta mt-0.5" style={{ color: "var(--muted-foreground)" }}>
+                                    {it.note}
+                                  </p>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {a.footnote && (
+                    <p className="t-caption mt-2 leading-5" style={{ color: "var(--muted-foreground)" }}>
+                      {a.footnote}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* تست‌های مرتبط sheet — داده‌محور از ارجاع کارت منبع سؤال */}
+      {relatedOpen != null && (
+        <RelatedSheet
+          clause={allClauses.find((c) => c.id === relatedOpen)!}
+          questions={relatedMap.get(relatedOpen) ?? []}
+          onClose={() => setRelatedOpen(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+/* ── کارت بند: کد رسمی + تبصرة متمایز + تعریف برجسته + نکتهٔ آزمونی + تیک مطالعه ── */
+function ClauseCard({
+  clause: c,
+  studied,
+  related,
+  flash,
+  onOpenRelated,
+}: {
+  clause: M2Clause;
+  studied: boolean;
+  related: MhyQuestion[];
+  flash: boolean;
+  onOpenRelated: () => void;
+}) {
+  const { toggleStudiedBand } = useMhy();
+  return (
+    <div>
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className="num inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-extrabold"
+            style={{ background: studied ? "var(--success-soft)" : "var(--primary-soft)", color: studied ? "var(--success)" : "var(--primary)" }}
+          >
+            بند {faNum(c.code)}
+          </span>
+          {/* نکته آزمونی / پرتکرار — برچسب طلایی کنار کد بند */}
+          {c.isHighYield && (
+            <span className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-extrabold" style={{ background: "var(--warning-soft)", color: "var(--warning)" }}>
+              <Lightbulb size={11} aria-hidden />
+              نکته آزمونی
+            </span>
+          )}
+          {c.kind === "definition" && (
+            <span className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-extrabold" style={{ background: "var(--success-soft)", color: "var(--success)" }}>
+              تعریف کلیدی
+            </span>
+          )}
+          {c.page ? (
+            <span className="num t-meta" style={{ color: "var(--muted-foreground)" }}>
+              ص {faNum(c.page)}
+            </span>
+          ) : null}
+        </div>
+        <button
+          onClick={() => toggleStudiedBand(c.id, 2)}
+          aria-pressed={studied}
+          aria-label={studied ? "حذف از مطالعه‌شده" : "علامت‌گذاری مطالعه‌شده"}
+          className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
+          style={{ color: studied ? "var(--success)" : "var(--muted-foreground)", background: studied ? "var(--success-soft)" : "transparent" }}
+        >
+          {studied ? <CheckCircle2 size={19} /> : <CheckCheck size={19} />}
+        </button>
+      </div>
+      <h4 className="mt-2.5 text-[14px] font-bold leading-7" style={{ color: "var(--foreground)" }}>
+        {c.title}
+      </h4>
+      {/* متن عین کتاب؛ تعاریف کلیدی با فونت برجسته و خط‌کشی ظریف */}
+      <div className="mt-2">
+        {c.kind === "definition" ? (
+          <div className="rounded-xl border-b-2 px-3 py-2" style={{ background: "var(--surface)", borderColor: "var(--primary)", borderBottomWidth: 2 }}>
+            <p className="reader-body font-bold" style={{ color: "var(--foreground)" }}>
+              <BidiText text={c.text} />
+            </p>
+          </div>
+        ) : (
+          c.text.split("\n").map((para, i) => (
+            <p key={i} className="reader-body mt-1.5 leading-8" style={{ color: "var(--foreground)", opacity: studied ? 0.62 : 1 }}>
+              <BidiText text={para} />
+            </p>
+          ))
+        )}
+      </div>
+      {/* تبصره‌ها — جعبهٔ متمایز با نوار کناری */}
+      {c.notes.map((n, i) => (
+        <div
+          key={i}
+          className="mt-2.5 rounded-xl border px-3 py-2"
+          style={{ borderColor: "var(--border)", background: "var(--success-soft)", borderInlineStart: "3px solid var(--success)" }}
+        >
+          <p className="num text-[10.5px] font-extrabold" style={{ color: "var(--success)" }}>
+            {n.code || n.type}
+          </p>
+          <p className="reader-body mt-1 text-[12px] leading-7" style={{ color: "var(--foreground)" }}>
+            <BidiText text={n.text} />
+          </p>
+        </div>
+      ))}
+      {/* نکتهٔ آزمونی متن‌باز */}
+      {c.examTip && (
+        <div className="mt-2.5 rounded-xl border px-3 py-2" style={{ borderColor: "var(--border)", background: "var(--warning-soft)", borderInlineStart: "3px solid var(--warning)" }}>
+          <p className="text-[10.5px] font-extrabold" style={{ color: "var(--warning)" }}>
+            نکتهٔ آزمونی
+          </p>
+          <p className="mt-1 text-[12px] leading-7" style={{ color: "var(--foreground)" }}>
+            <BidiText text={c.examTip} />
+          </p>
+        </div>
+      )}
+      {/* ارجاع منبع در کتاب + جداول مرتبط + تست‌های مرتبط */}
+      {(c.sourceMateria || c.relatedTableId || related.length > 0) && (
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          {c.relatedTableId && (
+            <span className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-bold" style={{ background: "var(--warning-soft)", color: "var(--warning)" }}>
+              <Table2 size={11} aria-hidden />
+              جدول مرتبط — پیوست‌های بالای صفحه
+            </span>
+          )}
+          {c.sourceMateria && (
+            <span className="num rounded-lg px-2 py-1 text-[10px] font-bold" style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--muted-foreground)" }}>
+              ارجاع: {c.sourceMateria}
+            </span>
+          )}
+          {related.length > 0 && (
+            <button
+              onClick={onOpenRelated}
+              className="press num inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-extrabold"
+              style={{ background: "var(--primary-soft)", color: "var(--primary)" }}
+              aria-label={`نمایش ${faNum(related.length)} تست مرتبط`}
+            >
+              <PenLine size={11} aria-hidden />
+              {faNum(related.length)} تست مرتبط
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── شیت تست‌های مرتبط بند — متن سؤال + پرش به تمرین مبحث ── */
+function RelatedSheet({ clause, questions, onClose }: { clause: M2Clause; questions: MhyQuestion[]; onClose: () => void }) {
+  return (
+    <div className="absolute inset-0 z-40 flex flex-col justify-end" role="dialog" aria-modal="true" aria-label="تست‌های مرتبط">
+      <div className="fade-in absolute inset-0" style={{ background: "var(--scrim)" }} onClick={onClose} aria-hidden />
+      <div className="sheet-up relative flex max-h-[70%] flex-col rounded-t-3xl border-t" style={{ background: "linear-gradient(var(--card), var(--card)), var(--background)", borderColor: "var(--border)" }}>
+        <div className="flex items-center justify-between px-5 pb-2 pt-4">
+          <h2 className="t-section">
+            تست‌های مرتبط — بند {faNum(clause.code)}
+          </h2>
+          <button onClick={onClose} aria-label="بستن" className="press flex h-9 w-9 items-center justify-center rounded-xl" style={{ color: "var(--muted-foreground)" }}>
+            <X size={18} />
+          </button>
+        </div>
+        <div className="phone-scroll min-h-0 flex-1 overflow-y-auto px-4 py-3">
+          {questions.map((q) => (
+            <div key={q.id} className="mb-2 rounded-xl border p-3" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
+              <p className="num t-meta" style={{ color: "var(--muted-foreground)" }}>
+                {q.sourceType === "OFFICIAL_EXAM" ? "سؤال رسمی" : "تألیفی"}
+                {q.examSession ? ` · جلسه ${q.examSession}` : ""}
+                {q.citation?.band ? ` · بند ${faNum(q.citation.band)}` : ""}
+              </p>
+              <p className="mt-1 text-[12px] leading-6" style={{ color: "var(--foreground)" }}>
+                <BidiText text={q.text.slice(0, 180)} />
+                {q.text.length > 180 ? "…" : ""}
+              </p>
+            </div>
+          ))}
+          {questions.length === 0 && (
+            <p className="py-6 text-center t-body-sm" style={{ color: "var(--muted-foreground)" }}>
+              برای این بند سؤالی با ارجاع مستقیم ثبت نشده است.
+            </p>
+          )}
+          <button
+            onClick={() => {
+              onClose();
+              useMhy.getState().requestPracticeMabhas(2);
+            }}
+            className="press mt-2 flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-2xl text-[12px] font-extrabold"
+            style={{ background: "var(--primary)", color: "#fff" }}
+            aria-label="شروع تمرین مبحث ۲"
+          >
+            <PenLine size={15} aria-hidden />
+            تمرین کامل مبحث {faNum(2)}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SubHeader({ onBack }: { onBack: () => void }) {
+  return (
+    <div className="flex items-center gap-2 px-3 pt-4">
+      <button onClick={onBack} aria-label="بازگشت" className="press flex h-11 w-11 items-center justify-center rounded-xl" style={{ color: "var(--muted-foreground)" }}>
+        <ChevronLeft size={20} style={{ transform: "rotate(180deg)" }} />
+      </button>
+      <h1 className="min-w-0 flex-1 truncate text-[16px] font-extrabold" style={{ color: "var(--foreground)" }}>
+        مبحث {faNum(2)} — نظامات اداری
+      </h1>
+    </div>
+  );
+}
+
+function SearchGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" width={18} height={18} fill="none" aria-hidden>
+      <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.9" />
+      <path d="M20 20l-3.2-3.2" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+    </svg>
+  );
+}

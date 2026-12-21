@@ -57,7 +57,7 @@ async def main():
         card = page.get_by_role("button", name="مطالعه بندها — نمایش جزئیات پیشرفت")
         check("بند۴: کارت «مطالعه بندها»", await card.count() == 1)
         card_text = await card.inner_text()
-        check("بند۴: شمارش واقعی از کل بندها", re.search(r"از\s*۹۵۲۶\s*بند", card_text) is not None, card_text[:80])
+        check("بند۴: شمارش واقعی از کل بندها", re.search(r"از\s*۹۵۶۰\s*بند", card_text) is not None, card_text[:80])
         await card.click()
         await page.wait_for_timeout(500)
         b2 = await page.inner_text("body")
