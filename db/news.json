@@ -1,11 +1,23 @@
 {
-  "updatedAt": 1797783722315,
+  "updatedAt": 1797859625555,
   "source": "inbr.ir",
   "items": [
+    {
+      "title": "مجریان صوری ساختمان باید از چرخه فعالیت حذف شوند",
+      "link": "https://www.mehrnews.com/news/7049727/مجریان-صوری-ساختمان-باید-از-چرخه-فعالیت-حذف-شوند",
+      "ts": 1797815400000,
+      "src": "خبرگزاری مهر"
+    },
     {
       "title": "تعرفه خدمات مهندسی در خراسان رضوی از هزینه‌های واقعی عقب‌تر است",
       "link": "https://www.irna.ir/news/86351630/%D8%AA%D8%B9%D8%B1%D9%81%D9%87-%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%D9%85%D9%87%D9%86%D8%AF%D8%B3%DB%8C-%D8%AF%D8%B1-%D8%AE%D8%B1%D8%A7%D8%B3%D8%A7%D9%86-%D8%B1%D8%B6%D9%88%DB%8C-%D8%A7%D8%B2-%D9%87%D8%B2%DB%8C%D9%86%D9%87-%D9%87%D8%A7%DB%8C-%D9%88%D8%A7%D9%82%D8%B9%DB%8C-%D8%B9%D9%82%D8%A8-%D8%AA%D8%B1-%D8%A7%D8%B3%D8%AA",
       "ts": 1797542280000,
+      "src": "خبرگزاری جمهوری اسلامی"
+    },
+    {
+      "title": "ساخت و سازهای قولنامه‌ای در مشهد رو به افزایش است",
+      "link": "https://www.irna.ir/news/86351535/%D8%B3%D8%A7%D8%AE%D8%AA-%D9%88-%D8%B3%D8%A7%D8%B2%D9%87%D8%A7%DB%8C-%D9%82%D9%88%D9%84%D9%86%D8%A7%D9%85%D9%87-%D8%A7%DB%8C-%D8%AF%D8%B1-%D9%85%D8%B4%D9%87%D8%AF-%D8%B1%D9%88-%D8%A8%D9%87-%D8%A7%D9%81%D8%B2%D8%A7%DB%8C%D8%B4-%D8%A7%D8%B3%D8%AA",
+      "ts": 1797420780000,
       "src": "خبرگزاری جمهوری اسلامی"
     },
     {
@@ -27,27 +39,9 @@
       "src": "تین نیوز"
     },
     {
-      "title": "فرهمند: نقش مهندسین در دفاع مقدس و جنگ‌های اخیر کلیدی بود+ فیلم",
-      "link": "https://defapress.ir/fa/news/885464/%D9%81%D8%B1%D9%87%D9%85%D9%86%D8%AF-%D9%86%D9%82%D8%B4-%D9%85%D9%87%D9%86%D8%AF%D8%B3%DB%8C%D9%86-%D8%AF%D8%B1-%D8%AF%D9%81%D8%A7%D8%B9-%D9%85%D9%82%D8%AF%D8%B3-%D9%88-%D8%AC%D9%86%DA%AF-%D9%87%D8%A7%DB%8C-%D8%A7%D8%AE%DB%8C%D8%B1-%DA%A9%D9%84%DB%8C%D8%AF%DB%8C-%D8%A8%D9%88%D8%AF-%D9%81%DB%8C%D9%84%D9%85",
-      "ts": 1797218100000,
-      "src": "خبرگزاری دفاع مقدس"
-    },
-    {
-      "title": "تفاهم‌نامه انجمن دارندگان نشان استاندارد ایران با سازمان نظام مهندسی ساختمان استان تهران",
-      "link": "https://ecoeghtesad.ir/news/401236",
-      "ts": 1796603520000,
-      "src": "ecoeghtesad.ir"
-    },
-    {
       "title": "گام بلند سازمان نظام مهندسی ساختمان، آب و فاضلاب و راه و شهرسازی آذربایجان‌غربی برای کاهش مصرف ...",
       "link": "https://www.khabaronline.ir/news/2116680/%DA%AF%D8%A7%D9%85-%D8%A8%D9%84%D9%86%D8%AF-%D8%B3%D8%A7%D8%B2%D9%85%D8%A7%D9%86-%D9%86%D8%B8%D8%A7%D9%85-%D9%85%D9%87%D9%86%D8%AF%D8%B3%DB%8C-%D8%B3%D8%A7%D8%AE%D8%AA%D9%85%D8%A7%D9%86-%D8%A2%D8%A8-%D9%88-%D9%81%D8%A7%D8%B6%D9%84%D8%A7%D8%A8-%D9%88-%D8%B1%D8%A7%D9%87-%D9%88-%D8%B4%D9%87%D8%B1%D8%B3%D8%A7%D8%B2%DB%8C",
       "ts": 1758083580000,
-      "src": "Khabar Online"
-    },
-    {
-      "title": "تاکید رئیس سازمان نظام مهندسی آذربایجان‌غربی بر واقعی کردن و یکسان سازی تعرفه خدمات مهندسی در ...",
-      "link": "https://www.khabaronline.ir/news/2035736/%D8%AA%D8%A7%DA%A9%DB%8C%D8%AF-%D8%B1%D8%A6%DB%8C%D8%B3-%D8%B3%D8%A7%D8%B2%D9%85%D8%A7%D9%86-%D9%86%D8%B8%D8%A7%D9%85-%D9%85%D9%87%D9%86%D8%AF%D8%B3%DB%8C-%D8%A2%D8%B0%D8%B1%D8%A8%D8%A7%DB%8C%D8%AC%D8%A7%D9%86-%D8%BA%D8%B1%D8%A8%DB%8C-%D8%A8%D8%B1-%D9%88%D8%A7%D9%82%D8%B9%DB%8C-%DA%A9%D8%B1%D8%AF%D9%86-%D9%88",
-      "ts": 1741548720000,
       "src": "Khabar Online"
     },
     {
@@ -57,10 +51,16 @@
       "src": "asriran"
     },
     {
-      "title": "تبصره 6قانون بودجه سال 1386",
-      "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE8zSWNBdElGdUVLN09HX1pSNTFmeTllZWR6SlFCcXB0REpablNyZ1N1N2VOZXBpclhwcnZ2QmI2Wl9wZDBmNHFNUENueVE4UjhjOTU5SHpvT1hGVjRoU0thb1FR?oc=5",
-      "ts": 1628864538000,
-      "src": "inbr.ir"
+      "title": "رییس سازمان مهندسی ساختمان: از ۵۵۰ هزار مهندس عضو این سازمان، ۲۵۰ هزار نفر بیکارند",
+      "link": "https://www.rfi.fr/fa/%D8%A7%DB%8C%D8%B1%D8%A7%D9%86/20210119-%D8%B1%DB%8C%DB%8C%D8%B3-%D8%B3%D8%A7%D8%B2%D9%85%D8%A7%D9%86-%D9%85%D9%87%D9%86%D8%AF%D8%B3%DB%8C-%D8%B3%D8%A7%D8%AE%D8%AA%D9%85%D8%A7%D9%86-%D8%A7%D8%B2-%DB%B5%DB%B5%DB%B0-%D9%87%D8%B2%D8%A7%D8%B1-%D9%85%D9%87%D9%86%D8%AF%D8%B3-%D8%B9%D8%B6%D9%88-%D8%A7%DB%8C%D9%86-%D8%B3%D8%A7%D8%B2%D9%85%D8%A7%D9%86-%DB%B2%DB%B5%DB%B0-%D9%87%D8%B2%D8%A7%D8%B1-%D9%86%D9%81%D8%B1-%D8%A8%DB%8C%DA%A9%D8%A7%D8%B1%D9%86%D8%AF",
+      "ts": 1611047160000,
+      "src": "Radio France Internationale"
+    },
+    {
+      "title": "جلسه بازنگری لایحه نظام مهندسی ارتباطات برگزار شد",
+      "link": "https://www.tasnimnews.ir/fa/news/1392/10/24/249141/%D8%AC%D9%84%D8%B3%D9%87-%D8%A8%D8%A7%D8%B2%D9%86%DA%AF%D8%B1%DB%8C-%D9%84%D8%A7%DB%8C%D8%AD%D9%87-%D9%86%D8%B8%D8%A7%D9%85-%D9%85%D9%87%D9%86%D8%AF%D8%B3%DB%8C-%D8%A7%D8%B1%D8%AA%D8%A8%D8%A7%D8%B7%D8%A7%D8%AA-%D8%A8%D8%B1%DA%AF%D8%B2%D8%A7%D8%B1-%D8%B4%D8%AF",
+      "ts": 1389667740000,
+      "src": "tasnimnews.ir"
     }
   ]
 }
