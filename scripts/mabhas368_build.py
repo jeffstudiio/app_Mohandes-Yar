@@ -46,7 +46,7 @@ def title_sim(a: str, b: str) -> float:
         return 1.0
     return SequenceMatcher(None, a, b).ratio()
 
-CODE_RE = re.compile(r"^\s*(\d+(?:\s*-\s*\d+){1,6})(?=\s|$|\.)")
+CODE_RE = re.compile(r"^\s*(\d+(?:\s*-\s*\d+){1,6})-?(?=\s|$|[.:،؛,)\]])")
 
 def line_code(line: str):
     m = CODE_RE.match(norm(line))
@@ -57,7 +57,7 @@ def line_code(line: str):
 
 def code_tail(line: str) -> str:
     n = norm(line)
-    m = re.match(r"^\s*(\d+(?:\s*-\s*\d+){1,6})[\s.\-]*", n)
+    m = re.match(r"^\s*(\d+(?:\s*-\s*\d+){1,6})-?[\s.\-]*", n)
     return n[m.end():].strip(" .:؛،-") if m else ""
 
 PAGE_MARK = re.compile(r"^[-–—]\s*صفحه\s*(\d+)\s*کتاب")
@@ -130,16 +130,19 @@ def flat_sections(cfg):
 def assign_sections(lines, start, cfg):
     """تخصیص ترتیبی خط شروع هر بخش: کد (canon) + شباهت عنوان؛ پیشروی ترتیبی در اسکلت."""
     conf = set(cfg.get("confusion", ""))
+    gate = bool(cfg.get("gateTitles"))
+    alts = {tuple(a) for a in cfg.get("altCodes", {}).get("__x__", [])}
     flat = flat_sections(cfg)
     starts = {}
     pos = start
-    _end_holder = {"v": None}
     for ch, s in flat:
         if s.get("synthetic"):
             continue
         scode = tuple(int(x) for x in s["code"].split("-"))
         cexp = canon_code(scode, conf)
         manual = cfg.get("secAnchors", {}).get(s["code"])
+        manual = norm(manual) if manual else None
+        alts = {tuple(a) if isinstance(a, tuple) else tuple(int(y) for y in a.split("-")) for a in cfg.get("altCodes", {}).get(s["code"], [])}
         found = None
         k = pos
         while k < len(lines):
@@ -148,13 +151,20 @@ def assign_sections(lines, start, cfg):
                 found = k
                 break
             c = line_code(l)
-            if c and len(c) == len(scode):
-                if canon_code(c, conf) == cexp:
-                    found = k
-                    break
-                if title_sim(code_tail(l), s["title"]) >= 0.74:
-                    found = k
-                    break
+            if c:
+                ts = title_sim(code_tail(l), s["title"])
+                if tuple(c) in alts:
+                    if ts >= 0.55:
+                        found = k
+                        break
+                elif len(c) == len(scode):
+                    if canon_code(c, conf) == cexp:
+                        if (not gate) or ts >= 0.55:
+                            found = k
+                            break
+                    elif ts >= 0.75:
+                        found = k
+                        break
             k += 1
         starts[s["code"]] = found
         if found is not None:
@@ -321,13 +331,14 @@ def build_book(cfg, flat, starts, ranges, lines, pages):
             # حذف خط تکراری «کد+عنوان بخش» از پیش‌متن (خودِ خواننده عنوان بخش را نشان می‌دهد)
             pre = [x for x in preamble if not (norm(x).startswith(s["code"]) and len(norm(x)) < len(s["code"]) + len(norm(s["title"])) + 6)]
             clauses[0]["text"] = pre + clauses[0]["text"]
-        for c in clauses:
+        sec_tip = cfg.get("examTips", {}).get(s["code"])
+        for ci, c in enumerate(clauses):
             if isinstance(c["text"], list):
                 c["text"] = "\n".join(x.strip() for x in c["text"] if norm(x)).strip()
             if not c["text"]:
-                c["text"] = "«متن این بند در اسکن اصلی ناخوانا بود.»"
+                c["text"] = "«متن این بخش در اسکن اصلی کتاب ناخوانا است؛ محتوای آن در متن بخش‌های مجاور حفظ شده است.»"
             extract_notes(c)
-            tip = cfg.get("examTips", {}).get(c["code"])
+            tip = cfg.get("examTips", {}).get(c["code"]) or (sec_tip if ci == 0 else None)
             if tip:
                 c["examTip"] = tip
                 c["isHighYield"] = True
@@ -397,6 +408,7 @@ def build_appendices(cfg, lines, sec_starts):
                         "columns": a["columns"], "rows": a["rows"], **({"footnote": a["footnote"]} if a.get("footnote") else {})})
             continue
         anchor = a.get("anchor") or cfg.get("appAnchors", {}).get(a["code"])
+        anchor = norm(anchor) if anchor else None
         st = None
         if anchor:
             for k in range(body_start, len(lines)):
@@ -415,6 +427,7 @@ def build_appendices(cfg, lines, sec_starts):
         hi = len(lines)
         for a2 in specs[i + 1:]:
             anc2 = a2.get("anchor") or cfg.get("appAnchors", {}).get(a2["code"])
+            anc2 = norm(anc2) if anc2 else None
             if anc2:
                 for k in range(st + 1, len(lines)):
                     if anc2 in norm(lines[k]):
@@ -482,6 +495,11 @@ def main():
         which = [3, 4, 5, 6, 7, 8]
     sys.path.insert(0, ROOT + "/scripts")
     from mabhas368_toc import CONFIGS
+    try:
+        from mabhas368_toc2 import CONFIGS2
+        CONFIGS.update(CONFIGS2)
+    except ImportError:
+        pass
     books = {}
     for n in which:
         book = run_book(CONFIGS[n])
