@@ -1,16 +1,16 @@
 "use client";
 
-/* ═══ Mabhas2Reader — کتابِ ساختاریافتهٔ مبحث ۲ «نظامات اداری» (V3.3.1) ═══
- * دقیقاً طبق فایل ساختار کاربر: ۶ فصل (۲-۱…۲-۶) ← ۲۴ بخش ← بند ← تبصره + ۳ پیوست مرجع.
- * قابلیت‌ها (بند ۲ فایل ساختار):
- *  ۱) نوار مسیر (Breadcrumb) زنده در بالای صفحه: مبحث ۲ ← فصل … ← بخش … ← بند …
+/* ═══ MabhasBookReader — کتابِ ساختاریافتهٔ مباحث مقررات (V3.4.0) ═══
+ * برای هر مبحثِ دارای فایل data/mabhas{N}-structure.json کار می‌کند: مبحث ۲ (نظامات اداری)
+ * و مبحث‌های ۳ تا ۸ (حریق، الزامات عمومی، مصالح، بارها، ژئوتکنیک، بنایی).
+ * قابلیت‌ها:
+ *  ۱) نوار مسیر (Breadcrumb) زنده در بالای صفحه: مبحث ← فصل ← بخش ← بند
  *  ۲) شماره‌گذاری ثابت و رسمی کتاب — هیچ فصل/بخش/پیوستی حذف یا تغییر شماره نمی‌شود
- *  ۳) جعبه‌های بصری متمایز: تبصره (نوار کناری آبی)، تعاریف کلیدی (برجسته + خط‌کشی)،
+ *  ۳) جعبه‌های بصری متمایز: تبصره (نوار کناری سبز)، تعاریف کلیدی (برجسته + خط‌کشی)،
  *     نکته آزمونی/پرتکرار (برچسب طلایی کنار کد بند) — بدون تغییر متن اصلی کتاب
- *  ۴) دکمهٔ ثابت «جداول مرجع» در بالای صفحه → پیوست‌های ۱ تا ۳ به‌صورت بازشو
+ *  ۴) دکمهٔ ثابت «جداول مرجع» در بالای صفحه → پیوست‌های انتهای کتاب به‌صورت بازشو
  *  ۵) پرش مستقیم از تست به بند (jumpBand) و دکمهٔ «تست‌های مرتبط» زیر هر بند
- *  ۶) فهرست آکاردئونی (V3.3.1 — درخواست کاربر): سر فصل کلیک → زیر فصل‌ها ظاهر می‌شوند؛
- *     زیر فصل کلیک → بندها ظاهر می‌شوند — هم در فهرست درون‌صفحه‌ای و هم در شیت فهرست
+ *  ۶) فهرست آکاردئونی (V3.3.1): سر فصل کلیک → زیر فصل‌ها؛ زیر فصل کلیک → بندها
  *  ۷) دکمهٔ شناور «فصل‌ها» حین مطالعه (V3.3.1): شیت پرش سریع با باز شدن خودکار فصل جاری
  */
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -63,7 +63,8 @@ type Mabhas2Book = {
 
 const toEn = (s: string) => s.replace(/[۰-۹٠-٩]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d) % 10));
 
-export default function Mabhas2Reader({
+export default function MabhasBookReader({
+  mabhas,
   jumpBand,
   onBack,
   hasLesson,
@@ -75,6 +76,7 @@ export default function Mabhas2Reader({
   hasLesson: boolean;
   onOpenLesson: () => void;
 }) {
+  const pid = `m${mabhas}`; // پیشوند idهای درون‌صفحه‌ای
   const [book, setBook] = useState<Mabhas2Book | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -93,22 +95,22 @@ export default function Mabhas2Reader({
 
   useEffect(() => {
     const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-    fetch(`${BASE}/data/mabhas2-structure.json`, { cache: "force-cache" })
+    fetch(`${BASE}/data/mabhas${mabhas}-structure.json`, { cache: "force-cache" })
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();
       })
       .then((j) => setBook(j))
-      .catch(() => setError("ساختار مبحث ۲ بارگذاری نشد."));
-    setLastStudy({ mabhas: 2, bandId: null, kind: "regulation", at: Date.now() });
-  }, [setLastStudy]);
+      .catch(() => setError("ساختار کتاب بارگذاری نشد."));
+    setLastStudy({ mabhas, bandId: null, kind: "regulation", at: Date.now() });
+  }, [mabhas, setLastStudy]);
 
   // تست‌های مرتبط — داده‌محور از ارجاع بندها در کارت منبع سؤالات (بدون جعل)
   useEffect(() => {
-    api.questions({ mabhas: 2, limit: 100 })
+    api.questions({ mabhas, limit: 100 })
       .then((j) => setM2Questions(j.items ?? []))
       .catch(() => setM2Questions([]));
-  }, []);
+  }, [mabhas]);
 
   const chapters = book?.chapters ?? [];
   const allClauses = useMemo(() => chapters.flatMap((c) => c.sections.flatMap((s) => s.clauses)), [chapters]);
@@ -233,9 +235,9 @@ export default function Mabhas2Reader({
   if (error) {
     return (
       <div className="flex min-h-0 flex-1 flex-col screen-in">
-        <SubHeader onBack={onBack} />
+        <SubHeader mabhas={mabhas} onBack={onBack} />
         <div className="phone-scroll min-h-0 flex-1 overflow-y-auto">
-          <MabhasCover mabhas={2} variant="hero" className="mx-5 mt-2" title={mabhasTitle(2)} meta="ویرایش ۱۳۸۴" />
+          <MabhasCover mabhas={mabhas} variant="hero" className="mx-5 mt-2" title={mabhasTitle(mabhas)} meta="متن ساختاریافتهٔ کتاب" />
           <EmptyState icon={BookMarked} title="ساختار کتاب بارگذاری نشد" desc="اتصال را بررسی کنید و صفحه را مجدد باز کنید." />
         </div>
       </div>
@@ -246,14 +248,14 @@ export default function Mabhas2Reader({
   const crumbs = (
     <>
       {loc.ch && (
-        <button onClick={() => jumpTo(`m2-ch-${loc.ch!.code}`)} className="num hover:opacity-80 shrink-0 whitespace-nowrap" aria-label={`پرش به فصل ${faNum(loc.ch!.code)}`}>
+        <button onClick={() => jumpTo(`${pid}-ch-${loc.ch!.code}`)} className="num hover:opacity-80 shrink-0 whitespace-nowrap" aria-label={`پرش به فصل ${faNum(loc.ch!.code)}`}>
           فصل {faNum(loc.ch!.code)}
         </button>
       )}
       {loc.sec && (
         <>
           <span aria-hidden className="shrink-0"> ← </span>
-          <button onClick={() => jumpTo(`m2-sec-${loc.sec!.code}`)} className="num hover:opacity-80 shrink-0 whitespace-nowrap" aria-label={`پرش به بخش ${faNum(loc.sec!.code)}`}>
+          <button onClick={() => jumpTo(`${pid}-sec-${loc.sec!.code}`)} className="num hover:opacity-80 shrink-0 whitespace-nowrap" aria-label={`پرش به بخش ${faNum(loc.sec!.code)}`}>
             بخش {faNum(loc.sec!.code)}
           </button>
         </>
@@ -278,20 +280,22 @@ export default function Mabhas2Reader({
         </button>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-[14px] font-extrabold" style={{ color: "var(--foreground)", direction: "rtl" }}>
-            مبحث {faNum(2)} — نظامات اداری
+            مبحث {faNum(book.num)} — {book.title}
           </h1>
           <p className="num t-meta" style={{ color: "var(--muted-foreground)" }}>
-            مبحث {faNum(2)} · {faNum(chapters.length)} فصل · {faNum(chapters.reduce((a, c) => a + c.sections.length, 0))} بخش · {faNum(total)} بند · ٪{faNum(pct)} مطالعه‌شده
+            مبحث {faNum(book.num)} · {faNum(chapters.length)} فصل · {faNum(chapters.reduce((a, c) => a + c.sections.length, 0))} بخش · {faNum(total)} بند · ٪{faNum(pct)} مطالعه‌شده
           </p>
         </div>
-        <button
-          onClick={() => setTablesOpen(true)}
-          aria-label="جداول مرجع"
-          className="press flex h-10 w-10 items-center justify-center rounded-xl"
-          style={{ color: "var(--primary)", background: "var(--primary-soft)" }}
-        >
-          <Table2 size={18} />
-        </button>
+        {appendices.length > 0 && (
+          <button
+            onClick={() => setTablesOpen(true)}
+            aria-label="جداول مرجع"
+            className="press flex h-10 w-10 items-center justify-center rounded-xl"
+            style={{ color: "var(--primary)", background: "var(--primary-soft)" }}
+          >
+            <Table2 size={18} />
+          </button>
+        )}
         <button onClick={() => openToc(false)} aria-label="فهرست کتاب" className="press flex h-10 w-10 items-center justify-center rounded-xl" style={{ color: "var(--primary)", background: "var(--primary-soft)" }}>
           <BookMarked size={18} />
         </button>
@@ -319,7 +323,7 @@ export default function Mabhas2Reader({
         aria-label="نوار مسیر کتاب"
       >
         <span className="num text-[10.5px] font-extrabold shrink-0 whitespace-nowrap" style={{ color: "var(--primary)" }}>
-          مبحث {faNum(2)}
+          مبحث {faNum(mabhas)}
         </span>
         {loc.ch ? crumbs : (
           <span className="t-meta" style={{ color: "var(--muted-foreground)" }}>
@@ -334,7 +338,7 @@ export default function Mabhas2Reader({
 
       {searchOpen && (
         <div className="fade-in px-4 pt-2.5">
-          <SearchField value={query} onChange={setQuery} placeholder="جستجو در کد، عنوان، متن و تبصرهٔ بندها…" ariaLabel="جستجو در بندهای مبحث ۲" autoFocus />
+          <SearchField value={query} onChange={setQuery} placeholder="جستجو در کد، عنوان، متن و تبصرهٔ بندها…" ariaLabel={`جستجو در بندهای مبحث ${faNum(mabhas)}`} autoFocus />
         </div>
       )}
 
@@ -342,10 +346,10 @@ export default function Mabhas2Reader({
       <div ref={scrollRef} className="phone-scroll min-h-0 flex-1 overflow-y-auto px-5 pb-16 pt-4">
         <div className="mx-auto max-w-[560px]">
           <MabhasCover
-            mabhas={2}
+            mabhas={mabhas}
             variant="banner"
             className="mb-4"
-            title={mabhasTitle(2)}
+            title={mabhasTitle(mabhas)}
             meta={`${faNum(chapters.length)} فصل · ${faNum(total)} بند · ٪${faNum(pct)} مطالعه‌شده`}
             progress={pct}
           />
@@ -458,6 +462,7 @@ export default function Mabhas2Reader({
                   );
                 })}
                 {/* پیوست‌ها و جداول مرجع + تمرین + درسنامه */}
+                {appendices.length > 0 && (
                 <button
                   onClick={() => setTablesOpen(true)}
                   className="press flex min-h-[52px] w-full items-center gap-3 px-3.5 py-2.5 text-right"
@@ -470,16 +475,17 @@ export default function Mabhas2Reader({
                     <span className="block text-[13px] font-bold" style={{ color: "var(--foreground)" }}>
                       پیوست‌ها و جداول مرجع
                     </span>
-                    <span className="t-meta" style={{ color: "var(--muted-foreground)" }}>
-                      پیوست ۱ تا ۳ — گروه‌بندی، گزارش‌های نظارت، فرم‌ها
+                    <span className="num t-meta" style={{ color: "var(--muted-foreground)" }}>
+                      {appendices.map((a) => a.code).join(" · ")}
                     </span>
                   </span>
                   <ChevronLeft size={15} style={{ color: "var(--muted-foreground)", flexShrink: 0 }} />
                 </button>
+                )}
                 <button
-                  onClick={() => useMhy.getState().requestPracticeMabhas(2)}
+                  onClick={() => useMhy.getState().requestPracticeMabhas(mabhas)}
                   className="press flex min-h-[52px] w-full items-center gap-3 px-3.5 py-2.5 text-right"
-                  aria-label="تمرین سؤالات مبحث ۲"
+                  aria-label={`تمرین سؤالات مبحث ${faNum(mabhas)}`}
                 >
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg" style={{ background: "var(--primary-soft)", color: "var(--primary)" }}>
                     <PenLine size={16} />
@@ -489,7 +495,7 @@ export default function Mabhas2Reader({
                       تمرین سؤالات این مبحث
                     </span>
                     <span className="num t-meta" style={{ color: "var(--muted-foreground)" }}>
-                      {faNum(m2Questions.length)} سؤال مرتبط با مبحث {faNum(2)}
+                      {faNum(m2Questions.length)} سؤال مرتبط با مبحث {faNum(mabhas)}
                     </span>
                   </span>
                   <ChevronLeft size={15} style={{ color: "var(--muted-foreground)", flexShrink: 0 }} />
@@ -501,7 +507,7 @@ export default function Mabhas2Reader({
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-[13px] font-bold" style={{ color: "var(--foreground)" }}>
-                        درسنامه آموزشی مبحث {faNum(2)}
+                        درسنامه آموزشی مبحث {faNum(mabhas)}
                       </span>
                       <span className="t-meta" style={{ color: "var(--muted-foreground)" }}>
                         جمع‌بندی آموزشی — پیوست کتاب
@@ -523,6 +529,7 @@ export default function Mabhas2Reader({
                     فصل {faNum(ch.code)} ← بخش {faNum(sec.code)}
                   </p>
                   <ClauseCard
+                    mabhas={mabhas}
                     clause={clause}
                     studied={studiedBands.includes(clause.id)}
                     related={relatedMap.get(clause.id) ?? []}
@@ -557,7 +564,7 @@ export default function Mabhas2Reader({
                   >
                     {/* سرآغاز فصل */}
                     {ci === 0 && (
-                      <div id={`m2-ch-${ch.code}`} className="mb-3 mt-8 first:mt-0 scroll-mt-4">
+                      <div id={`${pid}-ch-${ch.code}`} className="mb-3 mt-8 first:mt-0 scroll-mt-4">
                         <div className="construction mb-3" />
                         <p className="num text-[11px] font-extrabold tracking-[0.1em]" style={{ color: "var(--primary)" }}>
                           فصل {faNum(ch.code)}
@@ -569,7 +576,7 @@ export default function Mabhas2Reader({
                     )}
                     {/* سرآغاز بخش */}
                     {ci === 0 && (
-                      <div id={`m2-sec-${sec.code}`} className="mb-2 mt-4 scroll-mt-4">
+                      <div id={`${pid}-sec-${sec.code}`} className="mb-2 mt-4 scroll-mt-4">
                         <h3 className="text-[13px] font-bold leading-6" style={{ color: "var(--primary)" }}>
                           بخش {faNum(sec.code)} — {sec.title}
                         </h3>
@@ -577,6 +584,7 @@ export default function Mabhas2Reader({
                       </div>
                     )}
                     <ClauseCard
+                      mabhas={mabhas}
                       clause={clause}
                       studied={studiedBands.includes(clause.id)}
                       related={relatedMap.get(clause.id) ?? []}
@@ -591,8 +599,8 @@ export default function Mabhas2Reader({
           )}
 
           {/* پیوست‌ها — در انتهای جریان کتاب هم قابل مطالعه هستند */}
-          {!query.trim() && (
-            <section id="m2-appendices" aria-label="پیوست‌ها و جداول مرجع" className="mt-8">
+          {!query.trim() && appendices.length > 0 && (
+            <section id={`${pid}-appendices`} aria-label="پیوست‌ها و جداول مرجع" className="mt-8">
               <div className="construction mb-3" />
               <Eyebrow tone="accent">پیوست‌ها و جداول مرجع</Eyebrow>
               <div className="mt-3 space-y-3">
@@ -634,6 +642,8 @@ export default function Mabhas2Reader({
       {/* فهرست sheet — آکاردئون (V3.3.1): با openToc(true) فصل جاری خودکار باز می‌شود */}
       {tocOpen && (
         <TocSheet
+          pid={pid}
+          mabhas={mabhas}
           initialCh={tocInitCh}
           currentCh={loc.ch?.code ?? null}
           chapters={chapters}
@@ -641,6 +651,7 @@ export default function Mabhas2Reader({
           studiedInBook={studiedInBook}
           total={total}
           sectionsTotal={chapters.reduce((a, c) => a + c.sections.length, 0)}
+          hasAppendices={appendices.length > 0}
           hasLesson={hasLesson}
           onOpenLesson={onOpenLesson}
           onClose={() => setTocOpen(false)}
@@ -649,13 +660,13 @@ export default function Mabhas2Reader({
         />
       )}
 
-      {/* جداول مرجع sheet — پیوست‌های ۱ تا ۳ */}
+      {/* جداول مرجع sheet — پیوست‌های انتهای کتاب */}
       {tablesOpen && (
-        <div className="absolute inset-0 z-40 flex flex-col justify-end" role="dialog" aria-modal="true" aria-label="جداول مرجع مبحث ۲">
+        <div className="absolute inset-0 z-40 flex flex-col justify-end" role="dialog" aria-modal="true" aria-label={`جداول مرجع مبحث ${faNum(mabhas)}`}>
           <div className="fade-in absolute inset-0" style={{ background: "var(--scrim)" }} onClick={() => setTablesOpen(false)} aria-hidden />
           <div className="sheet-up relative flex max-h-[85%] flex-col rounded-t-3xl border-t" style={{ background: "linear-gradient(var(--card), var(--card)), var(--background)", borderColor: "var(--border)" }}>
             <div className="flex items-center justify-between px-5 pb-2 pt-4">
-              <h2 className="t-section">جداول مرجع مبحث {faNum(2)}</h2>
+              <h2 className="t-section">پیوست‌ها و جداول مرجع — مبحث {faNum(mabhas)}</h2>
               <button onClick={() => setTablesOpen(false)} aria-label="بستن" className="press flex h-9 w-9 items-center justify-center rounded-xl" style={{ color: "var(--muted-foreground)" }}>
                 <X size={18} />
               </button>
@@ -745,6 +756,7 @@ export default function Mabhas2Reader({
       {/* تست‌های مرتبط sheet — داده‌محور از ارجاع کارت منبع سؤال */}
       {relatedOpen != null && (
         <RelatedSheet
+          mabhas={mabhas}
           clause={allClauses.find((c) => c.id === relatedOpen)!}
           questions={relatedMap.get(relatedOpen) ?? []}
           onClose={() => setRelatedOpen(null)}
@@ -758,6 +770,8 @@ export default function Mabhas2Reader({
  * فقط سر فصل‌ها بسته‌اند؛ کلیک روی فصل → زیر فصل‌ها؛ کلیک روی زیر فصل → بندها.
  * initialCh: فصلی که هنگام باز شدن شیت خودکار باز است (پرش سریع از دکمهٔ شناور). */
 function TocSheet({
+  pid,
+  mabhas,
   initialCh,
   currentCh,
   chapters,
@@ -765,12 +779,15 @@ function TocSheet({
   studiedInBook,
   total,
   sectionsTotal,
+  hasAppendices,
   hasLesson,
   onOpenLesson,
   onClose,
   onTables,
   jumpTo,
 }: {
+  pid: string;
+  mabhas: number;
   initialCh: string | null;
   currentCh: string | null;
   chapters: M2Chapter[];
@@ -778,6 +795,7 @@ function TocSheet({
   studiedInBook: number;
   total: number;
   sectionsTotal: number;
+  hasAppendices: boolean;
   hasLesson: boolean;
   onOpenLesson: () => void;
   onClose: () => void;
@@ -867,7 +885,7 @@ function TocSheet({
                               <ChevronLeft size={13} style={{ color: "var(--muted-foreground)", flexShrink: 0, transform: secIsOpen ? "rotate(-90deg)" : "none", transition: "transform .2s" }} />
                             </button>
                             <button
-                              onClick={() => jumpTo(`m2-sec-${sec.code}`, onClose)}
+                              onClick={() => jumpTo(`${pid}-sec-${sec.code}`, onClose)}
                               aria-label={`پرش به بخش ${faNum(sec.code)}`}
                               className="press flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
                               style={{ color: "var(--primary)", background: "var(--primary-soft)" }}
@@ -898,12 +916,14 @@ function TocSheet({
               </div>
             );
           })}
-          <button onClick={onTables} className="press flex min-h-[48px] w-full items-center gap-2.5 rounded-xl px-3 py-2 text-right" style={{ background: "var(--warning-soft)" }} aria-label="پیوست‌ها و جداول مرجع">
-            <Table2 size={16} style={{ color: "var(--warning)" }} />
-            <span className="text-[13px] font-bold" style={{ color: "var(--warning)" }}>
-              پیوست‌ها و جداول مرجع (۱ تا ۳)
-            </span>
-          </button>
+          {hasAppendices && (
+            <button onClick={onTables} className="press flex min-h-[48px] w-full items-center gap-2.5 rounded-xl px-3 py-2 text-right" style={{ background: "var(--warning-soft)" }} aria-label="پیوست‌ها و جداول مرجع">
+              <Table2 size={16} style={{ color: "var(--warning)" }} />
+              <span className="text-[13px] font-bold" style={{ color: "var(--warning)" }}>
+                پیوست‌ها و جداول مرجع
+              </span>
+            </button>
+          )}
           {hasLesson && (
             <button
               onClick={() => {
@@ -916,7 +936,7 @@ function TocSheet({
             >
               <Bookmark size={16} style={{ color: "var(--success)" }} />
               <span className="text-[13px] font-bold" style={{ color: "var(--success)" }}>
-                درسنامه آموزشی مبحث {faNum(2)}
+                درسنامه آموزشی مبحث {faNum(mabhas)}
               </span>
             </button>
           )}
@@ -928,12 +948,14 @@ function TocSheet({
 
 /* ── کارت بند: کد رسمی + تبصرة متمایز + تعریف برجسته + نکتهٔ آزمونی + تیک مطالعه ── */
 function ClauseCard({
+  mabhas,
   clause: c,
   studied,
   related,
   flash,
   onOpenRelated,
 }: {
+  mabhas: number;
   clause: M2Clause;
   studied: boolean;
   related: MhyQuestion[];
@@ -970,7 +992,7 @@ function ClauseCard({
           ) : null}
         </div>
         <button
-          onClick={() => toggleStudiedBand(c.id, 2)}
+          onClick={() => toggleStudiedBand(c.id, mabhas)}
           aria-pressed={studied}
           aria-label={studied ? "حذف از مطالعه‌شده" : "علامت‌گذاری مطالعه‌شده"}
           className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
@@ -1056,7 +1078,7 @@ function ClauseCard({
 }
 
 /* ── شیت تست‌های مرتبط بند — متن سؤال + پرش به تمرین مبحث ── */
-function RelatedSheet({ clause, questions, onClose }: { clause: M2Clause; questions: MhyQuestion[]; onClose: () => void }) {
+function RelatedSheet({ mabhas, clause, questions, onClose }: { mabhas: number; clause: M2Clause; questions: MhyQuestion[]; onClose: () => void }) {
   return (
     <div className="absolute inset-0 z-40 flex flex-col justify-end" role="dialog" aria-modal="true" aria-label="تست‌های مرتبط">
       <div className="fade-in absolute inset-0" style={{ background: "var(--scrim)" }} onClick={onClose} aria-hidden />
@@ -1091,14 +1113,14 @@ function RelatedSheet({ clause, questions, onClose }: { clause: M2Clause; questi
           <button
             onClick={() => {
               onClose();
-              useMhy.getState().requestPracticeMabhas(2);
+              useMhy.getState().requestPracticeMabhas(mabhas);
             }}
             className="press mt-2 flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-2xl text-[12px] font-extrabold"
             style={{ background: "var(--primary)", color: "#fff" }}
-            aria-label="شروع تمرین مبحث ۲"
+            aria-label={`شروع تمرین مبحث ${faNum(mabhas)}`}
           >
             <PenLine size={15} aria-hidden />
-            تمرین کامل مبحث {faNum(2)}
+            تمرین کامل مبحث {faNum(mabhas)}
           </button>
         </div>
       </div>
@@ -1106,14 +1128,14 @@ function RelatedSheet({ clause, questions, onClose }: { clause: M2Clause; questi
   );
 }
 
-function SubHeader({ onBack }: { onBack: () => void }) {
+function SubHeader({ mabhas, onBack }: { mabhas: number; onBack: () => void }) {
   return (
     <div className="flex items-center gap-2 px-3 pt-4">
       <button onClick={onBack} aria-label="بازگشت" className="press flex h-11 w-11 items-center justify-center rounded-xl" style={{ color: "var(--muted-foreground)" }}>
         <ChevronLeft size={20} style={{ transform: "rotate(180deg)" }} />
       </button>
       <h1 className="min-w-0 flex-1 truncate text-[16px] font-extrabold" style={{ color: "var(--foreground)" }}>
-        مبحث {faNum(2)} — نظامات اداری
+        مبحث {faNum(mabhas)} — {mabhasTitle(mabhas)}
       </h1>
     </div>
   );

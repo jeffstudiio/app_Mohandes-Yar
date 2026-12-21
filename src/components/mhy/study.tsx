@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Bootstrap, MhyBand, LessonJson } from "@/lib/mhy/server";
 import { api } from "@/lib/mhy/api";
 import { useMhy, mabhasTitle, mabhasEdition, SPECIAL_BOOKS } from "@/lib/mhy/store";
-import Mabhas2Reader from "./mabhas2-reader";
+import MabhasBookReader from "./mabhas-book-reader";
 import { faNum, type QLite } from "@/lib/mhy/engines";
 import { SectionHeader, ProgressBar, EmptyState, Btn, SearchField, LoadingBlock, ProgressRing, Eyebrow, CheckBadge, MabhasCover, BookCover, SnapRail, BidiText } from "./ui";
 import {
@@ -97,16 +97,16 @@ export default function Study({
   }, [mabhasIndex, mabhasRegs]);
 
   if (view.kind === "regulation-reader") {
-    // مبحث ۲ «نظامات اداری» — کتابِ ساختاریافتهٔ کامل (V3.3.0): نوار مسیر، تبصره‌ها،
-    // نکات آزمونی، جداول مرجع و تست‌های مرتبط طبق فایل ساختار کاربر
-    if (view.mabhas === 2) {
+    // کتاب‌های ساختاریافتهٔ کامل (V3.3.0 مبحث ۲ + V3.4.0 مبحث‌های ۳ تا ۸): نوار مسیر،
+    // فهرست آکاردئونی، پرش سریع فصل، تبصره‌ها، نکات آزمونی، جداول مرجع و تست‌های مرتبط
+    if ([2, 3, 4, 5, 6, 7, 8].includes(view.mabhas)) {
       return (
-        <Mabhas2Reader
-          mabhas={2}
+        <MabhasBookReader
+          mabhas={view.mabhas}
           jumpBand={view.jumpBand}
           onBack={() => setView({ kind: "root" })}
-          hasLesson={lessonSet.has(2)}
-          onOpenLesson={() => setView({ kind: "lesson-reader", mabhas: 2 })}
+          hasLesson={lessonSet.has(view.mabhas)}
+          onOpenLesson={() => setView({ kind: "lesson-reader", mabhas: view.mabhas })}
         />
       );
     }
