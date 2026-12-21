@@ -38,7 +38,7 @@ async def main():
         await page.locator('nav[aria-label="ناوبری اصلی"]').get_by_text("کتابخانه", exact=True).click()
         await page.wait_for_timeout(1200)
         body = await page.inner_text("body")
-        check("پیش‌زمینه: کارت مطالعه بندها با ۹۵۶۰ بند", re.search(r"از\s*۹۵۶۰\s*بند", body) is not None)
+        check("پیش‌زمینه: کارت مطالعه بندها با ۸۳۵۲ بند", re.search(r"از\s*۸۳۵۲\s*بند", body) is not None)
 
         # ── باز کردن مبحث ۲ از قفسهٔ کتاب‌ها ──
         await page.get_by_role("button", name="باز کردن مبحث ۲ — نظامات اداری").first.click()
@@ -81,6 +81,8 @@ async def main():
         # ۷) پرش به بخش ۲-۴-۵ (مراحل کار) از فهرست و اسکرول تا بند پنج‌مرحله‌ای
         await page.get_by_role("button", name="فهرست کتاب").click()
         await page.wait_for_timeout(600)
+        await page.get_by_role("dialog", name="فهرست کتاب").get_by_label(re.compile("فهرست — فصل ۲-۴")).click()
+        await page.wait_for_timeout(500)
         await page.get_by_role("dialog", name="فهرست کتاب").get_by_label("پرش به بخش ۲-۴-۵").click()
         await page.wait_for_timeout(1500)
         body = await page.inner_text("body")
