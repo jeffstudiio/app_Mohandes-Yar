@@ -203,7 +203,11 @@ def assign_sections(lines, start, cfg):
     cfg["_raw_norm"] = cache_raw_norm
     kept = cfg.get("_kept") or []
     ch_anchors = cfg.get("chAnchors", {})
+    ch_ranges = cfg.get("chRanges", {})
     chs_num = [(ch, tuple(int(x) for x in ch["code"].split("-")) if ch["code"].replace("-", "").isdigit() else None) for ch in chapters]
+    for ch, code in chs_num:
+        if ch["code"] in ch_ranges:
+            ch_starts[ch["code"]] = kept_index_of_raw(kept, ch_ranges[ch["code"]][0])
     if ch_anchors:
         raw_cursor = kept[start][0] if start < len(kept) else len(raw)
         for ch, code in chs_num:
@@ -221,9 +225,9 @@ def assign_sections(lines, start, cfg):
                 ch_starts[ch["code"]] = None
         cursor = start
 
-    # ── فاز ۱: سربرگ فصل‌ها (فقط برای فصل‌های بدون chAnchor؛ لنگرهای دستی بازنویسی نمی‌شوند) ──
+    # ── فاز ۱: سربرگ فصل‌ها (فقط برای فصل‌های بدون chAnchor/chRange؛ لنگرهای دستی بازنویسی نمی‌شوند) ──
     for i, (ch, code) in enumerate(chs_num):
-        if ch_anchors.get(ch["code"]) and ch_starts.get(ch["code"]) is not None:
+        if ch_starts.get(ch["code"]) is not None and (ch_anchors.get(ch["code"]) or ch["code"] in ch_ranges):
             cursor = max(cursor, ch_starts[ch["code"]] + 1)
             continue
         if code is None or ch.get("sections") is None and ch.get("syntheticRange"):
@@ -351,7 +355,21 @@ def assign_sections(lines, start, cfg):
         nxt = next((st2 for c2, st2 in ordered[i + 1:] if st2 is not None), None)
         hi = nxt if nxt is not None else end
         ranges[code] = (st, min(hi, end) if nxt is None else hi)
-    return flat, starts, ranges
+    # بازهٔ هر فصل (برای فصل‌های بدون بخش شماره‌دار مثل ۱۳-۱ مبانی عمومی)
+    ch_windows = {}
+    ch_list = [c for c in chapters]
+    for i, c in enumerate(ch_list):
+        lo = ch_starts.get(c["code"])
+        hi = len(lines)
+        for j in range(i + 1, len(ch_list)):
+            st2 = ch_starts.get(ch_list[j]["code"])
+            if st2 is not None:
+                hi = st2
+                break
+        if lo is None:
+            lo = start
+        ch_windows[c["code"]] = (lo, min(hi, end) if hi >= end else hi)
+    return flat, starts, ranges, ch_windows
 
 CONNECTORS = ("یا ", "و ", "،", "تا ", "که ", "را ", "به ", "از ", "با ", "مطابق ", "بر ", "در ", "طبق ", "برای ", "هر ", "این ", "نیز ", "همچنین ", "آن ", "موارد ", "است ", "شود ", "کنترل ", "اثر ", "باید ")
 
@@ -479,13 +497,17 @@ def band_refs(text, book_num, self_code):
 
 DEF_TERM_RE = re.compile(r"^[^:؛،.]{2,42}:\s+\S")
 
-def build_synthetic(cfg, ch, lines, pages):
-    """فصل بدون بخش شماره‌دار (تعاریف مبحث ۱۰) — از بازهٔ خامِ اعلام‌شده در اسکلت."""
+def build_synthetic(cfg, ch, lines, pages, lo=None, hi=None):
+    """فصل بدون بخش شماره‌دار (تعاریف مبحث ۱۰، تعاریف مبحث ۱۷) — بازهٔ اعلامی یا پنجرهٔ فصل."""
     raw = cfg.get("_raw_lines")
     kept = cfg["_kept"]
-    lo_raw, hi_raw = ch["syntheticRange"]
-    lo = kept_index_of_raw(kept, lo_raw)
-    hi = kept_index_of_raw(kept, hi_raw)
+    if ch.get("syntheticRange"):
+        lo_raw, hi_raw = ch["syntheticRange"]
+        lo = kept_index_of_raw(kept, lo_raw)
+        hi = kept_index_of_raw(kept, hi_raw)
+    if lo is None or hi is None or hi <= lo:
+        return {"id": f"m{cfg['num']}-ch-{ch['code']}", "code": ch["code"], "title": ch["title"],
+                "sections": [{"id": f"m{cfg['num']}-sec-{ch['code']}", "code": ch["code"], "title": ch["title"], "clauses": []}]}, 0
     clauses = []
     if ch.get("syntheticSplit"):
         cur = None
@@ -512,13 +534,44 @@ def build_synthetic(cfg, ch, lines, pages):
     ch_out = {"id": f"m{cfg['num']}-ch-{ch['code']}", "code": ch["code"], "title": ch["title"], "sections": [sec_out]}
     return ch_out, len(clauses)
 
-def build_book(cfg, flat, starts, ranges, lines, pages):
+def build_book(cfg, flat, starts, ranges, lines, pages, ch_windows=None):
     used = set()
     book_chapters = []
     tot = 0
     for ch, s in flat:
         if s.get("synthetic") or not s["code"].replace("-", "").isdigit():
-            ch_out, n = build_synthetic(cfg, ch, lines, pages)
+            if ch.get("syntheticRange") or ch.get("syntheticSplit"):
+                ch_out, n = build_synthetic(cfg, ch, lines, pages, *(ch_windows.get(ch["code"], (None, None))))
+            elif ch_windows and ch["code"].replace("-", "").isdigit():
+                # فصل بدون بخش شماره‌دار با کد عددی (مثل ۱۳-۱ مبانی عمومی) — کل متن فصل → تفکیک بند با کد فصل
+                lo, hi = ch_windows.get(ch["code"], (None, None))
+                if lo is not None and hi is not None and hi > lo:
+                    preamble, clauses = split_clauses(lines, lo, hi, {"code": ch["code"], "title": ch["title"]}, cfg, used)
+                    if not clauses:
+                        body_txt = "\n".join(x.strip() for x in lines[lo:hi] if norm(x))
+                        clauses = [{"code": ch["code"], "title": ch["title"], "text": body_txt, "page": None}]
+                    for ci, c in enumerate(clauses):
+                        if isinstance(c["text"], list):
+                            c["text"] = "\n".join(x.strip() for x in c["text"] if norm(x)).strip()
+                        extract_notes(c)
+                        tip = cfg.get("examTips", {}).get(ch["code"]) if ci == 0 else None
+                        if tip:
+                            c["examTip"] = tip
+                            c["isHighYield"] = True
+                        refs = band_refs(c["text"] + " " + " ".join(nn["text"] for nn in c.get("notes", [])), cfg["num"], c["code"])
+                        if refs:
+                            c["bandRefs"] = refs
+                        c.pop("page", None)
+                        c["id"] = None
+                        tot += 1
+                    sec_out = {"id": f"m{cfg['num']}-sec-{ch['code']}", "code": ch["code"], "title": ch["title"], "clauses": clauses}
+                    ch_out = {"id": f"m{cfg['num']}-ch-{ch['code']}", "code": ch["code"], "title": ch["title"], "sections": [sec_out]}
+                    book_chapters.append(ch_out)
+                    continue
+                else:
+                    ch_out, n = build_synthetic(cfg, ch, lines, pages)
+            else:
+                ch_out, n = build_synthetic(cfg, ch, lines, pages)
             book_chapters.append(ch_out)
             tot += n
             continue
@@ -592,18 +645,24 @@ def synthetic_range(cfg, ch, pages):
     return (lo, hi if hi else len(pages))
 
 def book_end_from_appendices(cfg, lines, last_start):
-    """انتهای متن اصلی = نخستین پیوستِ واقعی بعد از آخرین بخش."""
+    """انتهای متن اصلی = نخستین پیوستِ واقعی بعد از آخرین بخش (appRange مقدم بر anchor)."""
     body_start = cfg["_body_start"]
+    kept = cfg.get("_kept") or []
     ends = []
     for a in cfg.get("appendices", []):
-        anchor = a.get("anchor") or cfg.get("appAnchors", {}).get(a["code"])
-        if not anchor:
-            continue
-        for k in range(body_start, len(lines)):
-            if anchor in norm(lines[k]):
-                if k > last_start:
-                    ends.append(k)
-                break
+        pos = None
+        if a.get("appRange"):
+            pos = kept_index_of_raw(kept, a["appRange"][0])
+        else:
+            anchor = a.get("anchor") or cfg.get("appAnchors", {}).get(a["code"])
+            if anchor:
+                anc_n = norm(anchor)
+                for k in range(body_start, len(lines)):
+                    if anc_n in norm(lines[k]):
+                        pos = k
+                        break
+        if pos is not None and pos > last_start:
+            ends.append(pos)
     return min(ends) if ends else len(lines)
 
 def build_appendices(cfg, lines, sec_starts):
@@ -683,7 +742,7 @@ def run_book(cfg):
     start = next((k for k, (ri, _) in enumerate(kept) if ri >= raw_start), len(lines))
     cfg["_body_start"] = start
     cfg["_headers"] = header_set(cfg)
-    flat, starts, ranges = assign_sections(lines, start, cfg)
+    flat, starts, ranges, ch_windows = assign_sections(lines, start, cfg)
     # گزارش پنجرهٔ فصل‌ها (raw index + متن سربرگ) برای عیب‌یابی لنگرها
     if os.environ.get("MHY_CHDEBUG"):
         chs_dbg = cfg["chapters"]
@@ -697,7 +756,7 @@ def run_book(cfg):
                 print(f"    ch {ch['code']:>6} raw{k if k is not None else '?':>6} «{rn[k][:50] if k is not None else ''}»")
                 if k is not None:
                     cursor = k + 1
-    chapters, tot = build_book(cfg, flat, starts, ranges, lines, pages)
+    chapters, tot = build_book(cfg, flat, starts, ranges, lines, pages, ch_windows)
     appendices = build_appendices(cfg, lines, [v for v in starts.values() if v is not None])
     book = {"num": cfg["num"], "code": cfg["code"], "title": cfg["title"], "edition": cfg["edition"],
             "source": cfg["source"], "chapters": chapters, "appendices": appendices}
