@@ -394,7 +394,11 @@ def split_clauses(lines, lo, hi, sch, cfg, used_codes):
         cand = sparts + trail
         ok = all(str(t).isdigit() for t in trail)
         if ok and any(tail.startswith(w) for w in CONNECTORS):
-            ok = False
+            # ارجاع درون‌متنی با کد آغازین رد می‌شود؛ اما ادامهٔ یکنوای ترتیب بند واقعی است
+            seq_ok = prev is None or (
+                (len(cand) == len(prev) and cand[:-1] == prev[:-1] and cand[-1] == prev[-1] + 1)
+                or (len(cand) > len(prev) and cand[:len(prev)] == prev and trail[-1] == 1))
+            ok = bool(seq_ok)
         if ok:
             if prev is None:
                 ok = True  # نخستین بند بخش — با هر عدد شروع رسمی
