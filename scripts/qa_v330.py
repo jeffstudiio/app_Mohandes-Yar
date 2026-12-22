@@ -38,7 +38,7 @@ async def main():
         await page.locator('nav[aria-label="ناوبری اصلی"]').get_by_text("کتابخانه", exact=True).click()
         await page.wait_for_timeout(1200)
         body = await page.inner_text("body")
-        check("پیش‌زمینه: کارت مطالعه بندها با ۸۳۵۲ بند", re.search(r"از\s*۸۳۵۲\s*بند", body) is not None)
+        check("پیش‌زمینه: کارت مطالعه بندها با ۵۳۰۵ بند", re.search(r"از\s*۵۳۰۵\s*بند", body) is not None)
 
         # ── باز کردن مبحث ۲ از قفسهٔ کتاب‌ها ──
         await page.get_by_role("button", name="باز کردن مبحث ۲ — نظامات اداری").first.click()

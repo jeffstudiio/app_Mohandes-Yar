@@ -239,12 +239,15 @@ def assign_sections(lines, start, cfg):
         later_canons = [canon_code(code2, conf) for c2, code2 in chs_num[i + 1:] if code2]
         found = None
         k = cursor
-        # سربرگ قطعی (canon) — کل بدنه جلوتر از cursor جست‌وجو می‌شود
+        # سربرگ قطعی (canon) — کل بدنه جلوتر از cursor جست‌وجو می‌شود؛ گیت عنوانِ ملایم
+        # جلوی گرفتنِ ارجاع‌های درون‌متنی با کد ۲قسمتیِ فصل را می‌گیرد (مثل «17-7 قطر لوله رابط…»)
         while k < len(lines):
             c = cache_c[k]
             if c and len(c) == len(code) and canon_code(c, conf) == cexp:
-                found = k
-                break
+                ts = title_sim(code_tail(lines[k])[:120], title[:120])
+                if (not gate) or ts >= 0.35:
+                    found = k
+                    break
             k += 1
         if found is None:
             # مسیر بازیابی: کد خراب + عنوان درست + خط سربرگ‌نما — با گاردِ «این خط سربرگ قطعیِ فصلِ بعدی نیست»
