@@ -48,7 +48,7 @@ async def main():
         await page.locator('nav[aria-label="ناوبری اصلی"]').get_by_text("کتابخانه", exact=True).click()
         await page.wait_for_timeout(1400)
         body = await page.inner_text("body")
-        check("پیش‌زمینه: کارت مطالعه بندها با ۵۳۰۵ بند", re.search(r"از\s*۵٬?۳۰۵\s*بند", body) is not None or "۵۳۰۵" in body, body[:200])
+        check("پیش‌زمینه: کارت مطالعه بندها با ۵۰۵۱ بند", re.search(r"از\s*۵٬?۰۵۱\s*بند", body) is not None or "۵۰۵۱" in body, body[:200])
 
         # قفسهٔ کامل کتاب‌ها — «مشاهده همه»
         view_all = page.get_by_role("button", name=re.compile("مشاهده همه")).last
@@ -159,7 +159,7 @@ async def main():
         await page.locator('nav[aria-label="ناوبری اصلی"]').get_by_text("تنظیمات", exact=True).click()
         await page.wait_for_timeout(900)
         body = await page.inner_text("body")
-        check("تنظیمات: V3.5.0", "V3.5.0" in body)
+        check("تنظیمات: V3.6.0", "V3.6.0" in body)
 
         check("بدون خطای صفحه (pageerror)", len(errors) == 0, "; ".join(errors[:3]))
 
