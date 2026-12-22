@@ -330,10 +330,10 @@ def assign_sections(lines, start, cfg):
                     head = n[:20]
                     dseq = "".join(re.findall(r"\d", head))
                     ts3 = title_sim(code_tail(lines[k])[:120], s["title"][:120])
-                    if ts3 >= 0.78 and len(n) <= 95 and dseq:
+                    if ts3 >= 0.85 and len(n) <= 95 and dseq:
                         it = iter(dseq)
                         hits = sum(1 for x in expd if x in it)
-                        if hits >= len(expd) - 1 and dseq[0] == expd[0]:
+                        if hits == len(expd) and dseq[0] == expd[0]:
                             found = k
                             break
                     k += 1
