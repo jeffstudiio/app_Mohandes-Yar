@@ -387,6 +387,15 @@ def split_clauses(lines, lo, hi, sch, cfg, used_codes):
             continue  # تکرار سربرگ فصل/بخش در صفحات بعدی
         c = line_code(l)
         if c is None or len(c) <= d:
+            if sch.get("splitTerms"):
+                n0 = norm(l)
+                if DEF_TERM_RE.match(n0) and len(n0) > 25 and n0 not in cfg.get("_headers", set()):
+                    term, _, body = n0.partition(":")
+                    term = re.sub(r"^[\d\-.\s]+", "", term).strip() or term.strip()
+                    cur = {"code": "-".join(str(x) for x in sparts), "title": term[:70],
+                           "text": [body.strip()] if body.strip() else [], "page": None}
+                    clauses.append(cur)
+                    continue
             (cur["text"].append(l) if cur else preamble.append(l))
             continue
         tail = code_tail(l)
