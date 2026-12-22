@@ -824,10 +824,11 @@ def main():
     if reg:
         regs = json.load(open(f"{DB}/regulations.json", encoding="utf-8"))
         for n in which:
-            if n not in books:
+            key = int(n) if str(n).isdigit() else n
+            if key not in books:
                 continue
             flat = []
-            for ch in books[n]["chapters"]:
+            for ch in books[key]["chapters"]:
                 for s in ch["sections"]:
                     for c in s["clauses"]:
                         text = c["text"]
@@ -835,9 +836,9 @@ def main():
                             text += f"\n{x['code']}: {x['text']}" if x.get("code") else f"\n{x['text']}"
                         flat.append({"id": c["id"], "band": c["code"], "title": c["title"],
                                      "page": c.get("page"), "line": None, "text": text})
-            old = len(regs[str(n)])
-            regs[str(n)] = flat
-            print(f"  ✓ regulations.json['{n}']: {old} بند قدیمی → {len(flat)} بند ساختاریافته")
+            old = len(regs[str(key)])
+            regs[str(key)] = flat
+            print(f"  ✓ regulations.json['{key}']: {old} بند قدیمی → {len(flat)} بند ساختاریافته")
         ids = [b["id"] for v in regs.values() for b in v]
         assert len(ids) == len(set(ids)), "duplicate band ids!"
         json.dump(regs, open(f"{DB}/regulations.json", "w", encoding="utf-8"), ensure_ascii=False)

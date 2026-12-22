@@ -69,14 +69,22 @@ export default function MabhasBookReader({
   onBack,
   hasLesson,
   onOpenLesson,
+  src,
+  title,
 }: {
   mabhas: number;
   jumpBand?: string;
   onBack: () => void;
   hasLesson: boolean;
   onOpenLesson: () => void;
+  /** حالت کتاب تخصصی/راهنما — داده از مسیر سفارشی (guide-e1-structure.json …) */
+  src?: string;
+  /** عنوان نمایشی در حالت راهنما */
+  title?: string;
 }) {
   const pid = `m${mabhas}`; // پیشوند idهای درون‌صفحه‌ای
+  const isGuide = Boolean(src);
+  const bookName = isGuide ? (title ?? "کتاب") : `مبحث ${faNum(mabhas)}`;
   const [book, setBook] = useState<Mabhas2Book | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -95,22 +103,24 @@ export default function MabhasBookReader({
 
   useEffect(() => {
     const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-    fetch(`${BASE}/data/mabhas${mabhas}-structure.json`, { cache: "force-cache" })
+    const url = src ? `${BASE}${src}` : `${BASE}/data/mabhas${mabhas}-structure.json`;
+    fetch(url, { cache: "force-cache" })
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();
       })
       .then((j) => setBook(j))
       .catch(() => setError("ساختار کتاب بارگذاری نشد."));
-    setLastStudy({ mabhas, bandId: null, kind: "regulation", at: Date.now() });
-  }, [mabhas, setLastStudy]);
+    if (!isGuide) setLastStudy({ mabhas, bandId: null, kind: "regulation", at: Date.now() });
+  }, [mabhas, src, isGuide, setLastStudy]);
 
   // تست‌های مرتبط — داده‌محور از ارجاع بندها در کارت منبع سؤالات (بدون جعل)
   useEffect(() => {
+    if (isGuide) return;
     api.questions({ mabhas, limit: 100 })
       .then((j) => setM2Questions(j.items ?? []))
       .catch(() => setM2Questions([]));
-  }, [mabhas]);
+  }, [mabhas, isGuide]);
 
   const chapters = book?.chapters ?? [];
   const allClauses = useMemo(() => chapters.flatMap((c) => c.sections.flatMap((s) => s.clauses)), [chapters]);
@@ -235,9 +245,11 @@ export default function MabhasBookReader({
   if (error) {
     return (
       <div className="flex min-h-0 flex-1 flex-col screen-in">
-        <SubHeader mabhas={mabhas} onBack={onBack} />
+        <SubHeader mabhas={mabhas} onBack={onBack} title={isGuide ? title : undefined} />
         <div className="phone-scroll min-h-0 flex-1 overflow-y-auto">
-          <MabhasCover mabhas={mabhas} variant="hero" className="mx-5 mt-2" title={mabhasTitle(mabhas)} meta="متن ساختاریافتهٔ کتاب" />
+          {!isGuide && (
+            <MabhasCover mabhas={mabhas} variant="hero" className="mx-5 mt-2" title={mabhasTitle(mabhas)} meta="متن ساختاریافتهٔ کتاب" />
+          )}
           <EmptyState icon={BookMarked} title="ساختار کتاب بارگذاری نشد" desc="اتصال را بررسی کنید و صفحه را مجدد باز کنید." />
         </div>
       </div>
@@ -280,10 +292,10 @@ export default function MabhasBookReader({
         </button>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-[14px] font-extrabold" style={{ color: "var(--foreground)", direction: "rtl" }}>
-            مبحث {faNum(book.num)} — {book.title}
+            {isGuide ? (title ?? book.title) : `مبحث ${faNum(book.num)} — ${book.title}`}
           </h1>
           <p className="num t-meta" style={{ color: "var(--muted-foreground)" }}>
-            مبحث {faNum(book.num)} · {faNum(chapters.length)} فصل · {faNum(chapters.reduce((a, c) => a + c.sections.length, 0))} بخش · {faNum(total)} بند · ٪{faNum(pct)} مطالعه‌شده
+            {isGuide ? `${book.edition} · ` : `مبحث ${faNum(book.num)} · `}{faNum(chapters.length)} فصل · {faNum(chapters.reduce((a, c) => a + c.sections.length, 0))} بخش · {faNum(total)} بند · ٪{faNum(pct)} مطالعه‌شده
           </p>
         </div>
         {appendices.length > 0 && (
@@ -323,7 +335,7 @@ export default function MabhasBookReader({
         aria-label="نوار مسیر کتاب"
       >
         <span className="num text-[10.5px] font-extrabold shrink-0 whitespace-nowrap" style={{ color: "var(--primary)" }}>
-          مبحث {faNum(mabhas)}
+          {bookName}
         </span>
         {loc.ch ? crumbs : (
           <span className="t-meta" style={{ color: "var(--muted-foreground)" }}>
@@ -345,14 +357,25 @@ export default function MabhasBookReader({
       {/* سطح مطالعه — خودِ کتاب: جلد، فهرست، فصل‌ها، بخش‌ها، بندها */}
       <div ref={scrollRef} className="phone-scroll min-h-0 flex-1 overflow-y-auto px-5 pb-16 pt-4">
         <div className="mx-auto max-w-[560px]">
-          <MabhasCover
-            mabhas={mabhas}
-            variant="banner"
-            className="mb-4"
-            title={mabhasTitle(mabhas)}
-            meta={`${faNum(chapters.length)} فصل · ${faNum(total)} بند · ٪${faNum(pct)} مطالعه‌شده`}
-            progress={pct}
-          />
+          {isGuide ? (
+            <div
+              className="mb-4 rounded-3xl border px-5 py-6 text-center"
+              style={{ borderColor: "var(--border)", background: "var(--primary-soft)" }}
+            >
+              <div className="text-[11px] font-bold" style={{ color: "var(--primary)" }}>کتاب تخصصی کتابخانه</div>
+              <div className="mt-1.5 text-[15px] font-extrabold leading-6" style={{ color: "var(--foreground)" }}>{title ?? book.title}</div>
+              <div className="num t-meta mt-1" style={{ color: "var(--muted-foreground)" }}>{book.edition}</div>
+            </div>
+          ) : (
+            <MabhasCover
+              mabhas={mabhas}
+              variant="banner"
+              className="mb-4"
+              title={mabhasTitle(mabhas)}
+              meta={`${faNum(chapters.length)} فصل · ${faNum(total)} بند · ٪${faNum(pct)} مطالعه‌شده`}
+              progress={pct}
+            />
+          )}
           <p className="t-caption mb-4 text-center leading-5" style={{ color: "var(--muted-foreground)" }}>
             {book.edition}
           </p>
@@ -486,6 +509,7 @@ export default function MabhasBookReader({
                   onClick={() => useMhy.getState().requestPracticeMabhas(mabhas)}
                   className="press flex min-h-[52px] w-full items-center gap-3 px-3.5 py-2.5 text-right"
                   aria-label={`تمرین سؤالات مبحث ${faNum(mabhas)}`}
+                  hidden={isGuide}
                 >
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg" style={{ background: "var(--primary-soft)", color: "var(--primary)" }}>
                     <PenLine size={16} />
@@ -666,7 +690,7 @@ export default function MabhasBookReader({
           <div className="fade-in absolute inset-0" style={{ background: "var(--scrim)" }} onClick={() => setTablesOpen(false)} aria-hidden />
           <div className="sheet-up relative flex max-h-[85%] flex-col rounded-t-3xl border-t" style={{ background: "linear-gradient(var(--card), var(--card)), var(--background)", borderColor: "var(--border)" }}>
             <div className="flex items-center justify-between px-5 pb-2 pt-4">
-              <h2 className="t-section">پیوست‌ها و جداول مرجع — مبحث {faNum(mabhas)}</h2>
+              <h2 className="t-section">پیوست‌ها و جداول مرجع{isGuide ? "" : ` — مبحث ${faNum(mabhas)}`}</h2>
               <button onClick={() => setTablesOpen(false)} aria-label="بستن" className="press flex h-9 w-9 items-center justify-center rounded-xl" style={{ color: "var(--muted-foreground)" }}>
                 <X size={18} />
               </button>
@@ -1128,14 +1152,14 @@ function RelatedSheet({ mabhas, clause, questions, onClose }: { mabhas: number; 
   );
 }
 
-function SubHeader({ mabhas, onBack }: { mabhas: number; onBack: () => void }) {
+function SubHeader({ mabhas, onBack, title }: { mabhas: number; onBack: () => void; title?: string }) {
   return (
     <div className="flex items-center gap-2 px-3 pt-4">
       <button onClick={onBack} aria-label="بازگشت" className="press flex h-11 w-11 items-center justify-center rounded-xl" style={{ color: "var(--muted-foreground)" }}>
         <ChevronLeft size={20} style={{ transform: "rotate(180deg)" }} />
       </button>
       <h1 className="min-w-0 flex-1 truncate text-[16px] font-extrabold" style={{ color: "var(--foreground)" }}>
-        مبحث {faNum(mabhas)} — {mabhasTitle(mabhas)}
+        {title ?? `مبحث ${faNum(mabhas)} — ${mabhasTitle(mabhas)}`}
       </h1>
     </div>
   );

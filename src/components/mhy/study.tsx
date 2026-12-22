@@ -29,6 +29,13 @@ type StudyView =
 /** رنگ پیل کد کتاب‌های تخصصی — چرخهٔ سه‌رنگ مثل HTML مرجع (نارنجی/سبز/آبی) */
 const SPECIAL_ACCENTS = ["#EE9245", "#2FB380", "#60A5FA"];
 
+/* راهنماهای دارای کتابِ ساختاریافتهٔ کامل (V3.6.0) — ریدر مباحث با دادهٔ مستقل */
+const GUIDE_BOOK_SRC: Record<string, string> = {
+  "structural-calc-guide": "/data/guide-e1-structure.json",
+  "masonry-wall": "/data/guide-e2-structure.json",
+  "damper-guide": "/data/guide-e3-structure.json",
+};
+
 /** تعداد ردیف کتاب تخصصی در حالت خلاصه — بقیه با «مشاهده همه» باز می‌شوند (بند ۶ درخواست کاربر) */
 const SPECIAL_PREVIEW = 4;
 
@@ -97,9 +104,9 @@ export default function Study({
   }, [mabhasIndex, mabhasRegs]);
 
   if (view.kind === "regulation-reader") {
-    // کتاب‌های ساختاریافتهٔ کامل (V3.3.0 مبحث ۲ + V3.4.0 مبحث‌های ۳ تا ۸ + V3.5.0 مبحث‌های ۹ تا ۱۷):
+    // کتاب‌های ساختاریافتهٔ کامل (V3.3.0 مبحث ۲ + V3.4.0 مبحث‌های ۳ تا ۸ + V3.5.0 مبحث‌های ۹ تا ۱۷ + V3.6.0 مبحث‌های ۱۸ تا ۲۳):
     // نوار مسیر، فهرست آکاردئونی، پرش سریع فصل، تبصره‌ها، نکات آزمونی، جداول مرجع و تست‌های مرتبط
-    if (view.mabhas >= 2 && view.mabhas <= 17) {
+    if (view.mabhas >= 2 && view.mabhas <= 23) {
       return (
         <MabhasBookReader
           mabhas={view.mabhas}
@@ -125,6 +132,20 @@ export default function Study({
   }
   if (view.kind === "special-book") {
     const b = SPECIAL_BOOKS.find((x) => x.id === view.bookId);
+    // راهنماهای دارای کتابِ ساختاریافتهٔ کامل (V3.6.0) — همان تجربهٔ ریدر مباحث
+    const guideSrc = GUIDE_BOOK_SRC[view.bookId];
+    if (b && guideSrc) {
+      return (
+        <MabhasBookReader
+          mabhas={0}
+          src={guideSrc}
+          title={b.title}
+          onBack={() => setView({ kind: "root" })}
+          hasLesson={false}
+          onOpenLesson={() => {}}
+        />
+      );
+    }
     return b ? <SpecialBookReader book={b} onBack={() => setView({ kind: "root" })} /> : null;
   }
 
