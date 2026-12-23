@@ -68,7 +68,8 @@ export default function Study({
   }, [initialView]);
 
   const mabhasRegs = bootstrap?.mabhasWithRegulation ?? [];
-  const mabhasIndex = bootstrap?.mabhasIndex ?? [];
+  /** کتاب‌های مقررات — مستقل از بانک سؤالات (V3.6.1): قفسهٔ کتابخانه و پیشرفت بندها از این منبع می‌خوانند */
+  const regBooks = bootstrap?.regulationBooks ?? [];
   const [lessons, setLessons] = useState<{ mabhas: number; title: string; topics: number }[]>([]);
   useEffect(() => {
     api.lessons().then((j) => setLessons(j.lessons)).catch(() => setLessons([]));
@@ -86,22 +87,22 @@ export default function Study({
   const bandProgress = useMemo(() => {
     const byM = studiedBandsByMabhas ?? {};
     const studied = new Set(studiedBands);
-    return mabhasIndex
+    return regBooks
       .map(({ mabhas, bands }) => {
         const done = (byM[mabhas] ?? []).filter((id) => studied.has(id)).length;
         return { mabhas, total: bands, done, pct: bands ? (done / bands) * 100 : 0 };
       })
       .filter((r) => r.done > 0)
       .sort((a, b) => b.pct - a.pct || b.done - a.done || a.mabhas - b.mabhas);
-  }, [studiedBandsByMabhas, studiedBands, mabhasIndex]);
+  }, [studiedBandsByMabhas, studiedBands, regBooks]);
 
   /** فهرست کامل کتاب‌های مقررات (بند ۵) — مباحث دیتابیس + مبحث ۲۴ «انطباق شهری ساختمان»
    *  (ابلاغ رسمی وزارت راه و شهرسازی ۱۴۰۴؛ متن کاملش هنوز در کتابخانه نیست → «در انتظار متن کامل») */
   const libraryBooks = useMemo(() => {
-    const items = mabhasIndex.map((mi) => ({ mabhas: mi.mabhas, bands: mi.bands, hasText: mabhasRegs.includes(mi.mabhas) }));
+    const items = regBooks.map((rb) => ({ mabhas: rb.mabhas, bands: rb.bands, hasText: rb.bands > 0 }));
     if (!items.some((x) => x.mabhas === 24)) items.push({ mabhas: 24, bands: 0, hasText: false });
     return items.sort((a, b) => a.mabhas - b.mabhas);
-  }, [mabhasIndex, mabhasRegs]);
+  }, [regBooks]);
 
   if (view.kind === "regulation-reader") {
     // کتاب‌های ساختاریافتهٔ کامل (V3.3.0 مبحث ۲ + V3.4.0 مبحث‌های ۳ تا ۸ + V3.5.0 مبحث‌های ۹ تا ۱۷ + V3.6.0 مبحث‌های ۱۸ تا ۲۳):

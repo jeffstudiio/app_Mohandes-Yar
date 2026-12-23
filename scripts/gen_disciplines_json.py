@@ -55,6 +55,12 @@ sessions = [
     for s in content.get("sessions", [])
 ]
 
+# کتاب‌های مقررات — مستقل از بانک سؤالات (V3.6.1): شمار واقعی بندهای هر مبحث از پیکرهٔ مقررات
+regulation_books = [
+    {"mabhas": int(k), "bands": len(v)}
+    for k, v in sorted(regulations.items(), key=lambda x: int(x[0]))
+]
+
 out = {
     "stats": content["stats"],
     "disciplines": content["disciplines"],
@@ -62,6 +68,7 @@ out = {
     "sessions": sessions,
     "mabhasIndex": mabhas_index,
     "mabhasWithRegulation": sorted(int(k) for k in regulations.keys()),
+    "regulationBooks": regulation_books,
 }
 
 os.makedirs(os.path.join(ROOT, "public/data"), exist_ok=True)

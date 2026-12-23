@@ -31,7 +31,7 @@ import type {{ Bootstrap }} from "./content-core";
 
 export type BootStatic = Pick<
   Bootstrap,
-  "stats" | "disciplines" | "disciplineStats" | "sessions" | "mabhasIndex" | "mabhasWithRegulation"
+  "stats" | "disciplines" | "disciplineStats" | "sessions" | "mabhasIndex" | "mabhasWithRegulation" | "regulationBooks"
 >;
 
 export const BOOT_STATIC: BootStatic = {body};

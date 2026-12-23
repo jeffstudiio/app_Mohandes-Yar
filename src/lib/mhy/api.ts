@@ -32,7 +32,7 @@ function store(): Promise<core.ContentStore> {
 // حالا اسنپ‌شات واقعی داخل JS است: صفحهٔ شروع با صفر درخواست شبکه باز می‌شود،
 // حتی اگر اتصال کاملاً قطع باشد؛ محتوای سنگین lazy و فقط برای قابلیت‌های واقعی می‌آید.
 
-type MiniBoot = Pick<core.Bootstrap, "stats" | "disciplines" | "disciplineStats" | "sessions" | "mabhasIndex" | "mabhasWithRegulation">;
+type MiniBoot = Pick<core.Bootstrap, "stats" | "disciplines" | "disciplineStats" | "sessions" | "mabhasIndex" | "mabhasWithRegulation" | "regulationBooks">;
 
 function miniToBootstrap(m: MiniBoot): core.Bootstrap {
   return { ...m, mabhasWithRegulation: m.mabhasWithRegulation ?? [] };

@@ -206,7 +206,7 @@ export const useMhy = create<MhyState>()(
     }),
     {
       name: "mhy-v2-state",
-      version: 3,
+      version: 4,
       // ── v0 → v1 migration: scalar competency → multi-select competencies (§9.3/§32.6) ──
       migrate: (persisted, version) => {
         const p = (persisted ?? {}) as Record<string, unknown>;
@@ -241,6 +241,21 @@ export const useMhy = create<MhyState>()(
         if (version < 3) {
           // v2 → v3: نگاشت مبحث بندهای مطالعه‌شده (کارت «مطالعه بندها» کتابخانه)
           if (p.studiedBandsByMabhas === undefined) p.studiedBandsByMabhas = {};
+        }
+        if (version < 4) {
+          // v3 → v4 (V3.6.1): پاک‌سازی بانک سؤالات آزمون — همهٔ دادهٔ آزمونِ آزمایشی حذف شد و
+          // سؤال‌های جدید جایگزین می‌شوند؛ رفرنس‌های محلیِ دستگاه به سؤال‌های قدیمی (qidها و
+          // نام جلسه‌های رسمی) dangling می‌شدند → یک‌بارِ همیشه، دادهٔ مرتبط با سؤال صفر می‌شود.
+          // حفظ: profile/theme/license و کل دادهٔ مطالعهٔ کتابخانه (بندها/مطالعه/فعالیت).
+          p.answers = {};
+          p.bookmarks = [];
+          p.notes = {};
+          p.mistakes = [];
+          p.attempts = [];
+          p.examDraft = null;
+          p.wrongCounts = {};
+          p.reported = [];
+          p.officialSessionsSeen = [];
         }
         return p as MhyState;
       },

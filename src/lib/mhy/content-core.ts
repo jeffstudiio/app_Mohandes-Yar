@@ -87,6 +87,8 @@ export type Bootstrap = {
   sessions: MhySession[];
   mabhasWithRegulation: number[];
   mabhasIndex: { mabhas: number; questions: number; official: number; bands: number; topics: string[] }[];
+  /** کتاب‌های مقررات — مشتق از پیکرهٔ مقررات، مستقل از بانک سؤالات (V3.6.1) */
+  regulationBooks: { mabhas: number; bands: number }[];
 };
 
 export type ContentData = {
@@ -121,6 +123,11 @@ export function getBootstrap(s: ContentStore): Bootstrap {
     if (q.topic) e.topics.add(q.topic);
     mabhasIndex.set(q.mabhas, e);
   }
+  // کتاب‌های مقررات — مستقل از سؤالات: شمار واقعی بندهای هر مبحث از پیکرهٔ مقررات (V3.6.1)
+  const regulationBooks: { mabhas: number; bands: number }[] = Object.keys(s.regulations)
+    .map(Number)
+    .sort((a, b) => a - b)
+    .map((m) => ({ mabhas: m, bands: s.regulations[String(m)]?.length ?? 0 }));
   return {
     stats: s.stats,
     disciplines: s.disciplines,
@@ -129,6 +136,7 @@ export function getBootstrap(s: ContentStore): Bootstrap {
     mabhasWithRegulation: Object.keys(s.regulations)
       .map(Number)
       .sort((a, b) => a - b),
+    regulationBooks,
     mabhasIndex: [...mabhasIndex.entries()]
       .sort((a, b) => a[0] - b[0])
       .map(([mabhas, v]) => ({
