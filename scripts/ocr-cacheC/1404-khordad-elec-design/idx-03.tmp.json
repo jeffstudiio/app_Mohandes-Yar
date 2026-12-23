@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 8, \"stem\": \"اگر جریان اتصال کوتاه ترانسفورماتورهای TR₁ و TR₂ و TR₃ هر کدام I\\\"k باشد، حداقل سطح جریان اتصال کوتاه در شینهٔ تابلو AB و کلید Q₂ به‌ترتیب عبارت است از:\", \"opts\": [\"(۱) 2 I\\\"k و 3 I\\\"k\", \"(۲) I\\\"k و 3 I\\\"k\", \"(۳) 2 I\\\"k و 2 I\\\"k\", \"(۴) 3 I\\\"k و 2 I\\\"k\"], \"fig\": true}, {\"n\": 9, \"stem\": \"برق اضطراری یک ساختمان از طریق یک دستگاه دیزل‌ژنراتور با ظرفیت مناسب (PRIME) تأمین می‌گردد، کدام‌یک از شکل‌های زیر در خصوص دیزل‌ژنراتور این ساختمان صحیح است؟\", \"opts\": [\"(۱) شکل ۱\", \"(۲) شکل ۲\", \"(۳) شکل ۳\", \"(۴) شکل ۴\"], \"fig\": true}]}",
+        "reasoning_content": "Two questions with figures. Transcribe.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798104546,
+  "id": "2026122417285965e07ffb034c4d38",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026122417285965e07ffb034c4d38",
+  "usage": {
+    "completion_tokens": 282,
+    "completion_tokens_details": {
+      "reasoning_tokens": 9
+    },
+    "prompt_tokens": 8288,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8570
+  }
+}

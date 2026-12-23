@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 8, \"stem\": \"اگر جریان اتصال کوتاه ترانسفورماتورهای TR1، TR2 و TR3 هر کدام I\\\"k باشد، حداقل سطح جریان اتصال کوتاه در شینه تابلوی AB و کلید Q2 به‌ترتیب عبارت است از:\", \"opts\": [\"۱) 2 I\\\"k و 3 I\\\"k\", \"۲) I\\\"k و 3 I\\\"k\", \"۳) 2 I\\\"k و 2 I\\\"k\", \"۴) 3 I\\\"k و 2 I\\\"k\"], \"fig\": true}, {\"n\": 9, \"stem\": \"برق اضطراری یک ساختمان از طریق یک دستگاه دیزل‌ژنراتور با ظرفیت مناسب (PRIME) تامین می‌گردد، کدام‌یک از شکل‌های زیر درخصوص دیزل‌ژنراتور این ساختمان صحیح است؟\", \"opts\": [\"۱) شکل ۱\", \"۲) شکل ۲\", \"۳) شکل ۳\", \"۴) شکل ۴\"], \"fig\": true}, {\"n\": 10, \"stem\": \"چنانچه جریان عبوری از بدن ۲ آمپر و زمان قطع وسیله حفاظتی ۲۰ میلی‌ثانیه باشد، احتمال فیبریلاسیون بطنی چند درصد خواهد بود؟\", \"opts\": [\"۱) 5\", \"۲) 60\", \"۳) 40\", \"۴) 15\"], \"fig\": false}]}",
+        "reasoning_content": "Transcribe three questions.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798102991,
+  "id": "202612241703032587cb92d94e40c7",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612241703032587cb92d94e40c7",
+  "usage": {
+    "completion_tokens": 369,
+    "completion_tokens_details": {
+      "reasoning_tokens": 6
+    },
+    "prompt_tokens": 8288,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8657
+  }
+}

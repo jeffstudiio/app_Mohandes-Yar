@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 33, \"stem\": \"- قدرت محاسبه‌شده قیض برق این مشترک چه عددی می‌باشد؟\", \"opts\": [\"765 kW\", \"720 kW\", \"800 kW\", \"850 kW\"], \"fig\": true}, {\"n\": 34, \"stem\": \"- عدد ماکسیمنت این مشترک چه عددی می‌باشد؟\", \"opts\": [\"0.667\", \"0.6\", \"0.708\", \"0.638\"], \"fig\": true}, {\"n\": 35, \"stem\": \"-ضریب بار این مشترک چه عددی می‌باشد؟\", \"opts\": [\"0.759\", \"0.643\", \"0.683\", \"0.715\"], \"fig\": true}, {\"n\": 36, \"stem\": \"-مقدار خازن مورد نیاز چقدر باشد تا سختمان از نوع سخت‌مان بسیار کم‌انرژی (EC++) باشد؟\", \"opts\": [\"518 kVAR\", \"488 kVAR\", \"542 kVAR\", \"576 kVAR\"], \"fig\": true}]}",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798104587,
+  "id": "202612241729418d26a8393d5b4783",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612241729418d26a8393d5b4783",
+  "usage": {
+    "completion_tokens": 261,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 8288,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8549
+  }
+}

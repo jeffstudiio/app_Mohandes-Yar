@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 40, \"stem\": \"کدام یک از شکل‌های زیر در خصوص عملکرد یک دستگاه UPS برای حالتی که خطای اضافه بار و یا اتصال کوتاه در اینورتر اتفاق افتاد باشد، صحیح است؟\", \"opts\": [\"۱) شکل ۱\", \"۲) شکل ۲\", \"۳) شکل ۳\", \"۴) هیچکدام\"], \"fig\": true}]}",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798104696,
+  "id": "202612241731322ec26b9f8dbc4ebe",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612241731322ec26b9f8dbc4ebe",
+  "usage": {
+    "completion_tokens": 104,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 8288,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8392
+  }
+}

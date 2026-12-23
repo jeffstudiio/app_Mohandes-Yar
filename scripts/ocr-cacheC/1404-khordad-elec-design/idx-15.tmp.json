@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 49, \"stem\": \"چنانچه از فیوز 100A و 130A جریان عبور کند، در چه زمانی جریان 130A می‌تواند فیوز را قطع و یا ذوب کند؟\", \"opts\": [\"60 دقیقه\", \"120 دقیقه\", \"150 دقیقه\", \"90 دقیقه\"], \"fig\": true}, {\"n\": 50, \"stem\": \"چنانچه از فیوز 100A و 160A جریان عبور کند، در چه زمانی جریان 160A می‌تواند فیوز را قطع و یا ذوب کند؟\", \"opts\": [\"60 دقیقه\", \"120 دقیقه\", \"90 دقیقه\", \"گزینه‌های 1 و 3 هر دو صحیح است.\"], \"fig\": true}, {\"n\": 51, \"stem\": \"حداقل تعداد علامت خروج اضطراری در محدوده آکس‌های (1 تا 2) و (A تا F) چه تعداد می‌باشد؟\", \"opts\": [\"2\", \"4\", \"5\", \"3\"], \"fig\": true}]}",
+        "reasoning_content": "Transcribe questions 49-51. Table exists for 49, 50; figure for 51.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798104668,
+  "id": "20261224173101d2690c1cec6d429a",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261224173101d2690c1cec6d429a",
+  "usage": {
+    "completion_tokens": 280,
+    "completion_tokens_details": {
+      "reasoning_tokens": 23
+    },
+    "prompt_tokens": 8288,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8568
+  }
+}

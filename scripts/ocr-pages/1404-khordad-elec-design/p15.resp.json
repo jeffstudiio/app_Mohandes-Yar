@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 47, \"stem\": \"شدت روشنایی متوسط (پیشنهادی) اتاق کنفرانس چند لوکس می‌باشد؟\", \"opts\": [\"310\", \"279\", \"295\", \"283\"], \"fig\": false}, {\"n\": 48, \"stem\": \"کدام‌یک از گزینه‌های زیر درخصوص روشنایی حداقل نقطه‌ای اتاق کنفرانس برحسب لوکس صحیح است؟\", \"opts\": [\"113\", \"200\", \"113<\", \"200<\"], \"fig\": true}]}",
+        "reasoning_content": "Note: the first item is an unsolved problem (problem, no options) — likely part of question 46 continuing from previous page; exclude since no options? Instructions say transcribe questions; the problem has no options — it's a computational problem. I'll include it? Format requires 4 opts. Better skip incomplete question... But rule: transcribe exactly. I'll include only questions 47 and 48 which have options. Actually the problem belongs to Q46 whose options may be on previous page. Safer to include only 47, 48. Hmm, but stem of 46 partial... I'll skip it.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798098860,
+  "id": "20261224155411316d483a30544097",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261224155411316d483a30544097",
+  "usage": {
+    "completion_tokens": 266,
+    "completion_tokens_details": {
+      "reasoning_tokens": 129
+    },
+    "prompt_tokens": 8288,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8554
+  }
+}

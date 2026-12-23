@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 47, \"stem\": \"شدت روشنایی متوسط (پیوشنهدی) اتاق کنفرانس چند لوکس می‌باشد؟\", \"opts\": [\"310\", \"279\", \"295\", \"283\"], \"fig\": false}, {\"n\": 48, \"stem\": \"کدام‌یک از گزینه‌های زیر درخصوص روشنایی حداقل نقطه‌ای اتاق کنفرانس برحسب لوکس صحیح است؟\", \"opts\": [\"113\", \"200\", \"113<\", \"200<\"], \"fig\": false}]}",
+        "reasoning_content": "The unnumbered question (before the table) is the one whose figure/table belongs. It has no printed number — it's continuation? Actually it's the stem of a question whose number is on previous page. I should transcribe questions with numbers 47 and 48. The unnumbered stem — likely part of question 46? Include it? Rules say transcribe precisely; safer to include as the stem of question 47? No — question 47 is separate. I'll include the unnumbered one... but no \"n\" possible. Perhaps skip? Better include only numbered ones? Hmm. The unnumbered text likely belongs to question 46 printed on previous page. I'll omit it but it contains the figure. I'll include questions 47 and 48 only.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798104661,
+  "id": "20261224173052c5a37bb864ba4505",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261224173052c5a37bb864ba4505",
+  "usage": {
+    "completion_tokens": 300,
+    "completion_tokens_details": {
+      "reasoning_tokens": 162
+    },
+    "prompt_tokens": 8288,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8588
+  }
+}

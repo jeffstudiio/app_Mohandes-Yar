@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 1, \"stem\": \"حداکثر بار و یا توان متصل به ترانسفورماتورهای شماره ۱ و شماره ۲ چند kVA می‌باشد؟\", \"opts\": [\"1068\", \"1300\", \"1171\", \"1033\"], \"fig\": true}, {\"n\": 2, \"stem\": \"چنانچه ظرفیت و یا توان بار 900 kVA باشد، سهم هر ترانسفورماتور چند kVA می‌باشد؟\", \"opts\": [\"TR₁=464.5 kVA و TR₂=435.5 kVA\", \"TR₁=533.3 kVA و TR₂=366.7 kVA\", \"TR₁=466.3 kVA و TR₂=433.7 kVA\", \"TR₁=500 kVA و TR₂=400 kVA\"], \"fig\": true}, {\"n\": 3, \"stem\": \"مقدار C/K رگولاتور بانک خازنی برابر است با: (خروجی C.T Summation، متصل به رگولاتور، 5 آمپر می‌باشد)\", \"opts\": [\"0.15\", \"0.1\", \"0.05\", \"0.01\"], \"fig\": true}, {\"n\": 4, \"stem\": \"کدام یک از گزینه‌های زیر اجرای صحیح آرایش چسییده بهم و همتراز برای 12 رشته کابل تک‌رشته موازی (سه فاز) می‌باشد؟\", \"opts\": [\"شکل ۱\", \"شکل ۲\", \"شکل ۳\", \"هر سه شکل صحیح است.\"], \"fig\": true}]}",
+        "reasoning_content": "Transcribe 4 questions, mostly fig=true.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798102971,
+  "id": "2026122417024351dc6ff8641c463c",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026122417024351dc6ff8641c463c",
+  "usage": {
+    "completion_tokens": 402,
+    "completion_tokens_details": {
+      "reasoning_tokens": 11
+    },
+    "prompt_tokens": 8288,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8690
+  }
+}

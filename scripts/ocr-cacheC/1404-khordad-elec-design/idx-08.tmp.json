@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 37, \"stem\": \"چنانچه الکتروف افقی از نوع الکترود یک شاخه باشد، مقاومت آن چند اهم می‌باشد؟\", \"opts\": [\"2.2\", \"0.82\", \"2.09\", \"0.86\"], \"fig\": false}, {\"n\": 38, \"stem\": \"چنانچه الکتروف افقی از نوع الکترود دو شاخه 90 درجه باشد، مقاومت آن چند اهم می‌باشد؟ - طول هر شاخه از الکترود دو شاخه 50 متر می‌باشد.\", \"opts\": [\"0.55\", \"0.53\", \"1.22\", \"1.16\"], \"fig\": false}, {\"n\": 39, \"stem\": \"چنانچه دو الکتروف افقی از نوع الکترود یک شاخه به فاصله 5 متر از یکدیگر به‌صورت موازی استفاده شوند، مقاومت آن چند اهم می‌باشد؟\", \"opts\": [\"1.53\", \"0.57\", \"1.45\", \"0.6\"], \"fig\": false}, {\"n\": 40, \"stem\": \"در سوال قبل چنانچه فاصله دو الکتروف موازی یک متر از یکدیگر باشد، مقاومت آن چند اهم می‌باشد؟\", \"opts\": [\"0.72\", \"0.67\", \"1.72\", \"هیچکدام\"], \"fig\": false}, {\"n\": 41, \"stem\": \"منحنی بار یک پروژه بین ساعت 7 تا 10 به‌شرح زیر است و در مابقی ساعات شبانه‌روز منحنی تکرار می‌گردد. حداکثر دیماند درخواستی این پروژه با دیماند غیرهم‌زمان، چند کیلووات می‌باشد؟\", \"opts\": [\"700\", \"650\", \"600\", \"408\"], \"fig\": true}]}",
+        "reasoning_content": "The first item seems a continuation of question 36 (options). Since numbering not visible, likely it's options of question 36 (missing number). But we only transcribe questions with numbers. The first block without a number — likely question 36 whose stem is on previous page. Safer to skip? Instructions: transcribe exactly; number must match printed. If no number printed, skip it? I'll include only numbered questions 37-31... Actually 37,38,39,30? It's 30? Numbers: ۳۰? It shows \"۳۰\" as \"۳۰-\"? The line \"۳۰- در سوال قبل...\" yes question 30? But page 8, so it's probably ۳۶? No, printed \"۳۰-\". Hmm it could be \"۳۶-\"? The scan reads \"۳۰-\". Actually question numbering: 37, 38, 39, then \"۳۰-\" must be 40 misread? Given 39 then next should be 40. \"۴۰-\" likely. I'll use 40. Then 41.\n\nQuestion 37 stem begins with options continuing from Q36? The top text with options (است / عمق دفن... ) belongs to Q36. Skip it since number not on this page? I'll include as best effort? Rules say number exactly as printed. I'll skip the unnumbered block.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798104605,
+  "id": "20261224172947622117d9e16f4e17",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261224172947622117d9e16f4e17",
+  "usage": {
+    "completion_tokens": 747,
+    "completion_tokens_details": {
+      "reasoning_tokens": 295
+    },
+    "prompt_tokens": 8288,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 9035
+  }
+}

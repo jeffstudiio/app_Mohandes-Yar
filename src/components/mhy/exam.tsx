@@ -8,6 +8,7 @@ import { useExamRuntime } from "@/lib/mhy/exam-runtime";
 import { faNum, scoreAttempt, generateComprehensive, remainingSec, type ExamAttempt, type AttemptItem, type QLite } from "@/lib/mhy/engines";
 import {
   fetchOfficialArchive,
+  fetchExamQuestions,
   archiveTree,
   groupByDiscipline,
   keyScore,
@@ -15,6 +16,7 @@ import {
   examImagePath,
   type OfficialExam,
   type OfficialArchive,
+  type ExamQuestions,
 } from "@/lib/mhy/official-exams";
 import { reshteThumbSrc } from "@/lib/mhy/reshte";
 import { Card, SectionHeader, EmptyState, Btn, SourceBadge, ReviewFlagBadge, MabhasChip, SearchField, LoadingBlock, MeterRows, ProgressRing, SegmentedControl, TechFrame, Eyebrow, CompareCard, DenseRow, DenseList, MabhasCover, Modal, BottomSheet, TrendChart } from "./ui";
@@ -615,7 +617,7 @@ function KeyExamDetail({
       <div className="mt-4 space-y-2.5">
         <Btn full size="lg" onClick={startExam}>
           <Play size={17} />
-          شروع آزمون با دفترچهٔ اصلی
+          شروع آزمون — سؤالات تایپی
         </Btn>
         <div className="flex gap-2.5">
           <div className="flex-1">
@@ -763,7 +765,8 @@ function KeyExamView({
   return <KeyExamRunner exam={exam} resume={resume} review={review} onExit={onExit} onExitToResult={onExitToResult} onFinish={onFinish} />;
 }
 
-/* ── رانر آزمون رسمی با دفترچهٔ اصلی — پاسخ‌برگ + دفترچه + تایمر رسمی + ذخیرهٔ لحظه‌ای ── */
+/* ── رانر آزمون رسمی — V3.8.0: سؤالات تایپی (پیش‌فرض) + دفترچهٔ اصلی تصویری ──
+   سه حالت: typed = متن سؤال + گزینه‌ها زیر آن (رونویسی رسمی) | paper = دفترچهٔ اسکن | sheet = پاسخ‌برگ عمومی (فقط وقتی متن تایپی موجود نیست) */
 function KeyExamRunner({
   exam,
   resume,
@@ -781,7 +784,10 @@ function KeyExamRunner({
 }) {
   const isReview = review != null;
   const durationMin = isReview ? 0 : exam.durationMin;
-  const [mode, setMode] = useState<"sheet" | "paper">("paper");
+  const [mode, setMode] = useState<"typed" | "paper" | "sheet">("typed");
+  const [typed, setTyped] = useState<ExamQuestions | null>(null);
+  const [typedState, setTypedState] = useState<"loading" | "ready" | "failed">("loading");
+  const [paperPage, setPaperPage] = useState(0);
   const [idx, setIdx] = useState(resume?.idx ?? 0);
   const [selections, setSelections] = useState<Record<number, number>>(review?.selections ?? resume?.selections ?? {});
   const [marked, setMarked] = useState<Set<number>>(new Set(resume?.marked ?? []));
@@ -798,6 +804,26 @@ function KeyExamRunner({
   const markSessionSeen = useMhy((s) => s.markSessionSeen);
   const addAttempt = useMhy((s) => s.addAttempt);
   const setExamActive = useExamRuntime((s) => s.setActive);
+
+  // سؤالات تایپی دفترچهٔ رسمی — lazy + کش آفلاین؛ نبود فایل → حالت پاسخ‌برگ عمومی
+  useEffect(() => {
+    let ok = true;
+    setTypedState("loading");
+    setTyped(null);
+    fetchExamQuestions(exam.id).then((d) => {
+      if (!ok) return;
+      if (d) {
+        setTyped(d);
+        setTypedState("ready");
+      } else {
+        setTypedState("failed");
+        setMode((m) => (m === "typed" ? "paper" : m));
+      }
+    });
+    return () => {
+      ok = false;
+    };
+  }, [exam.id]);
 
   useEffect(() => {
     setExamActive(true);
@@ -842,6 +868,26 @@ function KeyExamRunner({
 
   const cancelledSet = useMemo(() => new Set(exam.cancelled), [exam]);
   const q = idx + 1;
+  const typedReady = typedState === "ready" && typed != null;
+  const typedQ = typedReady ? typed!.questions.find((x) => x.n === q) ?? null : null;
+  /** ایندکس صفحهٔ دفترچهٔ حاوی این سؤال — از نگاشت رونویسی */
+  const pageOf = (qn: number): number | null => {
+    const p = typed?.qPage?.[String(qn)];
+    return typeof p === "number" && p >= 0 && p < exam.paperPages.length ? p : null;
+  };
+  /** رفتن به دفترچهٔ اصلی روی صفحهٔ سؤال جاری */
+  const goPaperFor = (qn: number) => {
+    const p = pageOf(qn);
+    if (p != null) setPaperPage(p);
+    setMode("paper");
+  };
+  const gotoIdx = (i: number) => {
+    setIdx(i);
+    if (mode === "paper") {
+      const p = pageOf(i + 1);
+      if (p != null) setPaperPage(p);
+    }
+  };
   const answeredN = Object.keys(selections).length;
   const flaggedN = marked.size;
   const mm = String(Math.floor(left / 60)).padStart(2, "0");
@@ -918,21 +964,33 @@ function KeyExamRunner({
         )}
       </div>
 
-      {/* mode toggle — دفترچهٔ اصلی / پاسخ‌برگ */}
+      {/* mode toggle — سؤالات تایپی / دفترچهٔ اصلی (پاسخ‌برگ عمومی فقط وقتی متن تایپی نیست) */}
       <div className="px-4 pt-3" style={{ background: "var(--card)" }}>
-        <SegmentedControl
-          ariaLabel="حالت آزمون"
-          value={mode}
-          onChange={(v) => setMode(v)}
-          options={[
-            { value: "paper" as const, label: "دفترچهٔ سؤالات", icon: BookOpen },
-            { value: "sheet" as const, label: "پاسخ‌برگ", icon: ClipboardList },
-          ]}
-        />
+        {typedState === "failed" ? (
+          <SegmentedControl
+            ariaLabel="حالت آزمون"
+            value={mode === "typed" ? "paper" : mode}
+            onChange={(v) => setMode(v)}
+            options={[
+              { value: "paper" as const, label: "دفترچهٔ سؤالات", icon: BookOpen },
+              { value: "sheet" as const, label: "پاسخ‌برگ", icon: ClipboardList },
+            ]}
+          />
+        ) : (
+          <SegmentedControl
+            ariaLabel="حالت آزمون"
+            value={mode === "sheet" ? "typed" : mode}
+            onChange={(v) => (v === "paper" ? goPaperFor(idx + 1) : setMode(v))}
+            options={[
+              { value: "typed" as const, label: "سؤالات تایپی", icon: ClipboardList },
+              { value: "paper" as const, label: "دفترچهٔ اصلی", icon: BookOpen },
+            ]}
+          />
+        )}
       </div>
 
-      {/* question chips strip */}
-      {mode === "sheet" && (
+      {/* question chips strip — حالت تایپی/پاسخ‌برگ */}
+      {typedState !== "loading" && mode !== "paper" && (
         <div className="phone-scroll no-scrollbar flex gap-1.5 overflow-x-auto px-4 py-2.5" style={{ background: "var(--card)" }} role="tablist" aria-label="ناوبری سوالات">
           {Array.from({ length: exam.questionCount }, (_, i) => i + 1).map((n, i) => {
             const answered = selections[n] != null;
@@ -942,7 +1000,7 @@ function KeyExamRunner({
             return (
               <button
                 key={n}
-                onClick={() => setIdx(i)}
+                onClick={() => gotoIdx(i)}
                 aria-label={`سوال ${faNum(n)}${cancelled ? " حذف‌شده" : answered ? " پاسخ‌داده" : ""}${flagged ? " نشان‌گذاری‌شده" : ""}`}
                 className="num relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold"
                 style={{
@@ -962,28 +1020,143 @@ function KeyExamRunner({
       )}
 
       {/* content */}
-      {mode === "paper" ? (
+      {typedState === "loading" ? (
+        <div className="flex min-h-0 flex-1 items-center justify-center">
+          <LoadingBlock label="بارگیری سؤالات تایپی دفترچه…" />
+        </div>
+      ) : mode === "paper" ? (
         <div className="flex min-h-0 flex-1 flex-col px-4 pb-3">
           <div className="phone-scroll no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto rounded-2xl border" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
-            <PaperPager exam={exam} />
+            <PaperPager exam={exam} page={paperPage} onPage={setPaperPage} />
           </div>
           <p className="t-caption mt-2 text-center" style={{ color: "var(--muted-foreground)" }}>
-            سؤال {faNum(idx + 1)} در دفترچه؟ برای پاسخ‌دادن به «پاسخ‌برگ» بروید یا از نوار بالا استفاده کنید.
+            سؤال {faNum(idx + 1)} در دفترچه؟ برای پاسخ‌دادن به «سؤالات تایپی» برگردید یا از نوار بالا استفاده کنید.
           </p>
           <div className="mt-2 flex items-center gap-2">
-            <Btn variant="secondary" size="sm" onClick={() => setIdx((i) => Math.max(0, i - 1))} disabled={idx === 0}>
+            <Btn variant="secondary" size="sm" onClick={() => gotoIdx(Math.max(0, idx - 1))} disabled={idx === 0}>
               <ChevronLeft size={15} style={{ transform: "rotate(180deg)" }} />
               سؤال قبلی
             </Btn>
             <div className="flex-1">
-              <Btn size="sm" full onClick={() => setIdx((i) => Math.min(exam.questionCount - 1, i + 1))} disabled={idx >= exam.questionCount - 1}>
+              <Btn size="sm" full onClick={() => gotoIdx(Math.min(exam.questionCount - 1, idx + 1))} disabled={idx >= exam.questionCount - 1}>
                 سؤال بعدی
                 <ChevronLeft size={15} />
               </Btn>
             </div>
-            <Btn size="sm" onClick={() => setMode("sheet")}>
-              پاسخ‌برگ
+            {typedState === "ready" ? (
+              <Btn size="sm" onClick={() => setMode("typed")}>
+                سؤالات
+              </Btn>
+            ) : (
+              <Btn size="sm" onClick={() => setMode("sheet")}>
+                پاسخ‌برگ
+              </Btn>
+            )}
+          </div>
+        </div>
+      ) : mode === "typed" && typedQ ? (
+        <div className="phone-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-3">
+          <div className="mt-2 flex items-center justify-between rounded-2xl border px-4 py-3" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+            <span className="t-caption" style={{ color: "var(--muted-foreground)" }}>
+              سؤال
+            </span>
+            <span className="num text-[22px] font-extrabold" style={{ color: "var(--foreground)" }}>
+              {faNum(q)} <span className="t-meta" style={{ color: "var(--muted-foreground)" }}>از {faNum(exam.questionCount)}</span>
+            </span>
+          </div>
+
+          {cancelledSet.has(q) && (
+            <div className="mt-3 flex items-start gap-2 rounded-xl p-3" style={{ background: "var(--warning-soft)" }}>
+              <Ban size={15} style={{ color: "var(--warning)" }} className="mt-0.5 shrink-0" />
+              <p className="t-caption leading-5" style={{ color: "var(--warning)" }}>
+                این سؤال در کلید رسمی «حذف» شده است — پاسخ شما در تصحیح لحاظ نمی‌شود.
+              </p>
+            </div>
+          )}
+
+          {/* صورت سؤال — عین دفترچهٔ رسمی */}
+          <div className="mt-3 rounded-2xl border px-4 py-3.5" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+            <p className="text-[14px] leading-7" style={{ color: "var(--foreground)", whiteSpace: "pre-wrap" }}>
+              {typedQ.stem}
+            </p>
+            {typedQ.fig && pageOf(q) != null && (
+              <button
+                onClick={() => goPaperFor(q)}
+                className="press mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border py-2 text-[11.5px] font-extrabold"
+                style={{ background: "var(--primary-soft)", borderColor: "var(--primary)", color: "var(--primary)" }}
+                aria-label="مشاهدهٔ شکل سوال در دفترچهٔ اصلی"
+              >
+                <BookOpen size={14} />
+                مشاهدهٔ شکل سؤال در دفترچهٔ اصلی
+              </button>
+            )}
+          </div>
+
+          <div className="mt-3 space-y-2" role="radiogroup" aria-label={`گزینه‌های سوال ${q}`}>
+            {[1, 2, 3, 4].map((c) => {
+              const selected = selections[q] === c;
+              const key = keyAnswerOf(exam, q);
+              const correct = isReview && key === c;
+              const wrongSel = isReview && selected && key !== c;
+              const optText = typedQ.opts[c - 1] || `گزینهٔ ${faNum(c)}`;
+              return (
+                <button
+                  key={c}
+                  onClick={() => {
+                    if (isReview) return;
+                    setSelections((s) => {
+                      const n2 = { ...s };
+                      if (selected) delete n2[q];
+                      else n2[q] = c;
+                      return n2;
+                    });
+                  }}
+                  aria-pressed={selected}
+                  aria-label={`گزینه ${faNum(c)}`}
+                  className="press flex w-full items-center gap-3 rounded-2xl border px-4 py-3.5 text-right"
+                  style={{
+                    background: correct ? "var(--success-soft)" : wrongSel ? "var(--danger-soft)" : selected ? "var(--primary-soft)" : "var(--card)",
+                    borderColor: correct ? "var(--success)" : wrongSel ? "var(--danger)" : selected ? "var(--primary)" : "var(--border)",
+                  }}
+                >
+                  <span
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[14px] font-extrabold"
+                    style={{
+                      background: correct ? "var(--success)" : wrongSel ? "var(--danger)" : selected ? "var(--primary)" : "var(--muted)",
+                      color: correct || wrongSel || selected ? "#fff" : "var(--muted-foreground)",
+                    }}
+                  >
+                    {faNum(c)}
+                  </span>
+                  <span className="flex-1 text-[13px] font-bold leading-6" style={{ color: "var(--foreground)" }}>
+                    {optText}
+                    {isReview && correct ? " — پاسخ صحیح کلید" : ""}
+                  </span>
+                  {selected && !isReview && <Check size={17} style={{ color: "var(--primary)" }} strokeWidth={3} />}
+                  {correct && <Check size={17} style={{ color: "var(--success)" }} strokeWidth={3} />}
+                  {wrongSel && <X size={17} style={{ color: "var(--danger)" }} strokeWidth={3} />}
+                </button>
+              );
+            })}
+          </div>
+
+          {isReview && selections[q] == null && keyAnswerOf(exam, q) != null && !cancelledSet.has(q) && (
+            <p className="num t-caption mt-2" style={{ color: "var(--muted-foreground)" }}>
+              پاسخ نداده‌اید — پاسخ صحیح کلید: گزینهٔ {faNum(keyAnswerOf(exam, q) ?? 0)}
+            </p>
+          )}
+
+          <div className="mt-4 flex items-center gap-2">
+            <Btn variant="secondary" onClick={() => gotoIdx(Math.max(0, idx - 1))} disabled={idx === 0} ariaLabel="سوال قبلی">
+              قبلی
+              <ChevronLeft size={16} style={{ transform: "rotate(180deg)" }} />
             </Btn>
+            <div className="flex-1">
+              <Btn full onClick={() => (idx + 1 >= exam.questionCount ? setReviewOpen(true) : gotoIdx(idx + 1))}>
+                بعدی
+                <ChevronLeft size={17} />
+              </Btn>
+            </div>
           </div>
         </div>
       ) : (
@@ -1060,12 +1233,12 @@ function KeyExamRunner({
           )}
 
           <div className="mt-4 flex items-center gap-2">
-            <Btn variant="secondary" onClick={() => setIdx((i) => Math.max(0, i - 1))} disabled={idx === 0} ariaLabel="سوال قبلی">
+            <Btn variant="secondary" onClick={() => gotoIdx(Math.max(0, idx - 1))} disabled={idx === 0} ariaLabel="سوال قبلی">
               قبلی
               <ChevronLeft size={16} style={{ transform: "rotate(180deg)" }} />
             </Btn>
             <div className="flex-1">
-              <Btn full onClick={() => (idx + 1 >= exam.questionCount ? setReviewOpen(true) : setIdx((i) => i + 1))}>
+              <Btn full onClick={() => (idx + 1 >= exam.questionCount ? setReviewOpen(true) : gotoIdx(idx + 1))}>
                 بعدی
                 <ChevronLeft size={17} />
               </Btn>
@@ -1074,8 +1247,8 @@ function KeyExamRunner({
         </div>
       )}
 
-      {/* action row — sheet mode only */}
-      {mode === "sheet" && !isReview && (
+      {/* action row — حالت تایپی/پاسخ‌برگ */}
+      {mode !== "paper" && typedState !== "loading" && !isReview && (
         <div className="flex items-center gap-2 border-t px-4 py-3 pb-[max(0.85rem,env(safe-area-inset-bottom))]" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
           <button
             onClick={() => setMarked((s) => { const n = new Set(s); if (n.has(q)) n.delete(q); else n.add(q); return n; })}
@@ -1098,12 +1271,12 @@ function KeyExamRunner({
           >
             <CheckCheck size={18} />
           </button>
-          <Btn variant="secondary" onClick={() => setIdx((i) => Math.max(0, i - 1))} disabled={idx === 0} ariaLabel="سوال قبلی">
+          <Btn variant="secondary" onClick={() => gotoIdx(Math.max(0, idx - 1))} disabled={idx === 0} ariaLabel="سوال قبلی">
             قبلی
             <ChevronLeft size={16} style={{ transform: "rotate(180deg)" }} />
           </Btn>
           <div className="flex-1">
-            <Btn full onClick={() => (idx + 1 >= exam.questionCount ? setReviewOpen(true) : setIdx((i) => i + 1))}>
+            <Btn full onClick={() => (idx + 1 >= exam.questionCount ? setReviewOpen(true) : gotoIdx(idx + 1))}>
               بعدی
               <ChevronLeft size={17} />
             </Btn>
@@ -1137,7 +1310,7 @@ function KeyExamRunner({
             return (
               <button
                 key={n}
-                onClick={() => { setIdx(n - 1); setMode("sheet"); setReviewOpen(false); }}
+                onClick={() => { gotoIdx(n - 1); setMode(typedState === "ready" ? "typed" : "sheet"); setReviewOpen(false); }}
                 aria-label={`سوال ${faNum(n)}${cancelled ? " حذف‌شده" : answered ? " پاسخ‌داده" : " بی‌پاسخ"}`}
                 className="num flex h-8 items-center justify-center rounded-md text-[10.5px] font-bold"
                 style={{
@@ -1201,16 +1374,16 @@ function KeyExamRunner({
   );
 }
 
-/* دفترچهٔ داخل رانر — صفحات رسمی با ناوبری صفحه */
-function PaperPager({ exam }: { exam: OfficialExam }) {
+/* دفترچهٔ داخل رانر — صفحات رسمی با ناوبری صفحه؛ صفحه کنترل‌شده برای هم‌گام‌سازی سؤال↔صفحه */
+function PaperPager({ exam, page, onPage }: { exam: OfficialExam; page: number; onPage: (p: number) => void }) {
   const pages = exam.paperPages;
-  const [page, setPage] = useState(0);
+  const safePage = Math.min(Math.max(0, page), pages.length - 1);
   useEffect(() => {
-    if (page + 1 < pages.length) {
+    if (safePage + 1 < pages.length) {
       const im = new Image();
-      im.src = examImagePath(pages[page + 1]);
+      im.src = examImagePath(pages[safePage + 1]);
     }
-  }, [page, pages]);
+  }, [safePage, pages]);
   if (!pages.length) {
     return (
       <p className="t-caption py-10 text-center" style={{ color: "var(--muted-foreground)" }}>
@@ -1222,8 +1395,8 @@ function PaperPager({ exam }: { exam: OfficialExam }) {
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="min-h-0 flex-1">
         <img
-          src={examImagePath(pages[page])}
-          alt={`صفحهٔ ${page + 1} دفترچهٔ ${exam.officialTitle}`}
+          src={examImagePath(pages[safePage])}
+          alt={`صفحهٔ ${safePage + 1} دفترچهٔ ${exam.officialTitle}`}
           loading="lazy"
           className="w-full"
           style={{ display: "block" }}
@@ -1231,8 +1404,8 @@ function PaperPager({ exam }: { exam: OfficialExam }) {
       </div>
       <div className="sticky bottom-0 flex items-center justify-between gap-2 border-t px-3 py-2" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
         <button
-          onClick={() => setPage((p) => Math.min(pages.length - 1, p + 1))}
-          disabled={page >= pages.length - 1}
+          onClick={() => onPage(Math.min(pages.length - 1, safePage + 1))}
+          disabled={safePage >= pages.length - 1}
           aria-label="صفحهٔ بعد"
           className="press flex h-9 items-center gap-1 rounded-xl px-3 text-[12px] font-bold disabled:opacity-40"
           style={{ background: "var(--primary-soft)", color: "var(--primary)" }}
@@ -1241,11 +1414,11 @@ function PaperPager({ exam }: { exam: OfficialExam }) {
           <ChevronLeft size={14} />
         </button>
         <span className="num t-meta" style={{ color: "var(--muted-foreground)" }}>
-          صفحهٔ {faNum(page + 1)} از {faNum(pages.length)}
+          صفحهٔ {faNum(safePage + 1)} از {faNum(pages.length)}
         </span>
         <button
-          onClick={() => setPage((p) => Math.max(0, p - 1))}
-          disabled={page === 0}
+          onClick={() => onPage(Math.max(0, safePage - 1))}
+          disabled={safePage === 0}
           aria-label="صفحهٔ قبل"
           className="press flex h-9 items-center gap-1 rounded-xl px-3 text-[12px] font-bold disabled:opacity-40"
           style={{ background: "var(--muted)", color: "var(--foreground)" }}

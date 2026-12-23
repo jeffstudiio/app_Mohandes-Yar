@@ -1,9 +1,11 @@
-// ─── آرشیو آزمون‌های رسمی ورود به حرفه (V3.7.0) ───
+// ─── آرشیو آزمون‌های رسمی ورود به حرفه (V3.8.0) ───
 // ساختار داده (دستور کاربر): سال → دوره → رشته → صلاحیت → سوالات
 // منبع: db/official-exams.json ساخته‌شده از PDFهای رسمی (scripts/build_exam_archive.py)
 // کلیدها عیناً از صفحهٔ «کلید سوالات» هر PDF استخراج و بصری وریفای شده‌اند؛
 // مشخصات (تاریخ/تعداد/مدت) از جلد دفترچه؛ نمرهٔ منفی ۱/۳ طبق تذکرات رسمی دفترچه.
 // تصاویر دفترچه (public/exams/<id>/pNN.jpg) lazy و فقط حین مطالعه بارگیری می‌شوند.
+// V3.8.0: سؤالات تایپی (رونویسی vision از دفترچهٔ رسمی — scripts/ocr_exam_questions.py)
+// در فایل جدا db/exam-questions/<id>.json با نگاشت سؤال→صفحهٔ دفترچه؛ lazy + کش آفلاین.
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -160,3 +162,79 @@ export function keyScore(exam: OfficialExam, selections: Record<number, number>)
 
 export const keyAnswerOf = (exam: OfficialExam, q: number): number | null =>
   exam.answers[String(q)] ?? null;
+
+/* ═══ V3.8.0 — سؤالات تایپی دفترچهٔ رسمی (رونویسی vision از اسکن) ═══ */
+
+export type TypedQuestion = {
+  /** شمارهٔ سؤال (ترتیب دفترچه = ترتیب کلید رسمی) */
+  n: number;
+  stem: string;
+  /** متن گزینه‌ها — عین دفترچه، ارقام فارسی */
+  opts: string[];
+  /** سؤال شکل/نمودار/جدول‌دار — دکمهٔ «مشاهدهٔ شکل در دفترچهٔ اصلی» */
+  fig?: boolean;
+};
+
+export type ExamQuestions = {
+  schemaVersion: number;
+  examId: string;
+  generatedAt: string;
+  method: string;
+  questionCount: number;
+  figures: number;
+  questions: TypedQuestion[];
+  /** شمارهٔ سؤال → ایندکس صفحات دفترچه در paperPages (برای هم‌گام‌سازی سؤال↔صفحه) */
+  qPage: Record<string, number>;
+  sourceFile: string;
+};
+
+const EMPTY_QUESTIONS: ExamQuestions | null = null;
+type QCache = { live: Promise<ExamQuestions | null>; store: ExamQuestions | null };
+
+/** کش ماژولی + کش localStorage (آفلاین/بازگشت سریع) — کلید mhy-examq-v1:<examId> */
+const qCaches = new Map<string, QCache>();
+const LS_PREFIX = "mhy-examq-v1:";
+
+function lsGet(examId: string): ExamQuestions | null {
+  try {
+    const raw = typeof window !== "undefined" ? window.localStorage.getItem(LS_PREFIX + examId) : null;
+    if (!raw) return null;
+    const d = JSON.parse(raw) as ExamQuestions;
+    return d?.examId === examId && Array.isArray(d.questions) && d.questions.length ? d : null;
+  } catch {
+    return null;
+  }
+}
+
+function lsPut(examId: string, d: ExamQuestions) {
+  try {
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem(LS_PREFIX + examId, JSON.stringify(d));
+  } catch {
+    /* سهمیه پر — مهم نیست، دفعهٔ بعد از شبکه می‌آید */
+  }
+}
+
+/** سؤالات تایپی یک آزمون — با کش آفلاین؛ خطا/نبود فایل → null (UI به حالت دفترچه برمی‌گردد) */
+export function fetchExamQuestions(examId: string): Promise<ExamQuestions | null> {
+  const cached = qCaches.get(examId);
+  if (cached) return cached.live;
+  const store = lsGet(examId);
+  const entry: QCache = {
+    store,
+    live: fetch(`${BASE}/data/exam-questions/${examId}.json`)
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json() as Promise<ExamQuestions>;
+      })
+      .then((d) => {
+        if (d?.examId !== examId || !Array.isArray(d.questions) || !d.questions.length) throw new Error("bad payload");
+        entry.store = d;
+        lsPut(examId, d);
+        return d;
+      })
+      .catch(() => entry.store ?? EMPTY_QUESTIONS),
+  };
+  qCaches.set(examId, entry);
+  return entry.live;
+}

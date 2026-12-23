@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```json\n{\"questions\": [{\"n\": 52, \"stem\": \"۵۲-کدامیک از گزینه‌های زیر مناسب‌ترین پاسخ درخصوص حفاظت‌های درایوها و بلاست‌های الکترونیک چراغ‌های فضاهای داخلی می‌باشد؟\", \"opts\": [\"Short Circuit Protection-Over Load Protection - No Load Protection\", \"Short Circuit Protection-Over Voltage Protection–Under Voltage Protection–Over Load Protection\", \"Short Circuit Protection-Over Load Protection\", \"Over Load Protection-Over Voltage Protection-Under Voltage Protection\"], \"fig\": false}, {\"n\": 53, \"stem\": \"۵۳-کدامیک از شکل‌های زیر درخصوص آرایش دتکتورهای سوله‌های صنعتی می‌تواند صحیح باشد؟\", \"opts\": [\"شکل ۱\", \"شکل ۲\", \"شکل ۳\", \"هر سه شکل می‌تواند صحیح باشد.\"], \"fig\": true}, {\"n\": 54, \"stem\": \"۵۴- سیستم نیروی برق ورودی یک ساختمان TT و سیستم نیروی برق داخل کل ساختمان نیز TT می‌باشد. کدامیک از هادی‌های زیر به ترمینال یا شینه اصلی اتصال زمین وصل می‌شوند؟\", \"opts\": [\"هادی حفاظتی – هادی اتصال زمین (الکترود زمین) – هادی همبندی اصلی\", \"هادی حفاظتی، خنثی – هادی اتصال زمین (الکترود زمین) – هادی همبندی اصلی\", \"هادی حفاظتی، خنثی – هادی اتصال زمین (الکترود زمین) – هادی همبندی اضافی\", \"هادی حفاظتی – هادی خنثی – هادی اتصال زمین (الکترود زمین) – هادی همبندی اصلی\"], \"fig\": false}, {\"n\": 55, \"stem\": \"۵۵- موارد استفاده سیستم FELV کجا می‌باشد؟\", \"opts\": [\"استخرهای شنا\", \"محیط‌های نمناک\", \"مدارهای ارتباطات و کنترل\", \"گزینه‌های ۱ و ۲ هر دو صحیح است.\"], \"fig\": false}]}\n```",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798103151,
+  "id": "20261224170542b3c8780306ac42a1",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261224170542b3c8780306ac42a1",
+  "usage": {
+    "completion_tokens": 521,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 8288,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8809
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 15, \"stem\": \"- مسئله: ساختمانی مسکونی دارای 4 طبقه و هر طبقه دارای 6 واحد مفروض است به سوالات 15 و 16 پاسخ دهید. (افت کابل کواکسیال 10 دسی‌بل در هر 100 متر می‌باشد.)\", \"opts\": [\"20\", \"25\", \"23\", \"27\"], \"fig\": true}, {\"n\": 16, \"stem\": \"- حداقل افت چند دسی‌بل می‌باشد؟\", \"opts\": [\"41\", \"31.5\", \"46.5\", \"44.5\"], \"fig\": true}, {\"n\": 17, \"stem\": \"- کدام‌یک از گزینه‌های زیر مناسب‌ترین روش در خصوص تعیین حداکثر درخواست نیروی برق (تقاضا، دیماند) برای یک پروژه می‌باشد؟\", \"opts\": [\"با استفاده از مقرات کشوری\", \"با استفاده از مقرات محلی\", \"با استفاده از استانداردهای بین‌المللی\", \"از سه گزینه اشاره شده، گزینه‌ای که بیشترین مقدار را داشته باشد.\"], \"fig\": false}]}",
+        "reasoning_content": "Note questions 15 and 16 refer to the figure (which is on this page). fig=true for 15,16; 17 false.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798103040,
+  "id": "2026122417035191e964ba785549f6",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026122417035191e964ba785549f6",
+  "usage": {
+    "completion_tokens": 306,
+    "completion_tokens_details": {
+      "reasoning_tokens": 31
+    },
+    "prompt_tokens": 8288,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8594
+  }
+}

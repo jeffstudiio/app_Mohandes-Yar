@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 15, \"stem\": \"- مسئله: ساختمانی مسکونی دارای 4 طبقه و هر طبقه دارای 6 واحد مفروض است به سوالات ۱۵ و ۱۶ پاسخ دهید. (افت کارابل کواکسیال 10 دسی‌بل در هر 100 متر می‌باشد.)\\n۱۵ - حداقل افت چند دسی‌بل می‌باشد؟\", \"opts\": [\"20\", \"25\", \"23\", \"27\"], \"fig\": true}, {\"n\": 16, \"stem\": \"۱۶ - حداکثر افت چند دسی‌بل می‌باشد؟\", \"opts\": [\"41\", \"31.5\", \"46.5\", \"44.5\"], \"fig\": true}, {\"n\": 17, \"stem\": \"۱۷ - کدام یک از گزینه‌های زیر مناسب‌ترین روش در خصوص تعیین حداکثر درخواست نیروی برق (تقاضا، دیماند) برای یک پروژه می‌باشد؟\", \"opts\": [\"با استفاده از مقررات کشوری\", \"با استفاده از مقررات محلی\", \"با استفاده از استانداردهای بین‌المللی\", \"از سه گزینه اشاره شده، گزینه‌ای که بیشترین مقدار را داشته باشد.\"], \"fig\": false}]}",
+        "reasoning_content": "Note: stems 15-17 refer to the figure (موضوع مشترک 15 و 16 and 17 references figure). 17 says \"کدام یک از گزینه‌های زیر...\" no figure reference directly, but the shared stem has the figure. Set fig true for 15,16,17? The figure belongs to the common stem of 15-17; safest fig=true for 15 and 16 (explicitly \"سوالات ۱۵ و ۱۶\"), 17 says \"گزینه‌های زیر\" — likely still depends on figure? It asks about maximum permissible methods — general. I'll set 15,16 true, 17 false.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798104568,
+  "id": "20261224172917366a89f95c2849b9",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261224172917366a89f95c2849b9",
+  "usage": {
+    "completion_tokens": 446,
+    "completion_tokens_details": {
+      "reasoning_tokens": 143
+    },
+    "prompt_tokens": 8288,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8734
+  }
+}

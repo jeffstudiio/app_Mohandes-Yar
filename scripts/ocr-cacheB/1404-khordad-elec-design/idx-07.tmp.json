@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 33, \"stem\": \"به سوالات ۲۳ تا ۲۶ پاسخ دهید.\\n۳۳- قدرت محاسبه‌شده قیف برق این مشترک چه عددی می‌باشد؟\", \"opts\": [\"۷۶۵ kW\", \"۷۲۰ kW\", \"۸۰۰ kW\", \"۸۵۰ kW\"], \"fig\": true}, {\"n\": 34, \"stem\": \"۳۴- عدد ماکسیمنت این مشترک چه عددی می‌باشد؟\", \"opts\": [\"۰.۶۶۷\", \"۰.۶\", \"۰.۷۰۸\", \"۰.۶۳۸\"], \"fig\": true}, {\"n\": 35, \"stem\": \"۳۵- ضریب بار این مشترک چه عددی می‌باشد؟\", \"opts\": [\"۰.۷۵۹\", \"۰.۶۴۳\", \"۰.۶۸۳\", \"۰.۷۱۵\"], \"fig\": true}, {\"n\": 36, \"stem\": \"۳۶- مقدار خازن مورد نیاز چقدر باشد تا ضریب توان از نوع سکتمان بسیار کم‌انرژی (EC++)  باشد؟\", \"opts\": [\"۵۱۸ kVAR\", \"۴۸۸ kVAR\", \"۵۴۲ kVAR\", \"۵۷۶ kVAR\"], \"fig\": false}]}",
+        "reasoning_content": "The table question's stem is shared; questions 33-35 refer to the table, fig=true.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798103062,
+  "id": "2026122417041383146875509d4b89",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026122417041383146875509d4b89",
+  "usage": {
+    "completion_tokens": 328,
+    "completion_tokens_details": {
+      "reasoning_tokens": 22
+    },
+    "prompt_tokens": 8288,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8616
+  }
+}

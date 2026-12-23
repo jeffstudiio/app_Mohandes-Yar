@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 46, \"stem\": \"مسئله: یک ساختمان اداری ارتفاع کف به کف طبقات 3.5 متر می‌باشد، اتاق کنفرانس به طول 10 و عرض 7 متر مفروض است. ضرایب انعکاس سقف، دیوار و کف به‌ترتیب 80%، 50% و 20% می‌باشد. چراغ‌ها به‌صورت توکار در سقف کاذب (ارتفاع سقف کاذب 50 سانتی‌متر) نصب می‌باشند. ارتفاع میز کار برابر 80 سانتی‌متر می‌باشد. جهت روشن کردن اتاق کنفرانس از چراغ با مشخصات جدول زیر که شامل یک عدد لامپ LED با شار نوری 5800 لومن می‌باشد، استفاده شده است. (اافت توان نوری برابر 0.85 می‌باشد). به سوالات 47 و 48 پاسخ دهید.\\n- در محاسبات از ضخامت سقف صرف‌نظر می‌گردد.\", \"opts\": [\"\", \"\", \"\", \"\"], \"fig\": true}, {\"n\": 47, \"stem\": \"شدت روشنایی متوسط (پیشنهادی) اتاق کنفرانس چند لوکس می‌باشد؟\", \"opts\": [\"310\", \"279\", \"295\", \"283\"], \"fig\": false}, {\"n\": 48, \"stem\": \"کدامیک از گزینه‌های زیر درخصوص روشنایی حداقل نقطه‌ای اتاق کنفرانس برحسب لوکس صحیح است؟\\n- از اطلاعات جدول پ۲-۵ مبحث سیزدهم مقررات ملی ساختمان استفاده گردد.\", \"opts\": [\"113\", \"200\", \"113<\", \"200<\"], \"fig\": false}]}",
+        "reasoning_content": "Transcribe questions 47 and 48 (plus the unnumbered stem describing the table is part of question 46? Actually the long stem before \"- در محاسبات...\" appears to be question 46 without number shown? The page starts with \"مسئله:\" — likely question 46. But it's unnumbered here; safe to include as 46.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798103137,
+  "id": "20261224170526edd86df8ee4f4324",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261224170526edd86df8ee4f4324",
+  "usage": {
+    "completion_tokens": 515,
+    "completion_tokens_details": {
+      "reasoning_tokens": 77
+    },
+    "prompt_tokens": 8288,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8803
+  }
+}

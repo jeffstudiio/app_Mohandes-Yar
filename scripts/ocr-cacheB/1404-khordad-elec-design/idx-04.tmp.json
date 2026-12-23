@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": []}",
+        "reasoning_content": "Note: figure no longer present in current turn; prior media removed. Only transcript if present. No image → output empty? The instruction: transcript only if media present.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798102995,
+  "id": "202612241703115da290c2a5084fbd",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612241703115da290c2a5084fbd",
+  "usage": {
+    "completion_tokens": 41,
+    "completion_tokens_details": {
+      "reasoning_tokens": 35
+    },
+    "prompt_tokens": 8288,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8329
+  }
+}

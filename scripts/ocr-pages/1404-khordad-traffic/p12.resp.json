@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 60, \"stem\": \"تهیه و تائید نقشه‌های چون‌ساخت ساختمان به‌ترتیب برعهده چه کسانی است؟\", \"opts\": [\"طراح - ناظر\", \"طراح - مجری\", \"مجری - ناظر\", \"صاحب‌کار - ناظر\"], \"fig\": false}]}",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798100193,
+  "id": "2026122416162842c44dea86ab4bd1",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026122416162842c44dea86ab4bd1",
+  "usage": {
+    "completion_tokens": 92,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 8288,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8380
+  }
+}
