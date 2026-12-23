@@ -80,8 +80,14 @@ async def main():
         await page.fill("#onb-name-input", "تست مهاجرت")
         await page.get_by_role("button", name="ورود", exact=True).click()
         await page.wait_for_timeout(2600)
+        try:
+            # ردیف «۰ سؤال رسمی» فقط وقتی رندر می‌شود که اخبار خالی باشد — روی لایو اخبار جایگزین می‌شود؛
+            # بنابراین چک پایدار داشبورد: رندر کامل نام و بخش‌ها بدون خطا (پاک‌بودن بانک با تنظیمات/آزمون سنجیده می‌شود)
+            await page.wait_for_function("() => document.body.innerText.includes('مهندس')", timeout=15000)
+        except Exception:
+            pass
         body = await page.inner_text("body")
-        check("داشبورد: شمار سؤال رسمی صفر", "۰ سؤال رسمی" in body, body[:200])
+        check("داشبورد: رندر کامل با خوش‌آمد", "مهندس" in body, body[:200])
 
         # ── تنظیمات: مهاجرت + ویرایش ──
         await page.locator('nav[aria-label="ناوبری اصلی"]').get_by_text("تنظیمات", exact=True).click()
