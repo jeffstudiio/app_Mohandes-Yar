@@ -32,10 +32,11 @@ export type Profile = {
 
 export type StudyPosition = { mabhas: number; bandId: number | null; kind: "regulation" | "lesson"; at: number };
 
-/** نیمه‌تمامِ آزمون — در همان لحظهٔ انتخاب ذخیره می‌شود تا قطع‌شدن اپ/بستن برگه، آزمون را نابود نکند (شکاف ۲ بریف) */
+/** نیمه‌تمامِ آزمون — در همان لحظهٔ انتخاب ذخیره می‌شود تا قطع‌شدن اپ/بستن برگه، آزمون را نابود نکند (شکاف ۲ بریف)
+ *  OFFICIAL_KEY = آزمون رسمی «با دفترچهٔ اصلی» بر پایهٔ کلید رسمی (qids = شمارهٔ سؤال‌های دفترچه، نه id بانک) */
 export type ExamDraft = {
   qids: number[];
-  mode: "OFFICIAL" | "QUICK" | "CUSTOM" | "COMPREHENSIVE";
+  mode: "OFFICIAL" | "QUICK" | "CUSTOM" | "COMPREHENSIVE" | "OFFICIAL_KEY";
   title: string;
   durationMin: number;
   startedAt: number;
@@ -43,6 +44,8 @@ export type ExamDraft = {
   marked: number[];
   idx: number;
   savedAt: number;
+  /** فقط برای OFFICIAL_KEY — شناسهٔ آزمون رسمی در آرشیو */
+  keyExamId?: string;
 };
 
 type MhyState = {

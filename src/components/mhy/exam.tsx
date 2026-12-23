@@ -6,6 +6,17 @@ import { api } from "@/lib/mhy/api";
 import { useMhy, mabhasTitle, type ExamDraft } from "@/lib/mhy/store";
 import { useExamRuntime } from "@/lib/mhy/exam-runtime";
 import { faNum, scoreAttempt, generateComprehensive, remainingSec, type ExamAttempt, type AttemptItem, type QLite } from "@/lib/mhy/engines";
+import {
+  fetchOfficialArchive,
+  archiveTree,
+  groupByDiscipline,
+  keyScore,
+  keyAnswerOf,
+  examImagePath,
+  type OfficialExam,
+  type OfficialArchive,
+} from "@/lib/mhy/official-exams";
+import { reshteThumbSrc } from "@/lib/mhy/reshte";
 import { Card, SectionHeader, EmptyState, Btn, SourceBadge, ReviewFlagBadge, MabhasChip, SearchField, LoadingBlock, MeterRows, ProgressRing, SegmentedControl, TechFrame, Eyebrow, CompareCard, DenseRow, DenseList, MabhasCover, Modal, BottomSheet, TrendChart } from "./ui";
 import { QuestionRunner } from "./question-runner";
 import {
@@ -26,6 +37,10 @@ import {
   History,
   Play,
   FileWarning,
+  BookOpen,
+  FileText,
+  CalendarDays,
+  Ban,
 } from "lucide-react";
 
 /** مرز قبولی آزمون‌های نظام مهندسی — ۵۰٪ (مستند بریف/تحلیل معماری) */
@@ -33,10 +48,12 @@ export const PASS_MARK = 50;
 
 type EView =
   | { kind: "root" }
-  | { kind: "official-list" }
+  | { kind: "official-archive" }
   | { kind: "custom" }
   | { kind: "run"; qids: number[]; mode: "OFFICIAL" | "QUICK" | "CUSTOM" | "COMPREHENSIVE"; title: string; durationMin: number; resume?: ExamDraft }
-  | { kind: "result"; attempt: ExamAttempt };
+  | { kind: "result"; attempt: ExamAttempt }
+  | { kind: "key-run"; examId: string; from: "root" | "archive"; resume?: ExamDraft | null; review?: { selections: Record<number, number>; attempt: ExamAttempt } | null }
+  | { kind: "key-result"; examId: string; attempt: ExamAttempt; selections: Record<number, number> };
 
 export default function Exam({
   bootstrap,
@@ -52,11 +69,12 @@ export default function Exam({
   const [view, setView] = useState<EView>({ kind: "root" });
   const examDraft = useMhy((s) => s.examDraft);
   const setExamDraft = useMhy((s) => s.setExamDraft);
+  const archive = useOfficialArchive();
 
   useEffect(() => {
     if (!presetKind) return;
     const t = setTimeout(() => {
-      if (presetKind === "official") setView({ kind: "official-list" });
+      if (presetKind === "official") setView({ kind: "official-archive" });
       else if (presetKind === "quick") {
         api.questionsForMajors(majors, { limit: 10 })
           .then((j) => setView({ kind: "run", qids: (j.items ?? []).map((q: MhyQuestion) => q.id), mode: "QUICK", title: "آزمون سریع", durationMin: 15 }))
@@ -81,8 +99,40 @@ export default function Exam({
       />
     );
   }
-  if (view.kind === "official-list") {
-    return <OfficialSessions bootstrap={bootstrap} majors={majors} onBack={() => setView({ kind: "root" })} startRun={(qids, title, min) => setView({ kind: "run", qids, mode: "OFFICIAL", title, durationMin: min })} />;
+  if (view.kind === "key-run") {
+    return (
+      <KeyExamView
+        examId={view.examId}
+        resume={view.resume ?? null}
+        review={view.review ?? null}
+        onExit={() => setView({ kind: "root" })}
+        onExitToResult={() =>
+          view.review
+            ? setView({ kind: "key-result", examId: view.examId, attempt: view.review.attempt, selections: view.review.selections })
+            : setView({ kind: "official-archive" })
+        }
+        onFinish={(attempt, selections) => setView({ kind: "key-result", examId: view.examId, attempt, selections })}
+      />
+    );
+  }
+  if (view.kind === "key-result") {
+    return (
+      <KeyExamResultView
+        examId={view.examId}
+        attempt={view.attempt}
+        selections={view.selections}
+        onHome={() => setView({ kind: "official-archive" })}
+        onReview={(sel, att) => setView({ kind: "key-run", examId: view.examId, from: "archive", review: { selections: sel, attempt: att } })}
+      />
+    );
+  }
+  if (view.kind === "official-archive") {
+    return (
+      <OfficialArchiveView
+        onBack={() => setView({ kind: "root" })}
+        startExam={(examId) => setView({ kind: "key-run", examId, from: "archive" })}
+      />
+    );
   }
   if (view.kind === "custom") {
     return <CustomExam bootstrap={bootstrap} majors={majors} onBack={() => setView({ kind: "root" })} onStart={(qids, title, min, mode) => setView({ kind: "run", qids, mode, title, durationMin: min })} />;
@@ -121,14 +171,16 @@ export default function Exam({
                     full
                     size="sm"
                     onClick={() =>
-                      setView({
-                        kind: "run",
-                        qids: examDraft.qids,
-                        mode: examDraft.mode,
-                        title: examDraft.title,
-                        durationMin: examDraft.durationMin,
-                        resume: examDraft,
-                      })
+                      examDraft.mode === "OFFICIAL_KEY"
+                        ? setView({ kind: "key-run", examId: examDraft.keyExamId ?? "", from: "root", resume: examDraft })
+                        : setView({
+                            kind: "run",
+                            qids: examDraft.qids,
+                            mode: examDraft.mode,
+                            title: examDraft.title,
+                            durationMin: examDraft.durationMin,
+                            resume: examDraft,
+                          })
                     }
                   >
                     <Play size={14} />
@@ -145,7 +197,7 @@ export default function Exam({
       )}
 
       <div className="mt-4 space-y-2.5">
-        <Card onClick={() => setView({ kind: "official-list" })} ariaLabel="آزمون‌های رسمی" elevated>
+        <Card onClick={() => setView({ kind: "official-archive" })} ariaLabel="آزمون‌های رسمی" elevated>
           <div className="flex items-center gap-3">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl" style={{ background: "var(--grad-hero)", color: "#fff" }}>
               <ShieldCheck size={21} />
@@ -155,7 +207,11 @@ export default function Exam({
                 آزمون‌های رسمی
               </p>
               <p className="num mt-0.5 t-caption" style={{ color: "var(--muted-foreground)" }}>
-                {faNum(bootstrap?.sessions.length ?? 0)} جلسه واقعی · همان سؤالات، همان ترتیب، همان مدت
+                {archive
+                  ? archive.exams.length
+                    ? `${faNum(archive.exams.length)} آزمون رسمی · به تفکیک سال، دوره، رشته و صلاحیت`
+                    : "آرشیو رسمی خالی است — به‌زودی دوره‌های جدید" 
+                  : "آرشیو دوره‌های رسمی ورود به حرفه"}
               </p>
             </div>
             <ChevronLeft size={17} style={{ color: "var(--muted-foreground)" }} />
@@ -217,162 +273,1164 @@ function QuickCard({ n, majors, onStart }: { n: number; majors: string[]; onStar
   );
 }
 
-/* ═══ Official sessions — exact real exam sets, searchable (§10/§27) ═══ */
-function OfficialSessions({
-  bootstrap,
-  majors,
+/* ═══════════════════════════════════════════════════════════════════════════
+   V3.7.0 — آرشیو آزمون‌های رسمی ورود به حرفه
+   ساختار (دستور کاربر): سال ← دوره ← رشته ← صلاحیت ← سوالات
+   منبع داده: db/official-exams.json (کلید رسمی + مشخصات جلد دفترچه)
+   دفترچهٔ سؤالات: صفحات اسکن‌شدهٔ PDF رسمی (public/exams/<id>/)
+   تصحیح: بر پایهٔ کلید رسمی + نمرهٔ منفی ۱/۳ طبق تذکرات دفترچه
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+function useOfficialArchive(): OfficialArchive | null {
+  const [archive, setArchive] = useState<OfficialArchive | null>(null);
+  useEffect(() => {
+    let ok = true;
+    fetchOfficialArchive().then((a) => {
+      if (ok) setArchive(a);
+    });
+    return () => {
+      ok = false;
+    };
+  }, []);
+  return archive;
+}
+
+function keyExamTitle(e: OfficialExam): string {
+  const base = e.qualification ? `${e.discipline} — ${e.qualification}` : e.officialTitle;
+  return `${base} · ${e.period} ${faNum(e.year)}`;
+}
+
+const faDate = (d: string) => faNum(d);
+
+/* ── مرورگر آرشیو: سال ← دوره ← رشته ← صلاحیت ← جزئیات آزمون ── */
+type ArchiveNav =
+  | { step: "years" }
+  | { step: "periods"; year: number }
+  | { step: "disciplines"; year: number; period: string }
+  | { step: "exams"; year: number; period: string; disc: string };
+
+function OfficialArchiveView({
   onBack,
-  startRun,
+  startExam,
 }: {
-  bootstrap: Bootstrap | null;
-  majors: string[];
   onBack: () => void;
-  startRun: (qids: number[], title: string, min: number) => void;
+  startExam: (examId: string) => void;
 }) {
-  const [sel, setSel] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [questions, setQuestions] = useState<MhyQuestion[] | null>(null);
-  const [q, setQ] = useState("");
-  const sessions = bootstrap?.sessions ?? [];
-  const { profile, officialSessionsSeen: sessionsSeen } = useMhy();
-  const filtered = q.trim() ? sessions.filter((s) => s.session.includes(q.trim())) : sessions;
+  const archive = useOfficialArchive();
+  const { officialSessionsSeen } = useMhy();
+  const [nav, setNav] = useState<ArchiveNav>({ step: "years" });
+  const [detailExam, setDetailExam] = useState<OfficialExam | null>(null);
+  const [keySheet, setKeySheet] = useState(false);
+  const [paperSheet, setPaperSheet] = useState(false);
 
-  const pick = async (s: string) => {
-    setSel(s);
-    setLoading(true);
-    try {
-      const j = await api.questionsForMajors(majors, { sourceType: "OFFICIAL_EXAM", limit: 200 });
-      const qs: MhyQuestion[] = (j.items ?? []).filter((x: MhyQuestion) => x.examSession === s);
-      // real order by exam_qnum (§27/§91)
-      qs.sort((a, b) => (a.examQnum ?? 99) - (b.examQnum ?? 99));
-      setQuestions(qs);
-    } catch {
-      setQuestions([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (loading) return <LoadingBlock label="آماده‌سازی جلسه…" />;
-
-  if (questions && sel) {
-    const hasUnverified = questions.some((q2) => q2.status === "REVIEW_REQUIRED");
-    const duration = Math.max(10, Math.ceil(questions.length * 1.2));
+  if (!archive) return <LoadingBlock label="آماده‌سازی آرشیو آزمون‌های رسمی…" />;
+  const exams = archive.exams;
+  if (!exams.length) {
     return (
       <div className="phone-scroll flex-1 overflow-y-auto px-4 pb-6 screen-in">
-        <div className="flex items-center gap-2 pt-4">
-          <button onClick={() => { setQuestions(null); setSel(null); }} aria-label="بازگشت" className="press flex h-11 w-11 items-center justify-center rounded-xl" style={{ color: "var(--muted-foreground)" }}>
-            <ChevronLeft size={20} style={{ transform: "rotate(180deg)" }} />
-          </button>
-          <h1 className="flex-1 text-[16px] font-extrabold" style={{ color: "var(--foreground)" }}>
-            آزمون {sel}
-          </h1>
-        </div>
-        {/* pre-exam brief — composition with hairline KPIs */}
-        <div className="tech-glow-copper blueprint-grid mt-3 rounded-3xl border px-4 pb-4 pt-4" style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
-          <Eyebrow tone="copper">راهنمای جلسه</Eyebrow>
-          <div className="mt-3 flex items-stretch rounded-2xl border" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
-            {[
-              { v: faNum(questions.length), l: "سؤال واقعی" },
-              { v: faNum(duration), l: "دقیقه" },
-              { v: faNum(questions.filter((x) => x.sourceType === "OFFICIAL_EXAM").length), l: "با هویت جلسه" },
-            ].map((x, i) => (
-              <div key={x.l} className={`flex-1 py-3 text-center ${i > 0 ? "border-r" : ""}`} style={{ borderColor: "var(--border)" }}>
-                <p className="t-kpi num" style={{ fontSize: 17 }}>
-                  {x.v}
-                </p>
-                <p className="t-meta mt-0.5" style={{ color: "var(--muted-foreground)" }}>
-                  {x.l}
-                </p>
-              </div>
-            ))}
-          </div>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {questions.slice(0, 3).map((q2) => (
-              <SourceBadge key={q2.id} sourceType={q2.sourceType} session={q2.examSession} qnum={q2.examQnum} />
-            ))}
-            {questions.length > 3 && <span className="t-meta self-center">…</span>}
-          </div>
-          {hasUnverified && (
-            <div className="mt-3 flex items-start gap-2 rounded-xl p-3" style={{ background: "var(--warning-soft)" }}>
-              <AlertCircle size={15} style={{ color: "var(--warning)" }} className="mt-0.5 shrink-0" />
-              <p className="t-caption leading-5" style={{ color: "var(--warning)" }}>
-                برخی سؤالات این جلسه در داده اصلی پرچم «نیازمند بازبینی» دارند و بدون ابراز نظر، علامت‌گذاری می‌شوند.
-              </p>
-            </div>
-          )}
-        </div>
-        <div className="mt-4">
-          <Btn full size="lg" onClick={() => startRun(questions.map((q2) => q2.id), `آزمون رسمی ${sel}`, duration)} disabled={questions.length === 0}>
-            شروع آزمون رسمی
-          </Btn>
-        </div>
+        <ArchiveHeader title="آرشیو آزمون‌های رسمی" onBack={onBack} />
+        <EmptyState
+          icon={ShieldCheck}
+          title="هنوز آزمونی در آرشیو رسمی نیست"
+          desc="دوره‌های برگزاری به تفکیک سال، دوره، رشته و صلاحیت همین‌جا اضافه می‌شوند."
+          action={{ label: "بازگشت", onClick: onBack }}
+        />
       </div>
     );
   }
 
+  if (detailExam) {
+    return (
+      <KeyExamDetail
+        exam={detailExam}
+        done={officialSessionsSeen.includes(detailExam.id)}
+        onBack={() => setDetailExam(null)}
+        startExam={() => startExam(detailExam.id)}
+        keySheet={keySheet}
+        setKeySheet={setKeySheet}
+        paperSheet={paperSheet}
+        setPaperSheet={setPaperSheet}
+      />
+    );
+  }
+
+  const years = archiveTree(exams);
+  const stepBack = () => {
+    if (nav.step === "periods") setNav({ step: "years" });
+    else if (nav.step === "disciplines") setNav({ step: "periods", year: nav.year });
+    else if (nav.step === "exams") setNav({ step: "disciplines", year: nav.year, period: nav.period });
+    else onBack();
+  };
+
   return (
     <div className="phone-scroll flex-1 overflow-y-auto px-4 pb-6 screen-in">
-      <div className="flex items-center gap-2 px-1 pt-4">
+      <ArchiveHeader title="آرشیو آزمون‌های رسمی" onBack={stepBack} />
+
+      {nav.step === "years" && (
+        <>
+          <p className="t-caption mt-1 px-1" style={{ color: "var(--muted-foreground)" }}>
+            کلید رسمی، مشخصات دفترچه و تصحیح دقیق — به تفکیک سال و دورهٔ برگزاری.
+          </p>
+          <div className="mt-3 space-y-2.5">
+            {years.map((y) => {
+              const count = y.periods.reduce((s, p) => s + p.exams.length, 0);
+              return (
+                <Card key={y.year} onClick={() => setNav({ step: "periods", year: y.year })} ariaLabel={`سال ${faNum(y.year)}`}>
+                  <div className="flex items-center gap-3">
+                    <div className="num flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-[15px] font-extrabold" style={{ background: "var(--primary-soft)", color: "var(--primary)" }}>
+                      {faNum(y.year)}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[14px] font-extrabold" style={{ color: "var(--foreground)" }}>
+                        سال {faNum(y.year)}
+                      </p>
+                      <p className="num mt-0.5 t-caption" style={{ color: "var(--muted-foreground)" }}>
+                        {faNum(y.periods.length)} {y.periods.length === 1 ? "دورهٔ برگزاری" : "دورهٔ برگزاری"} · {faNum(count)} آزمون رسمی
+                      </p>
+                    </div>
+                    <ChevronLeft size={17} style={{ color: "var(--muted-foreground)" }} />
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      {nav.step === "periods" && (
+        <>
+          <p className="t-caption mt-1 px-1" style={{ color: "var(--muted-foreground)" }}>
+            دوره‌های برگزاری سال {faNum(nav.year)} — هر دوره شامل چند رشته و صلاحیت است.
+          </p>
+          <div className="mt-3 space-y-2.5">
+            {years
+              .find((y) => y.year === nav.year)!
+              .periods.map((p) => {
+                const dates = [...new Set(p.exams.map((e) => e.examDate))].sort();
+                return (
+                  <Card key={p.period} onClick={() => setNav({ step: "disciplines", year: nav.year, period: p.period })} ariaLabel={`دورهٔ ${p.period}`}>
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl" style={{ background: "var(--success-soft)", color: "var(--success)" }}>
+                        <CalendarDays size={20} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[14px] font-extrabold" style={{ color: "var(--foreground)" }}>
+                          دورهٔ {p.period} {faNum(nav.year)}
+                        </p>
+                        <p className="num mt-0.5 t-caption" style={{ color: "var(--muted-foreground)" }}>
+                          {faNum(p.exams.length)} آزمون · تاریخ برگزاری {dates.map(faDate).join(" و ")}
+                        </p>
+                      </div>
+                      <ChevronLeft size={17} style={{ color: "var(--muted-foreground)" }} />
+                    </div>
+                  </Card>
+                );
+              })}
+          </div>
+        </>
+      )}
+
+      {nav.step === "disciplines" && (
+        <>
+          <p className="t-caption mt-1 px-1" style={{ color: "var(--muted-foreground)" }}>
+            رشته‌های دورهٔ {nav.period} {faNum(nav.year)} — برای رسیدن به صلاحیت‌ها انتخاب کنید.
+          </p>
+          <div className="mt-3 rounded-2xl border px-4" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+            <DenseList>
+              {groupByDiscipline(
+                years.find((y) => y.year === nav.year)!.periods.find((p) => p.period === nav.period)!.exams
+              ).map((g) => {
+                const thumb = reshteThumbSrc(g.code);
+                return (
+                  <DenseRow
+                    key={g.code}
+                    glyph={
+                      thumb ? (
+                        <img src={thumb} alt={g.title} className="h-10 w-10 shrink-0 rounded-xl object-cover" loading="lazy" />
+                      ) : (
+                        <span className="flex h-10 w-10 items-center justify-center" style={{ color: "var(--muted-foreground)" }}>
+                          <ClipboardList size={18} />
+                        </span>
+                      )
+                    }
+                    title={<span style={{ color: "var(--foreground)" }}>{g.title}</span>}
+                    desc={
+                      <span className="num">
+                        {faNum(g.exams.length)} {g.exams.length === 1 ? "آزمون" : "آزمون"}
+                        {g.exams.some((e) => e.qualification)
+                          ? ` · ${g.exams.filter((e) => e.qualification).map((e) => e.qualification).join("، ")}`
+                          : ""}
+                      </span>
+                    }
+                    right={<ChevronLeft size={16} style={{ color: "var(--muted-foreground)" }} />}
+                    onClick={() => setNav({ step: "exams", year: nav.year, period: nav.period, disc: g.code })}
+                  />
+                );
+              })}
+            </DenseList>
+          </div>
+        </>
+      )}
+
+      {nav.step === "exams" && (
+        <>
+          <p className="t-caption mt-1 px-1" style={{ color: "var(--muted-foreground)" }}>
+            صلاحیت‌های این رشته در دورهٔ {nav.period} {faNum(nav.year)} — انتخاب آزمون برای مشاهدهٔ مشخصات، کلید و تصحیح.
+          </p>
+          <div className="mt-3 rounded-2xl border px-4" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+            <DenseList>
+              {groupByDiscipline(
+                years.find((y) => y.year === nav.year)!.periods.find((p) => p.period === nav.period)!.exams
+              )
+                .find((g) => g.code === nav.disc)!
+                .exams.map((e) => {
+                  const done = officialSessionsSeen.includes(e.id);
+                  return (
+                    <DenseRow
+                      key={e.id}
+                      glyph={
+                        <span className="num flex h-10 w-10 items-center justify-center" style={{ color: "var(--muted-foreground)", borderRight: "1px solid var(--border)", paddingLeft: 8 }}>
+                          <FileText size={18} />
+                        </span>
+                      }
+                      title={<span style={{ color: "var(--foreground)" }}>{e.qualification ?? e.officialTitle}</span>}
+                      desc={
+                        <span className="num">
+                          {faNum(e.questionCount)} سؤال · {faNum(e.durationMin)} دقیقه{e.series ? ` · سری ${e.series}` : ""} · کلید رسمی
+                        </span>
+                      }
+                      right={
+                        <span className="flex shrink-0 items-center gap-1.5">
+                          {done && (
+                            <span className="num inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ background: "var(--success-soft)", color: "var(--success)" }}>
+                              <Check size={10} strokeWidth={3} />
+                              برگزار‌شده
+                            </span>
+                          )}
+                          <ChevronLeft size={16} style={{ color: "var(--muted-foreground)" }} />
+                        </span>
+                      }
+                      onClick={() => setDetailExam(e)}
+                    />
+                  );
+                })}
+            </DenseList>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function ArchiveHeader({ title, onBack }: { title: string; onBack?: () => void }) {
+  return (
+    <div className="flex items-center gap-2 px-1 pt-4">
+      {onBack ? (
         <button onClick={onBack} aria-label="بازگشت" className="press flex h-11 w-11 items-center justify-center rounded-xl" style={{ color: "var(--muted-foreground)" }}>
           <ChevronLeft size={20} style={{ transform: "rotate(180deg)" }} />
         </button>
-        <h1 className="flex-1 text-[16px] font-extrabold" style={{ color: "var(--foreground)" }}>
-          آرشیو جلسات رسمی
-        </h1>
+      ) : (
+        <span className="w-11" />
+      )}
+      <h1 className="flex-1 text-[16px] font-extrabold" style={{ color: "var(--foreground)" }}>
+        {title}
+      </h1>
+    </div>
+  );
+}
+
+/* ── صفحهٔ جزئیات آزمون رسمی — مشخصات دفترچه + کلید + دفترچه + شروع ── */
+function KeyExamDetail({
+  exam,
+  done,
+  onBack,
+  startExam,
+  keySheet,
+  setKeySheet,
+  paperSheet,
+  setPaperSheet,
+}: {
+  exam: OfficialExam;
+  done: boolean;
+  onBack: () => void;
+  startExam: () => void;
+  keySheet: boolean;
+  setKeySheet: (v: boolean) => void;
+  paperSheet: boolean;
+  setPaperSheet: (v: boolean) => void;
+}) {
+  return (
+    <div className="phone-scroll flex-1 overflow-y-auto px-4 pb-6 screen-in">
+      <div className="flex items-center gap-2 pt-4">
+        <button onClick={onBack} aria-label="بازگشت" className="press flex h-11 w-11 items-center justify-center rounded-xl" style={{ color: "var(--muted-foreground)" }}>
+          <ChevronLeft size={20} style={{ transform: "rotate(180deg)" }} />
+        </button>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-[16px] font-extrabold" style={{ color: "var(--foreground)" }}>
+            {exam.qualification ?? exam.officialTitle}
+          </h1>
+          <p className="num t-meta" style={{ color: "var(--muted-foreground)" }}>
+            {exam.discipline} · دورهٔ {exam.period} {faNum(exam.year)}
+          </p>
+        </div>
+        {done && (
+          <span className="num inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold" style={{ background: "var(--success-soft)", color: "var(--success)" }}>
+            <Check size={10} strokeWidth={3} />
+            برگزار‌شده
+          </span>
+        )}
       </div>
-      <p className="t-caption mt-1 px-1" style={{ color: "var(--muted-foreground)" }}>
-        همان سؤالات، همان ترتیب، همان مدت — با شماره جلسه واقعی.
-      </p>
-      <div className="mt-3">
-        <SearchField value={q} onChange={setQ} placeholder="جستجوی جلسه…" ariaLabel="جستجوی جلسه" />
+
+      {/* مشخصات رسمی دفترچه — عیناً از جلد و کلید رسمی */}
+      <TechFrame className="tech-glow blueprint-grid mt-3 rounded-3xl border px-4 pb-4 pt-4" style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
+        <Eyebrow tone="copper">مشخصات آزمون — از جلد دفترچهٔ رسمی</Eyebrow>
+        <div className="mt-3 divide-y" style={{ borderColor: "var(--border)" }}>
+          {[
+            { l: "عنوان رسمی", v: exam.officialTitle, num: false },
+            { l: "تاریخ برگزاری", v: faDate(exam.examDate), num: true },
+            { l: "تعداد سؤال", v: `${faNum(exam.questionCount)} سؤال`, num: true },
+            { l: "زمان پاسخگویی", v: `${faNum(exam.durationMin)} دقیقه`, num: true },
+            { l: "سری دفترچه", v: exam.series ? `سری ${exam.series}` : "بدون سری روی کلید", num: false },
+            { l: "سؤالات حذف‌شده در کلید", v: exam.cancelled.length ? exam.cancelled.map((c) => faNum(c)).join("، ") : "ندارد", num: true },
+            { l: "برگزارکننده", v: exam.organizer, num: false },
+          ].map((r) => (
+            <div key={r.l} className="flex items-start justify-between gap-3 py-2.5">
+              <span className="t-caption shrink-0" style={{ color: "var(--muted-foreground)" }}>
+                {r.l}
+              </span>
+              <span className={`text-left text-[12.5px] font-bold ${r.num ? "num" : ""}`} style={{ color: "var(--foreground)" }}>
+                {r.v}
+              </span>
+            </div>
+          ))}
+        </div>
+        <div className="mt-2 flex items-start gap-2 rounded-xl p-3" style={{ background: "var(--warning-soft)" }}>
+          <AlertCircle size={14} style={{ color: "var(--warning)" }} className="mt-0.5 shrink-0" />
+          <p className="t-caption leading-5" style={{ color: "var(--warning)" }}>
+            طبق تذکرات دفترچه: به پاسخ‌های اشتباه یا بیش از یک انتخاب، {faNum(1)}/۳ نمرهٔ منفی تعلق می‌گیرد. سؤالات حذف‌شدهٔ کلید در تصحیح لحاظ نمی‌شوند.
+          </p>
+        </div>
+      </TechFrame>
+
+      <div className="mt-4 space-y-2.5">
+        <Btn full size="lg" onClick={startExam}>
+          <Play size={17} />
+          شروع آزمون با دفترچهٔ اصلی
+        </Btn>
+        <div className="flex gap-2.5">
+          <div className="flex-1">
+            <Btn full variant="secondary" onClick={() => setKeySheet(true)}>
+              <FileText size={15} />
+              کلید رسمی
+            </Btn>
+          </div>
+          <div className="flex-1">
+            <Btn full variant="secondary" onClick={() => setPaperSheet(true)}>
+              <BookOpen size={15} />
+              دفترچهٔ سؤالات
+            </Btn>
+          </div>
+        </div>
       </div>
-      <div className="mt-3 rounded-2xl border px-4" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
-        <DenseList>
-          {filtered.map((s) => {
-            const isTarget = profile?.targetExam && s.session.includes(profile.targetExam);
-            const done = sessionsSeen.includes(s.session);
+
+      <BottomSheet open={keySheet} onClose={() => setKeySheet(false)} title="کلید رسمی آزمون" ariaLabel="کلید رسمی">
+        <KeySheetGrid exam={exam} selections={null} />
+        <p className="t-caption mt-3 leading-5" style={{ color: "var(--muted-foreground)" }}>
+          کلید عیناً از برگهٔ رسمی «کلید سوالات» استخراج شده؛ سلول‌های «حذف» یعنی آن سؤال در تصحیح رسمی کنار گذاشته شده است.
+        </p>
+      </BottomSheet>
+
+      <BottomSheet open={paperSheet} onClose={() => setPaperSheet(false)} title="دفترچهٔ سؤالات" ariaLabel="دفترچهٔ سؤالات">
+        <PaperView exam={exam} />
+      </BottomSheet>
+    </div>
+  );
+}
+
+/* ── شبکهٔ کلید رسمی — ۶ ستون، سؤالات حذف‌شده متمایز ── */
+function KeySheetGrid({ exam, selections }: { exam: OfficialExam; selections: Record<number, number> | null }) {
+  const cancelledSet = new Set(exam.cancelled);
+  return (
+    <div className="mt-1 grid grid-cols-6 gap-1.5" role="table" aria-label="کلید رسمی سوالات">
+      {Array.from({ length: exam.questionCount }, (_, i) => i + 1).map((q) => {
+        const cancelled = cancelledSet.has(q);
+        const key = keyAnswerOf(exam, q);
+        const sel = selections?.[q];
+        const right = selections != null && !cancelled && sel != null && sel === key;
+        const wrong = selections != null && !cancelled && sel != null && sel !== key;
+        return (
+          <div
+            key={q}
+            className={`num flex flex-col items-center rounded-lg border py-1.5 text-[10.5px] font-bold ${cancelled ? "opacity-70" : ""}`}
+            style={{
+              background: cancelled ? "var(--muted)" : right ? "var(--success-soft)" : wrong ? "var(--danger-soft)" : "var(--surface)",
+              borderColor: cancelled ? "var(--border)" : right ? "var(--success)" : wrong ? "var(--danger)" : "var(--border)",
+              color: cancelled ? "var(--muted-foreground)" : right ? "var(--success)" : wrong ? "var(--danger)" : "var(--foreground)",
+              borderStyle: cancelled ? "dashed" : "solid",
+            }}
+            aria-label={`سوال ${q}: ${cancelled ? "حذف‌شده" : `پاسخ ${key}`}`}
+          >
+            <span>{faNum(q)}</span>
+            <span>{cancelled ? "حذف" : faNum(key ?? 0)}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ── نمایشگر دفترچهٔ سؤالات — صفحات اسکن رسمی، lazy + prefetch ── */
+function PaperView({ exam }: { exam: OfficialExam }) {
+  const [page, setPage] = useState(0);
+  const pages = exam.paperPages;
+  const img = page < pages.length ? pages[page] : null;
+  useEffect(() => {
+    // prefetch صفحهٔ بعد — ورق‌زدن روان حتی روی شبکهٔ ضعیف
+    if (page + 1 < pages.length) {
+      const im = new Image();
+      im.src = examImagePath(pages[page + 1]);
+    }
+  }, [page, pages]);
+  if (!img) return null;
+  return (
+    <div>
+      <div className="phone-scroll no-scrollbar max-h-[52vh] overflow-y-auto rounded-2xl border" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
+        <img
+          src={examImagePath(img)}
+          alt={`صفحهٔ ${page + 1} دفترچهٔ ${exam.officialTitle}`}
+          loading="lazy"
+          className="w-full"
+          style={{ display: "block" }}
+        />
+      </div>
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <Btn variant="secondary" size="sm" onClick={() => setPage((p) => Math.min(pages.length - 1, p + 1))} disabled={page >= pages.length - 1}>
+          صفحهٔ بعد
+          <ChevronLeft size={15} />
+        </Btn>
+        <span className="num t-meta" style={{ color: "var(--muted-foreground)" }}>
+          صفحهٔ {faNum(page + 1)} از {faNum(pages.length)}
+        </span>
+        <Btn variant="secondary" size="sm" onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>
+          <ChevronLeft size={15} style={{ transform: "rotate(180deg)" }} />
+          صفحهٔ قبل
+        </Btn>
+      </div>
+    </div>
+  );
+}
+
+/* ── resolves exam from archive then mounts the runner ── */
+function KeyExamView({
+  examId,
+  resume,
+  review,
+  onExit,
+  onExitToResult,
+  onFinish,
+}: {
+  examId: string;
+  resume: ExamDraft | null;
+  review: { selections: Record<number, number>; attempt: ExamAttempt } | null;
+  onExit: () => void;
+  onExitToResult: () => void;
+  onFinish: (attempt: ExamAttempt, selections: Record<number, number>) => void;
+}) {
+  const [exam, setExam] = useState<OfficialExam | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let ok = true;
+    fetchOfficialArchive().then((a) => {
+      if (!ok) return;
+      const e = a.exams.find((x) => x.id === examId) ?? null;
+      if (e) setExam(e);
+      else setFailed(true);
+    });
+    return () => {
+      ok = false;
+    };
+  }, [examId]);
+  if (failed)
+    return (
+      <EmptyState
+        icon={AlertCircle}
+        title="آزمون رسمی پیدا نشد"
+        desc="این آزمون در آرشیو رسمی موجود نیست."
+        action={{ label: "بازگشت", onClick: onExit }}
+      />
+    );
+  if (!exam) return <LoadingBlock label="آماده‌سازی آزمون رسمی…" />;
+  return <KeyExamRunner exam={exam} resume={resume} review={review} onExit={onExit} onExitToResult={onExitToResult} onFinish={onFinish} />;
+}
+
+/* ── رانر آزمون رسمی با دفترچهٔ اصلی — پاسخ‌برگ + دفترچه + تایمر رسمی + ذخیرهٔ لحظه‌ای ── */
+function KeyExamRunner({
+  exam,
+  resume,
+  review,
+  onExit,
+  onExitToResult,
+  onFinish,
+}: {
+  exam: OfficialExam;
+  resume: ExamDraft | null;
+  review: { selections: Record<number, number>; attempt: ExamAttempt } | null;
+  onExit: () => void;
+  onExitToResult: () => void;
+  onFinish: (attempt: ExamAttempt, selections: Record<number, number>) => void;
+}) {
+  const isReview = review != null;
+  const durationMin = isReview ? 0 : exam.durationMin;
+  const [mode, setMode] = useState<"sheet" | "paper">("paper");
+  const [idx, setIdx] = useState(resume?.idx ?? 0);
+  const [selections, setSelections] = useState<Record<number, number>>(review?.selections ?? resume?.selections ?? {});
+  const [marked, setMarked] = useState<Set<number>>(new Set(resume?.marked ?? []));
+  const [startedAt] = useState(() => review ? 0 : resume?.startedAt ?? Date.now());
+  const [left, setLeft] = useState(
+    durationMin === 0 ? 0 : resume ? Math.max(0, exam.durationMin * 60 - Math.floor((Date.now() - resume.startedAt) / 1000)) : exam.durationMin * 60
+  );
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [exitOpen, setExitOpen] = useState(false);
+  const submittedRef = useRef(false);
+  const submitRef = useRef<(() => void) | null>(null);
+  const setExamDraft = useMhy((s) => s.setExamDraft);
+  const markSessionSeen = useMhy((s) => s.markSessionSeen);
+  const addAttempt = useMhy((s) => s.addAttempt);
+  const setExamActive = useExamRuntime((s) => s.setActive);
+
+  useEffect(() => {
+    setExamActive(true);
+    return () => setExamActive(false);
+  }, [setExamActive]);
+
+  // timestamp-derived countdown (same engine as the DB runner)
+  useEffect(() => {
+    if (durationMin === 0 || isReview) return;
+    const t = setInterval(() => {
+      const rem = remainingSec(startedAt, durationMin * 60);
+      setLeft(rem);
+      if (rem === 0) clearInterval(t);
+    }, 1000);
+    return () => clearInterval(t);
+  }, [durationMin, startedAt, isReview]);
+
+  // ذخیرهٔ لحظه‌ای — پیش‌نویس با کلید OFFICIAL_KEY (بازیابی از تب آزمون یا آرشیو)
+  useEffect(() => {
+    if (isReview || durationMin === 0) return;
+    if (submittedRef.current) return;
+    setExamDraft({
+      qids: Array.from({ length: exam.questionCount }, (_, i) => i + 1),
+      mode: "OFFICIAL_KEY",
+      keyExamId: exam.id,
+      title: keyExamTitle(exam),
+      durationMin: exam.durationMin,
+      startedAt,
+      selections,
+      marked: [...marked],
+      idx,
+      savedAt: Date.now(),
+    });
+  }, [selections, marked, idx, isReview, durationMin, exam, startedAt, setExamDraft]);
+
+  // پایان زمان → ثبت خودکار
+  useEffect(() => {
+    if (durationMin === 0 || isReview || left > 0 || submittedRef.current) return;
+    const t = setTimeout(() => submitRef.current?.(), 400);
+    return () => clearTimeout(t);
+  }, [left, durationMin, isReview]);
+
+  const cancelledSet = useMemo(() => new Set(exam.cancelled), [exam]);
+  const q = idx + 1;
+  const answeredN = Object.keys(selections).length;
+  const flaggedN = marked.size;
+  const mm = String(Math.floor(left / 60)).padStart(2, "0");
+  const ss = String(left % 60).padStart(2, "0");
+  const warnTime = durationMin > 0 && left <= 15 * 60;
+  const lowTime = durationMin > 0 && left <= 5 * 60;
+
+  const buildAttempt = (): ExamAttempt => {
+    const items: AttemptItem[] = [];
+    for (let n = 1; n <= exam.questionCount; n++) {
+      if (cancelledSet.has(n)) continue; // حذف‌شده‌های کلید — خارج از تصحیح
+      const choice = selections[n] ?? null;
+      const key = keyAnswerOf(exam, n);
+      items.push({ qid: n, choice, correct: choice === null || key == null ? null : choice === key, flagged: marked.has(n) });
+    }
+    return {
+      id: `att-key-${exam.id}-${Date.now()}`,
+      kind: "OFFICIAL",
+      title: keyExamTitle(exam),
+      startedAt,
+      finishedAt: Date.now(),
+      durationSec: Math.max(1, Math.round((Date.now() - startedAt) / 1000)),
+      items,
+      mabhasOf: {},
+    };
+  };
+
+  const submit = () => {
+    if (submittedRef.current || isReview) return;
+    submittedRef.current = true;
+    const attempt = buildAttempt();
+    markSessionSeen(exam.id);
+    setExamDraft(null);
+    addAttempt(attempt); // تاریخچهٔ آزمون‌ها — همان مسیر رانر بانک سؤال
+    onFinish(attempt, selections);
+  };
+  submitRef.current = submit;
+
+  const openExit = () => {
+    if (isReview) return onExitToResult();
+    return durationMin === 0 ? onExit() : setExitOpen(true);
+  };
+
+  return (
+    <div className="flex flex-1 flex-col overflow-hidden screen-in">
+      {/* chrome */}
+      <div className="flex items-center justify-between border-b px-3 py-2.5" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
+        <button onClick={openExit} aria-label="خروج از آزمون" className="press flex h-10 w-10 items-center justify-center rounded-xl" style={{ color: "var(--danger)" }}>
+          <X size={19} />
+        </button>
+        <div className="min-w-0 text-center">
+          <p className="num truncate text-[12px] font-bold" style={{ color: "var(--foreground)" }}>
+            {keyExamTitle(exam)}
+          </p>
+          <p className="num t-meta" style={{ color: "var(--muted-foreground)" }}>
+            {isReview ? "مرور برگه و کلید رسمی" : `${faNum(answeredN)} پاسخ داده شده`}
+          </p>
+        </div>
+        {durationMin > 0 ? (
+          <div
+            className={`num flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[12px] font-extrabold ${lowTime ? "pulse-soft" : ""}`}
+            style={{
+              background: lowTime ? "var(--danger-soft)" : warnTime ? "var(--warning-soft)" : "var(--primary-soft)",
+              color: lowTime ? "var(--danger)" : warnTime ? "var(--warning)" : "var(--primary)",
+              borderColor: lowTime ? "var(--danger)" : warnTime ? "var(--warning)" : "var(--primary)",
+            }}
+            aria-label="زمان باقی‌مانده"
+          >
+            <Timer size={13} />
+            {faNum(mm)}:{faNum(ss)}
+          </div>
+        ) : (
+          <div className="w-10" />
+        )}
+      </div>
+
+      {/* mode toggle — دفترچهٔ اصلی / پاسخ‌برگ */}
+      <div className="px-4 pt-3" style={{ background: "var(--card)" }}>
+        <SegmentedControl
+          ariaLabel="حالت آزمون"
+          value={mode}
+          onChange={(v) => setMode(v)}
+          options={[
+            { value: "paper" as const, label: "دفترچهٔ سؤالات", icon: BookOpen },
+            { value: "sheet" as const, label: "پاسخ‌برگ", icon: ClipboardList },
+          ]}
+        />
+      </div>
+
+      {/* question chips strip */}
+      {mode === "sheet" && (
+        <div className="phone-scroll no-scrollbar flex gap-1.5 overflow-x-auto px-4 py-2.5" style={{ background: "var(--card)" }} role="tablist" aria-label="ناوبری سوالات">
+          {Array.from({ length: exam.questionCount }, (_, i) => i + 1).map((n, i) => {
+            const answered = selections[n] != null;
+            const flagged = marked.has(n);
+            const cancelled = cancelledSet.has(n);
+            const current = i === idx;
             return (
-              <DenseRow
-                key={s.session}
-                glyph={
-                  <span className="num flex h-10 w-10 items-center justify-center" style={{ color: isTarget ? "var(--copper)" : "var(--muted-foreground)", borderRight: "1px solid var(--border)", paddingLeft: 8 }}>
-                    <ClipboardList size={18} />
-                  </span>
-                }
-                title={
-                  <span style={{ color: isTarget ? "var(--copper)" : "var(--foreground)" }}>
-                    {s.session}
-                    {isTarget ? " · هدف شما" : ""}
-                  </span>
-                }
-                desc={
-                  <span className="num">
-                    {faNum(s.count)} سؤال رسمی · {faNum(s.majors)} رشته
-                  </span>
-                }
-                right={
-                  <span className="flex shrink-0 items-center gap-1.5">
-                    {done && (
-                      <span className="num inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ background: "var(--success-soft)", color: "var(--success)" }}>
-                        <Check size={10} strokeWidth={3} />
-                        انجام‌شده
-                      </span>
-                    )}
-                    <ChevronLeft size={16} style={{ color: "var(--muted-foreground)" }} />
-                  </span>
-                }
-                onClick={() => pick(s.session)}
-              />
+              <button
+                key={n}
+                onClick={() => setIdx(i)}
+                aria-label={`سوال ${faNum(n)}${cancelled ? " حذف‌شده" : answered ? " پاسخ‌داده" : ""}${flagged ? " نشان‌گذاری‌شده" : ""}`}
+                className="num relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold"
+                style={{
+                  background: current ? "var(--primary)" : cancelled ? "var(--muted)" : answered ? "var(--success-soft)" : "var(--muted)",
+                  color: current ? "var(--primary-foreground)" : cancelled ? "var(--muted-foreground)" : answered ? "var(--success)" : "var(--muted-foreground)",
+                  border: current ? "2px solid var(--primary)" : cancelled ? "1px dashed var(--warning)" : "1px solid var(--border)",
+                }}
+              >
+                {faNum(n)}
+                {flagged && (
+                  <Flag size={8} className="absolute left-0.5 top-0.5" style={{ color: current ? "#fff" : "var(--warning)" }} fill="currentColor" />
+                )}
+              </button>
             );
           })}
-          {!filtered.length && (
-            <p className="py-8 text-center t-body-sm" style={{ color: "var(--muted-foreground)" }}>
-              جلسه‌ای با این عبارت پیدا نشد.
+        </div>
+      )}
+
+      {/* content */}
+      {mode === "paper" ? (
+        <div className="flex min-h-0 flex-1 flex-col px-4 pb-3">
+          <div className="phone-scroll no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto rounded-2xl border" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
+            <PaperPager exam={exam} />
+          </div>
+          <p className="t-caption mt-2 text-center" style={{ color: "var(--muted-foreground)" }}>
+            سؤال {faNum(idx + 1)} در دفترچه؟ برای پاسخ‌دادن به «پاسخ‌برگ» بروید یا از نوار بالا استفاده کنید.
+          </p>
+          <div className="mt-2 flex items-center gap-2">
+            <Btn variant="secondary" size="sm" onClick={() => setIdx((i) => Math.max(0, i - 1))} disabled={idx === 0}>
+              <ChevronLeft size={15} style={{ transform: "rotate(180deg)" }} />
+              سؤال قبلی
+            </Btn>
+            <div className="flex-1">
+              <Btn size="sm" full onClick={() => setIdx((i) => Math.min(exam.questionCount - 1, i + 1))} disabled={idx >= exam.questionCount - 1}>
+                سؤال بعدی
+                <ChevronLeft size={15} />
+              </Btn>
+            </div>
+            <Btn size="sm" onClick={() => setMode("sheet")}>
+              پاسخ‌برگ
+            </Btn>
+          </div>
+        </div>
+      ) : (
+        <div className="phone-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-3">
+          <div className="mt-2 flex items-center justify-between rounded-2xl border px-4 py-3" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+            <span className="t-caption" style={{ color: "var(--muted-foreground)" }}>
+              سؤال
+            </span>
+            <span className="num text-[22px] font-extrabold" style={{ color: "var(--foreground)" }}>
+              {faNum(q)} <span className="t-meta" style={{ color: "var(--muted-foreground)" }}>از {faNum(exam.questionCount)}</span>
+            </span>
+          </div>
+
+          {cancelledSet.has(q) && (
+            <div className="mt-3 flex items-start gap-2 rounded-xl p-3" style={{ background: "var(--warning-soft)" }}>
+              <Ban size={15} style={{ color: "var(--warning)" }} className="mt-0.5 shrink-0" />
+              <p className="t-caption leading-5" style={{ color: "var(--warning)" }}>
+                این سؤال در کلید رسمی «حذف» شده است — پاسخ شما در تصحیح لحاظ نمی‌شود.
+              </p>
+            </div>
+          )}
+
+          <div className="mt-3 space-y-2" role="radiogroup" aria-label={`گزینه‌های سوال ${q}`}>
+            {[1, 2, 3, 4].map((c) => {
+              const selected = selections[q] === c;
+              const key = keyAnswerOf(exam, q);
+              const correct = isReview && key === c;
+              const wrongSel = isReview && selected && key !== c;
+              return (
+                <button
+                  key={c}
+                  onClick={() => {
+                    if (isReview) return;
+                    setSelections((s) => {
+                      const n2 = { ...s };
+                      if (selected) delete n2[q];
+                      else n2[q] = c;
+                      return n2;
+                    });
+                  }}
+                  aria-pressed={selected}
+                  aria-label={`گزینه ${faNum(c)}`}
+                  className="press num flex w-full items-center gap-3 rounded-2xl border px-4 py-3.5 text-right"
+                  style={{
+                    background: correct ? "var(--success-soft)" : wrongSel ? "var(--danger-soft)" : selected ? "var(--primary-soft)" : "var(--card)",
+                    borderColor: correct ? "var(--success)" : wrongSel ? "var(--danger)" : selected ? "var(--primary)" : "var(--border)",
+                  }}
+                >
+                  <span
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[14px] font-extrabold"
+                    style={{
+                      background: correct ? "var(--success)" : wrongSel ? "var(--danger)" : selected ? "var(--primary)" : "var(--muted)",
+                      color: correct || wrongSel || selected ? "#fff" : "var(--muted-foreground)",
+                    }}
+                  >
+                    {faNum(c)}
+                  </span>
+                  <span className="flex-1 text-[13px] font-bold" style={{ color: "var(--foreground)" }}>
+                    گزینهٔ {faNum(c)}
+                    {isReview && correct ? " — پاسخ صحیح کلید" : ""}
+                  </span>
+                  {selected && !isReview && <Check size={17} style={{ color: "var(--primary)" }} strokeWidth={3} />}
+                  {correct && <Check size={17} style={{ color: "var(--success)" }} strokeWidth={3} />}
+                  {wrongSel && <X size={17} style={{ color: "var(--danger)" }} strokeWidth={3} />}
+                </button>
+              );
+            })}
+          </div>
+
+          {isReview && selections[q] == null && keyAnswerOf(exam, q) != null && !cancelledSet.has(q) && (
+            <p className="num t-caption mt-2" style={{ color: "var(--muted-foreground)" }}>
+              پاسخ نداده‌اید — پاسخ صحیح کلید: گزینهٔ {faNum(keyAnswerOf(exam, q) ?? 0)}
             </p>
           )}
-        </DenseList>
+
+          <div className="mt-4 flex items-center gap-2">
+            <Btn variant="secondary" onClick={() => setIdx((i) => Math.max(0, i - 1))} disabled={idx === 0} ariaLabel="سوال قبلی">
+              قبلی
+              <ChevronLeft size={16} style={{ transform: "rotate(180deg)" }} />
+            </Btn>
+            <div className="flex-1">
+              <Btn full onClick={() => (idx + 1 >= exam.questionCount ? setReviewOpen(true) : setIdx((i) => i + 1))}>
+                بعدی
+                <ChevronLeft size={17} />
+              </Btn>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* action row — sheet mode only */}
+      {mode === "sheet" && !isReview && (
+        <div className="flex items-center gap-2 border-t px-4 py-3 pb-[max(0.85rem,env(safe-area-inset-bottom))]" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
+          <button
+            onClick={() => setMarked((s) => { const n = new Set(s); if (n.has(q)) n.delete(q); else n.add(q); return n; })}
+            aria-label="علامت‌گذاری برای بازبینی"
+            aria-pressed={marked.has(q)}
+            className="press flex h-[47px] w-[47px] shrink-0 items-center justify-center rounded-2xl border"
+            style={{
+              background: marked.has(q) ? "var(--warning-soft)" : "var(--muted)",
+              borderColor: marked.has(q) ? "var(--warning)" : "var(--border)",
+              color: marked.has(q) ? "var(--warning)" : "var(--muted-foreground)",
+            }}
+          >
+            <Flag size={17} fill={marked.has(q) ? "currentColor" : "none"} />
+          </button>
+          <button
+            onClick={() => setReviewOpen(true)}
+            aria-label="تحویل و مشاهدهٔ کارنامه"
+            className="press flex h-[47px] w-[47px] shrink-0 items-center justify-center rounded-2xl border"
+            style={{ background: "var(--primary-soft)", borderColor: "var(--primary)", color: "var(--primary)" }}
+          >
+            <CheckCheck size={18} />
+          </button>
+          <Btn variant="secondary" onClick={() => setIdx((i) => Math.max(0, i - 1))} disabled={idx === 0} ariaLabel="سوال قبلی">
+            قبلی
+            <ChevronLeft size={16} style={{ transform: "rotate(180deg)" }} />
+          </Btn>
+          <div className="flex-1">
+            <Btn full onClick={() => (idx + 1 >= exam.questionCount ? setReviewOpen(true) : setIdx((i) => i + 1))}>
+              بعدی
+              <ChevronLeft size={17} />
+            </Btn>
+          </div>
+        </div>
+      )}
+
+      {/* مرور نهایی قبل از ثبت */}
+      <BottomSheet open={reviewOpen} onClose={() => setReviewOpen(false)} title="مرور نهایی آزمون" ariaLabel="مرور نهایی">
+        <div className="flex items-stretch rounded-2xl border" style={{ background: "var(--surface)", borderColor: "var(--border)" }} role="group" aria-label="خلاصهٔ وضعیت پاسخ‌ها">
+          {[
+            { v: faNum(answeredN), l: "پاسخ‌داده", c: "var(--success)" },
+            { v: faNum(exam.questionCount - answeredN), l: "بی‌پاسخ", c: exam.questionCount - answeredN ? "var(--warning)" : "var(--muted-foreground)" },
+            { v: faNum(flaggedN), l: "نشان‌دار", c: flaggedN ? "var(--primary)" : "var(--muted-foreground)" },
+            { v: faNum(exam.cancelled.length), l: "حذف کلید", c: exam.cancelled.length ? "var(--warning)" : "var(--muted-foreground)" },
+          ].map((x, i) => (
+            <div key={x.l} className={`flex-1 py-3 text-center ${i > 0 ? "border-r" : ""}`} style={{ borderColor: "var(--border)" }}>
+              <p className="t-kpi num" style={{ fontSize: 18, color: x.c }}>
+                {x.v}
+              </p>
+              <p className="t-meta mt-0.5" style={{ color: "var(--muted-foreground)" }}>
+                {x.l}
+              </p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-3 grid grid-cols-10 gap-1.5">
+          {Array.from({ length: exam.questionCount }, (_, i) => i + 1).map((n) => {
+            const answered = selections[n] != null;
+            const cancelled = cancelledSet.has(n);
+            return (
+              <button
+                key={n}
+                onClick={() => { setIdx(n - 1); setMode("sheet"); setReviewOpen(false); }}
+                aria-label={`سوال ${faNum(n)}${cancelled ? " حذف‌شده" : answered ? " پاسخ‌داده" : " بی‌پاسخ"}`}
+                className="num flex h-8 items-center justify-center rounded-md text-[10.5px] font-bold"
+                style={{
+                  background: cancelled ? "var(--muted)" : answered ? "var(--success-soft)" : "var(--muted)",
+                  color: cancelled ? "var(--muted-foreground)" : answered ? "var(--success)" : "var(--muted-foreground)",
+                  border: cancelled ? "1px dashed var(--warning)" : "1px solid var(--border)",
+                }}
+              >
+                {faNum(n)}
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-4">
+          <Btn full size="lg" onClick={() => setConfirmOpen(true)}>
+            ادامه و ثبت و مشاهدهٔ کارنامه
+          </Btn>
+        </div>
+      </BottomSheet>
+
+      {/* تایید ثبت */}
+      <Modal open={confirmOpen} onClose={() => setConfirmOpen(false)} ariaLabel="تایید ثبت نهایی آزمون">
+        <p className="text-center text-[15px] font-extrabold" style={{ color: "var(--foreground)" }}>
+          ثبت و تصحیح با کلید رسمی؟
+        </p>
+        <p className="t-body-sm mt-2 text-center leading-6" style={{ color: "var(--muted-foreground)" }}>
+          پاسخ‌ها با کلید رسمی همین دفترچه تصحیح می‌شود؛ سؤالات حذف‌شدهٔ کلید ({faNum(exam.cancelled.length)} سؤال) محاسبه نمی‌شوند و نمرهٔ منفی {faNum(1)}/۳ طبق تذکرات دفترچه اعمال می‌شود.
+        </p>
+        <div className="mt-5 flex gap-2.5">
+          <Btn variant="secondary" onClick={() => setConfirmOpen(false)}>
+            بازگشت به آزمون
+          </Btn>
+          <div className="flex-1">
+            <Btn full onClick={submit}>
+              ثبت نهایی و کارنامه
+            </Btn>
+          </div>
+        </div>
+      </Modal>
+
+      {/* تایید خروج — پیش‌نویس ذخیره می‌ماند */}
+      <Modal open={exitOpen} onClose={() => setExitOpen(false)} ariaLabel="تایید خروج از آزمون">
+        <p className="text-center text-[15px] font-extrabold" style={{ color: "var(--foreground)" }}>
+          از آزمون خارج می‌شوید؟
+        </p>
+        <p className="t-body-sm mt-2 text-center leading-6" style={{ color: "var(--muted-foreground)" }}>
+          تایمر ادامه دارد و {faNum(answeredN)} پاسخ ثبت‌شدهٔ شما ذخیره می‌ماند؛ از تب آزمون می‌توانید همین آزمون را ادامه دهید.
+        </p>
+        <div className="mt-5 flex gap-2.5">
+          <Btn variant="secondary" onClick={() => setExitOpen(false)}>
+            ادامهٔ آزمون
+          </Btn>
+          <div className="flex-1">
+            <Btn full variant="danger" onClick={onExit}>
+              خروج و ذخیره
+            </Btn>
+          </div>
+        </div>
+      </Modal>
+    </div>
+  );
+}
+
+/* دفترچهٔ داخل رانر — صفحات رسمی با ناوبری صفحه */
+function PaperPager({ exam }: { exam: OfficialExam }) {
+  const pages = exam.paperPages;
+  const [page, setPage] = useState(0);
+  useEffect(() => {
+    if (page + 1 < pages.length) {
+      const im = new Image();
+      im.src = examImagePath(pages[page + 1]);
+    }
+  }, [page, pages]);
+  if (!pages.length) {
+    return (
+      <p className="t-caption py-10 text-center" style={{ color: "var(--muted-foreground)" }}>
+        تصاویر دفترچه در دسترس نیست.
+      </p>
+    );
+  }
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="min-h-0 flex-1">
+        <img
+          src={examImagePath(pages[page])}
+          alt={`صفحهٔ ${page + 1} دفترچهٔ ${exam.officialTitle}`}
+          loading="lazy"
+          className="w-full"
+          style={{ display: "block" }}
+        />
       </div>
+      <div className="sticky bottom-0 flex items-center justify-between gap-2 border-t px-3 py-2" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
+        <button
+          onClick={() => setPage((p) => Math.min(pages.length - 1, p + 1))}
+          disabled={page >= pages.length - 1}
+          aria-label="صفحهٔ بعد"
+          className="press flex h-9 items-center gap-1 rounded-xl px-3 text-[12px] font-bold disabled:opacity-40"
+          style={{ background: "var(--primary-soft)", color: "var(--primary)" }}
+        >
+          بعدی
+          <ChevronLeft size={14} />
+        </button>
+        <span className="num t-meta" style={{ color: "var(--muted-foreground)" }}>
+          صفحهٔ {faNum(page + 1)} از {faNum(pages.length)}
+        </span>
+        <button
+          onClick={() => setPage((p) => Math.max(0, p - 1))}
+          disabled={page === 0}
+          aria-label="صفحهٔ قبل"
+          className="press flex h-9 items-center gap-1 rounded-xl px-3 text-[12px] font-bold disabled:opacity-40"
+          style={{ background: "var(--muted)", color: "var(--foreground)" }}
+        >
+          <ChevronLeft size={14} style={{ transform: "rotate(180deg)" }} />
+          قبلی
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ── کارنامهٔ آزمون رسمی — درصد، نمرهٔ خام رسمی، پاسخ‌نامهٔ کامل ── */
+function KeyExamResultView({
+  examId,
+  attempt,
+  selections,
+  onHome,
+  onReview,
+}: {
+  examId: string;
+  attempt: ExamAttempt;
+  selections: Record<number, number>;
+  onHome: () => void;
+  onReview: (selections: Record<number, number>, attempt: ExamAttempt) => void;
+}) {
+  const [exam, setExam] = useState<OfficialExam | null>(null);
+  const [revealed, setRevealed] = useState(false);
+  const [keySheet, setKeySheet] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setRevealed(true), 350);
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(() => {
+    let ok = true;
+    fetchOfficialArchive().then((a) => {
+      if (!ok) return;
+      setExam(a.exams.find((x) => x.id === examId) ?? null);
+    });
+    return () => {
+      ok = false;
+    };
+  }, [examId]);
+  if (!exam) return <LoadingBlock label="آماده‌سازی کارنامه…" />;
+
+  const s = keyScore(exam, selections);
+  const pass = s.pctCorrect >= PASS_MARK;
+  const cancelledSet = new Set(exam.cancelled);
+  const rawInt = Number.isInteger(s.rawScore);
+  const rawFmt = rawInt ? faNum(s.rawScore) : faNum(s.rawScore.toFixed(1)).replace(".", "٫");
+  const durMin = Math.max(1, Math.round(attempt.durationSec / 60));
+
+  return (
+    <div className="phone-scroll flex-1 overflow-y-auto pb-6 screen-in">
+      <TechFrame className="tech-glow blueprint-grid mx-4 mt-4 overflow-hidden rounded-3xl border" style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
+        <div className="flex flex-col items-center px-4 pb-5 pt-5 text-center">
+          <Eyebrow tone={pass ? "accent" : "muted"}>کارنامهٔ آزمون رسمی — تصحیح با کلید رسمی</Eyebrow>
+          <div className="pop-in mt-3">
+            <ProgressRing
+              pct={revealed ? s.pctCorrect : 0}
+              size={150}
+              strokeWidth={12}
+              label="درصد پاسخ درست"
+              color={pass ? "var(--primary)" : "var(--danger)"}
+            />
+          </div>
+          <h1 className="t-title mt-3">{pass ? "آفرین! بالای مرز قبولی" : "پایه‌ها را محکم‌تر کنید"}</h1>
+          <p className="num t-caption mt-1" style={{ color: "var(--muted-foreground)" }}>
+            {keyExamTitle(exam)} · {faNum(durMin)} دقیقه · {new Date(attempt.finishedAt).toLocaleDateString("fa-IR")} · مرز قبولی ٪{faNum(PASS_MARK)}
+          </p>
+          <span
+            className="num mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold"
+            style={{ background: pass ? "var(--success-soft)" : "var(--danger-soft)", color: pass ? "var(--success)" : "var(--danger)" }}
+          >
+            {pass ? <Check size={12} strokeWidth={3} /> : <X size={12} strokeWidth={3} />}
+            {pass ? `بالای مرز قبولی — ٪${faNum(s.pctCorrect - PASS_MARK)} فاصله` : `پایین مرز قبولی — ٪${faNum(PASS_MARK - s.pctCorrect)} تا قبولی`}
+          </span>
+        </div>
+      </TechFrame>
+
+      {/* KPIs */}
+      <div className="mx-4 mt-3 flex items-stretch rounded-2xl border" style={{ background: "var(--card)", borderColor: "var(--border)" }} role="group" aria-label="خلاصهٔ نتیجه">
+        {[
+          { v: faNum(s.correct), l: "درست", c: "var(--primary)" },
+          { v: faNum(s.wrong), l: "نادرست", c: "var(--danger)" },
+          { v: faNum(s.unanswered), l: "بی‌پاسخ", c: "var(--warning)" },
+          { v: faNum(s.cancelledCount), l: "حذف کلید", c: "var(--muted-foreground)" },
+        ].map((x, i) => (
+          <div key={x.l} className={`flex-1 py-3 text-center ${i > 0 ? "border-r" : ""}`} style={{ borderColor: "var(--border)" }}>
+            <p className="t-kpi num" style={{ fontSize: 18, color: x.c }}>
+              {x.v}
+            </p>
+            <p className="t-meta mt-0.5" style={{ color: "var(--muted-foreground)" }}>
+              {x.l}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {/* نمرهٔ خام رسمی — طبق تذکرات دفترچه */}
+      <section className="mx-4 mt-5" aria-label="نمرهٔ خام رسمی">
+        <Eyebrow tone="copper">نمرهٔ خام رسمی (با نمرهٔ منفی ۱/۳)</Eyebrow>
+        <div className="mt-2 rounded-2xl border px-4 py-3.5" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+          <div className="flex items-center justify-between">
+            <span className="t-caption" style={{ color: "var(--muted-foreground)" }}>
+              درست − (نادرست ÷ {faNum(3)})
+            </span>
+            <span className="num text-[16px] font-extrabold" style={{ color: "var(--foreground)" }}>
+              {rawFmt} <span className="t-meta" style={{ color: "var(--muted-foreground)" }}>از {faNum(s.validTotal)}</span>
+            </span>
+          </div>
+          <div className="mt-2 flex items-center justify-between border-t pt-2" style={{ borderColor: "var(--border)" }}>
+            <span className="t-caption" style={{ color: "var(--muted-foreground)" }}>
+              درصد با نمرهٔ منفی
+            </span>
+            <span className="num text-[13px] font-bold" style={{ color: "var(--foreground)" }}>
+              ٪{faNum(s.pctNegative)}
+            </span>
+          </div>
+          <p className="t-caption mt-2 leading-5" style={{ color: "var(--muted-foreground)" }}>
+            {exam.cancelled.length ? `${faNum(exam.cancelled.length)} سؤال حذف‌شدهٔ کلید از هر دو محاسبه خارج شد و درصد روی ${faNum(s.validTotal)} سؤال مؤثر است. ` : ""}
+            حلقهٔ بالا درصد پاسخ درست (بدون نمرهٔ منفی) است.
+          </p>
+        </div>
+      </section>
+
+      {/* پاسخ‌نامهٔ کامل */}
+      <section className="mx-4 mt-5" aria-label="پاسخ‌نامهٔ کامل">
+        <div className="flex items-center justify-between">
+          <Eyebrow>پاسخ‌نامهٔ کامل</Eyebrow>
+          <button onClick={() => setKeySheet(true)} className="press flex items-center gap-1 text-[11px] font-extrabold" style={{ color: "var(--primary)" }} aria-label="مشاهدهٔ کلید رسمی">
+            <FileText size={12} />
+            کلید رسمی
+          </button>
+        </div>
+        <div className="mt-2 grid grid-cols-10 gap-1.5">
+          {Array.from({ length: exam.questionCount }, (_, i) => i + 1).map((n) => {
+            const cancelled = cancelledSet.has(n);
+            const sel = selections[n];
+            const key = keyAnswerOf(exam, n);
+            const state = cancelled ? "cancelled" : sel == null ? "blank" : sel === key ? "ok" : "bad";
+            const styles: Record<string, React.CSSProperties> = {
+              cancelled: { background: "var(--muted)", color: "var(--muted-foreground)", border: "1px dashed var(--warning)" },
+              blank: { background: "var(--muted)", color: "var(--muted-foreground)", border: "1px solid var(--border)" },
+              ok: { background: "var(--success-soft)", color: "var(--success)", border: "1px solid var(--success)" },
+              bad: { background: "var(--danger-soft)", color: "var(--danger)", border: "1px solid var(--danger)" },
+            };
+            return (
+              <div key={n} className={`num flex h-8 items-center justify-center rounded-md text-[10.5px] font-bold ${state === "cancelled" ? "opacity-70" : ""}`} style={styles[state]} aria-label={`سوال ${faNum(n)}: ${state === "ok" ? "درست" : state === "bad" ? "نادرست" : state === "blank" ? "بی‌پاسخ" : "حذف‌شده"}`}>
+                {faNum(n)}
+              </div>
+            );
+          })}
+        </div>
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+          {[
+            { l: "درست", c: "var(--success)" },
+            { l: "نادرست", c: "var(--danger)" },
+            { l: "بی‌پاسخ", c: "var(--muted-foreground)" },
+            { l: "حذف کلید", c: "var(--warning)" },
+          ].map((x) => (
+            <span key={x.l} className="flex items-center gap-1.5 t-meta" style={{ color: "var(--muted-foreground)" }}>
+              <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: x.c }} />
+              {x.l}
+            </span>
+          ))}
+        </div>
+      </section>
+
+      <div className="mx-4 mt-6 space-y-2.5">
+        <Btn full size="lg" onClick={() => onReview(selections, attempt)}>
+          <RotateCcw size={16} />
+          مرور برگه و کلید
+        </Btn>
+        <Btn full variant="secondary" onClick={onHome}>
+          بازگشت به آرشیو رسمی
+        </Btn>
+      </div>
+
+      <BottomSheet open={keySheet} onClose={() => setKeySheet(false)} title="کلید رسمی در کنار پاسخ شما" ariaLabel="کلید رسمی">
+        <KeySheetGrid exam={exam} selections={selections} />
+        <p className="t-caption mt-3 leading-5" style={{ color: "var(--muted-foreground)" }}>
+          سبز: پاسخ شما با کلید یکسان · قرمز: متفاوت · خاکستری: بی‌پاسخ · کادر خط‌چین: حذف‌شدهٔ کلید.
+        </p>
+      </BottomSheet>
     </div>
   );
 }

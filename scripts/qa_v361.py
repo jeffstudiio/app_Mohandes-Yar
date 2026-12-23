@@ -1,9 +1,8 @@
 # -*- coding: utf-8 -*-
-"""QA V3.6.1 — پاک‌سازی کامل دادهٔ آزمون + مهاجرت v4 store + رگرسیون کتابخانه.
-بررسی‌ها: بانک سؤالات صفر (داشبورد/آزمون/تمرین/تنظیمات)، آرشیو جلسات خالی با پیام مناسب،
-سازندهٔ آزمون جامع بدون مبحث‌ها باز می‌شود، مهاجرت v3→v4 دادهٔ آزمونِ دستگاه را صفر و دادهٔ
-مطالعه را حفظ می‌کند، ریدر مبحث ۲ (آکاردئون/فصل‌ها/پیوست/تیک/جستجو)، شمار کل بندها ۵٬۰۵۱،
-ویرایش V3.6.1، بدون خطای صفحه."""
+"""QA V3.6.1 — پاک‌سازی بانک سؤال + مهاجرت v4 store + آرشیو رسمی جدید (V3.7.0).
+بررسی‌ها: بانک سؤالات صفر (تنظیمات)، مهاجرت v3→v4 دادهٔ آزمونِ دستگاه را صفر و دادهٔ
+مطالعه را حفظ می‌کند، کارت آرشیو رسمی V3.7.0 (سال/دوره)، ریدر مبحث ۲، شمار بندها ۵٬۰۵۱،
+ویرایش V3.7.0، بدون خطای صفحه."""
 import asyncio, sys, re, json
 from playwright.async_api import async_playwright
 
@@ -99,20 +98,26 @@ async def main():
         check("مهاجرت: آزمون‌ها صفر", "۰ آزمون" in body)
         check("مهاجرت: بندهای مطالعه حفظ شد (۲)", "۲ بند مطالعه‌شده" in body)
         check("تنظیمات: شمار سؤال کتابخانه صفر", re.search(r"۰\s*\n?\s*سؤال در کتابخانه", body) is not None or "سؤال در کتابخانه" in body)
-        check("تنظیمات: V3.6.1", "V3.6.1" in body)
+        check("تنظیمات: V3.7.0", "V3.7.0" in body)
 
-        # ── تب آزمون: همهٔ شمارنده‌ها صفر ──
+        # ── تب آزمون: کارت آرشیو رسمی (V3.7.0) + سازندهٔ جامع ──
         await page.locator('nav[aria-label="ناوبری اصلی"]').get_by_text("آزمون", exact=True).click()
-        await page.wait_for_timeout(1200)
+        await page.wait_for_timeout(1400)
         body = await page.inner_text("body")
-        check("آزمون: کارت رسمی «۰ جلسه واقعی»", "۰ جلسه واقعی" in body, body[:200])
+        check("آزمون: کارت رسمی با شمار آزمون‌ها", "آزمون رسمی · به تفکیک سال، دوره، رشته و صلاحیت" in body, body[:200])
         await page.get_by_role("button", name="آزمون‌های رسمی").first.click()
-        await page.wait_for_timeout(900)
+        await page.wait_for_timeout(1400)
         body = await page.inner_text("body")
-        check("آزمون: آرشیو جلسات باز شد", "آرشیو جلسات رسمی" in body)
-        check("آزمون: پیام جلسهٔ خالی", "جلسه‌ای با این عبارت پیدا نشد" in body)
-        await page.locator('button[aria-label="بازگشت"]').first.click()
+        check("آزمون: آرشیو رسمی باز شد", "آرشیو آزمون‌های رسمی" in body)
+        check("آزمون: سال ۱۴۰۴ در آرشیو", "سال ۱۴۰۴" in body)
+        await page.get_by_role("button", name="سال ۱۴۰۴").first.click()
         await page.wait_for_timeout(700)
+        body = await page.inner_text("body")
+        check("آزمون: دورهٔ خرداد ۱۴۰۴", "دورهٔ خرداد ۱۴۰۴" in body)
+        await page.locator('button[aria-label="بازگشت"]').first.click()
+        await page.wait_for_timeout(500)
+        await page.locator('button[aria-label="بازگشت"]').first.click()
+        await page.wait_for_timeout(500)
         await page.get_by_role("button", name="آزمون جامع و سفارشی").first.click()
         await page.wait_for_timeout(900)
         body = await page.inner_text("body")

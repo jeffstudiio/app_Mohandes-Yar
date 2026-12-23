@@ -176,7 +176,7 @@ async def main():
         await page.locator('nav[aria-label="ناوبری اصلی"]').get_by_text("تنظیمات", exact=True).click()
         await page.wait_for_timeout(900)
         body = await page.inner_text("body")
-        check("تنظیمات: V3.6.0", "V3.6.0" in body)
+        check("تنظیمات: V3.7.0", "V3.7.0" in body)
 
         check("بدون خطای صفحه (pageerror)", len(errors) == 0, "; ".join(errors[:3]))
 
