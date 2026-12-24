@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 1, \"stem\": \"مسئله: با توجه به شکل زیر سوالات ۱ تا ۶ پاسخ دهید. (برش ساختمان در منطقه سرد و خشک) ۱- اتصال گچبرگ به دیوار بناایی ۲- جزئیات تراز بالای دیوار سفت‌کاری ۳- نمای آجری ۴- لایه بخاربند ۵- عایق حرارتی پلی‌استایرن منبسطشده با وزن مخصوص ۱۵ کیلوگرم هر مترمکعب ۶- قلاب نگهدارنده ۷- سرامیک کف ۸- ملات ماسه سیمان ۹- کف حرارتی ۱۰- لایه عایق حرارتی کف حرارتی ۱۱- میلگرد تقویتی سقف روی تیرچه اصلی ۱۳- آویز سقف کاذب\", \"opts\": [], \"fig\": true}]}",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798130714,
+  "id": "20261225004508ff49ca94c3ce492a",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261225004508ff49ca94c3ce492a",
+  "usage": {
+    "completion_tokens": 240,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 8288,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8528
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 60, \"stem\": \"قطع عضويت عضو سازمان نظام مهندسي ساختمان استان در صورت احراز شرايط آن به چه صورت است؟\", \"opts\": [\"پس از دو اخطار كتبي هريك به فاصله پانزده روز\", \"پس از اخطار كتبي يك هفته‌اي\", \"بلا فاصله پس از احراز شرايط قطع عضويت\", \"پس از بررسي و تصويب در هيات مديره سازمان استان\"], \"fig\": false}]}",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798131896,
+  "id": "20261225010452356c2d58f4ea4138",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261225010452356c2d58f4ea4138",
+  "usage": {
+    "completion_tokens": 132,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 8288,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8420
+  }
+}

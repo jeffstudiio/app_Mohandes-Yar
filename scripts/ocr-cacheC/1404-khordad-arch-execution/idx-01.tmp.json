@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 1, \"stem\": \"مسئله: با توجه به شکل زیر به سوالات ۱ تا ۶ پاسخ دهید. (برش ساختمان در منطقه سرد و خشک)\", \"opts\": [], \"fig\": true}]}",
+        "reasoning_content": "This is a diagram question without numbered options in typical format. The instruction says fig=true. Options: none given; return empty opts? Probably opts with empty strings. I'll return one question with empty opts.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798132489,
+  "id": "20261225011444993845789bac4e76",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261225011444993845789bac4e76",
+  "usage": {
+    "completion_tokens": 106,
+    "completion_tokens_details": {
+      "reasoning_tokens": 43
+    },
+    "prompt_tokens": 8288,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8394
+  }
+}
