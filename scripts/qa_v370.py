@@ -149,16 +149,14 @@ async def main():
         await page.wait_for_timeout(500)
 
         # ── شروع آزمون ──
-        await page.get_by_role("button", name="شروع آزمون با دفترچهٔ اصلی").click()
+        await page.get_by_role("button", name="شروع آزمون — سؤالات تایپی").click()
         await page.wait_for_timeout(1200)
         body = await page.inner_text("body")
         check("رانر: عنوان + تایمر رسمی", "تاسیسات برقی — اجرا · خرداد ۱۴۰۴" in body and re.search(r"۱۵۰:۰۰|۱۴۹:\d\d", body) is not None, body[:200])
-        runner_paper = await img_ready(page, "دفترچهٔ تاسیسات برقی (اجرا)", timeout=20000)
-        check("رانر: دفترچه به‌صورت پیش‌فرض باز است", runner_paper)
+        # V3.8.0: حالت تایپی پیش‌فرض — صورت سؤال ۱ رونویسی‌شده رندر می‌شود
+        check("رانر: حالت تایپی پیش‌فرض (صورت سؤال ۱)", "کدامیک از گزینه‌های زیر" in body, body[:200])
 
-        # سوییچ به پاسخ‌برگ + پاسخ‌دادن (Q1=3 درست، Q2=4 درست، Q3=3 درست، Q4=1 نادرست)
-        await page.get_by_role("button", name="پاسخ‌برگ").first.click()
-        await page.wait_for_timeout(700)
+        # پاسخ‌دادن در حالت تایپی (Q1=3 درست، Q2=4 درست، Q3=3 درست، Q4=1 نادرست)
         for qnum, opt in (("۱", "3"), ("۲", "4"), ("۳", "3"), ("۴", "1")):
             await page.locator(f'button[aria-label^="سوال {qnum}"]').first.click()
             await page.wait_for_timeout(250)
@@ -181,11 +179,9 @@ async def main():
         body = await page.inner_text("body")
         check("پیش‌نویس: کارت آزمون ناتمام در تب آزمون", "آزمون ناتمام شناسایی شد" in body and "تاسیسات برقی — اجرا" in body, body[:200])
 
-        # ادامهٔ آزمون از پیش‌نویس — پاسخ‌ها حفظ شده‌اند (بررسی روی سؤال ۱)
+        # ادامهٔ آزمون از پیش‌نویس — پاسخ‌ها حفظ شده‌اند (بررسی روی سؤال ۱ — حالت تایپی)
         await page.get_by_role("button", name="ادامه آزمون").first.click()
-        await page.wait_for_timeout(1200)
-        await page.get_by_role("button", name="پاسخ‌برگ").first.click()
-        await page.wait_for_timeout(700)
+        await page.wait_for_timeout(1400)
         await page.locator('button[aria-label^="سوال ۱"]').first.click()
         await page.wait_for_timeout(500)
         pressed = await page.locator('button[aria-pressed="true"]').count()
@@ -205,11 +201,9 @@ async def main():
                      and "۲٫۷" in body and "از ۵۹" in body and "٪۵" in body)
         check("کارنامه: درصد ۵ + نمرهٔ خام ۲٫۷ از ۵۹", result_ok, body[:300])
 
-        # مرور برگه و کلید → حالت مرور
+        # مرور برگه و کلید → حالت مرور تایپی
         await page.get_by_role("button", name="مرور برگه و کلید").click()
         await page.wait_for_timeout(1000)
-        await page.get_by_role("button", name="پاسخ‌برگ").first.click()
-        await page.wait_for_timeout(600)
         body = await page.inner_text("body")
         check("مرور برگه: عنوان + پاسخ صحیح کلید", "مرور برگه و کلید رسمی" in body and "پاسخ صحیح کلید" in body, body[:200])
         await page.locator('button[aria-label="خروج از آزمون"]').first.click()

@@ -1,8 +1,8 @@
 {
- "schemaVersion": 1,
+ "schemaVersion": 2,
  "examId": "1404-khordad-urban",
- "generatedAt": "2026-12-24T08:43:11+00:00",
- "method": "vision-ocr-300dpi",
+ "generatedAt": "2026-12-24T14:45:24+00:00",
+ "method": "vision-ocr-3pass-majority",
  "questionCount": 60,
  "figures": 3,
  "questions": [

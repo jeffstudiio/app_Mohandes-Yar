@@ -1084,7 +1084,7 @@ function KeyExamRunner({
                 onClick={() => goPaperFor(q)}
                 className="press mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border py-2 text-[11.5px] font-extrabold"
                 style={{ background: "var(--primary-soft)", borderColor: "var(--primary)", color: "var(--primary)" }}
-                aria-label="مشاهدهٔ شکل سوال در دفترچهٔ اصلی"
+                aria-label="مشاهدهٔ شکل سؤال در دفترچهٔ اصلی"
               >
                 <BookOpen size={14} />
                 مشاهدهٔ شکل سؤال در دفترچهٔ اصلی
