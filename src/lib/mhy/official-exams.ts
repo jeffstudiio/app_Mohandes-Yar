@@ -90,7 +90,7 @@ export function archiveTree(exams: OfficialExam[]): YearGroup[] {
 }
 
 /** ترتیب پایدار صلاحیت‌ها داخل هر رشته (دستور کاربر: تفکیک رشته و صلاحیت) */
-const QUAL_ORDER = ["اجرا", "نظارت", "طراحی", "بهسازی و بازسازی"];
+const QUAL_ORDER = ["اجرا", "نظارت", "طراحی", "محاسبات", "گودبرداری", "بهسازی و بازسازی"];
 
 export function qualOrderIndex(e: OfficialExam): number {
   const i = e.qualification ? QUAL_ORDER.indexOf(e.qualification) : -1;

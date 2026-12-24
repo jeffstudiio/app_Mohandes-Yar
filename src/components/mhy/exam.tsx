@@ -615,9 +615,9 @@ function KeyExamDetail({
       </TechFrame>
 
       <div className="mt-4 space-y-2.5">
-        <Btn full size="lg" onClick={startExam}>
+        <Btn full size="lg" onClick={startExam} aria-label="شروع آزمون">
           <Play size={17} />
-          شروع آزمون — سؤالات تایپی
+          شروع آزمون
         </Btn>
         <div className="flex gap-2.5">
           <div className="flex-1">
