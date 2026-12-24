@@ -817,7 +817,8 @@ function KeyExamRunner({
         setTypedState("ready");
       } else {
         setTypedState("failed");
-        setMode((m) => (m === "typed" ? "paper" : m));
+        // نبود فایل تایپی: شروع تازه → دفترچهٔ اصلی؛ مرور برگه → پاسخ‌برگ (نمای کلید و پاسخ‌ها)
+        setMode((m) => (m === "typed" ? (isReview ? "sheet" : "paper") : m));
       }
     });
     return () => {

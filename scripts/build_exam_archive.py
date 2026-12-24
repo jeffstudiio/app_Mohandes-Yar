@@ -85,6 +85,54 @@ EXAMS = [
     dict(id="1404-khordad-urban", file="شهرسازی-خرداد1404.pdf",
          discipline="شهرسازی", disciplineCode="URBAN", qualification=None, qualificationCode=None,
          officialTitle="شهرسازی", series=None, durationMin=170, questionCount=60, examDate="1404/03/16"),
+    # ─── دورهٔ دی ۱۴۰۴ (دستهٔ سوم — کلیدهای رسمی کاربر) ───
+    # سه فایل برق کلیدِ تصویری دارند (بدون لایهٔ متنی) → کلید به‌صورت literal (خوانش
+    # بصری وریفای‌شده با شبکهٔ ردیف‌های جدول + تطبیق vision) در literalKey آمده است.
+    dict(id="1404-dey-civil-execution", file="عمران-اجرا2.pdf", year=1404, period="دی", periodOrder=2,
+         discipline="عمران", disciplineCode="CIVIL", qualification="اجرا", qualificationCode="EXECUTION",
+         officialTitle="عمران (اجرا)", series="A", durationMin=150, questionCount=60, examDate="1404/10/04"),
+    dict(id="1404-dey-civil-rehab", file="عمران-بهسازی1.pdf", year=1404, period="دی", periodOrder=2,
+         discipline="عمران", disciplineCode="CIVIL", qualification="بهسازی و بازسازی", qualificationCode="REHAB",
+         officialTitle="عمران (ارزیابی، طرح و اجرای بهسازی)", series="F", durationMin=120, questionCount=30, examDate="1404/10/05"),
+    dict(id="1404-dey-civil-design", file="عمران-محاسبات2.pdf", year=1404, period="دی", periodOrder=2,
+         discipline="عمران", disciplineCode="CIVIL", qualification="محاسبات", qualificationCode="CALC",
+         officialTitle="عمران (محاسبات)", series="A", durationMin=220, questionCount=60, examDate="1404/10/04"),
+    dict(id="1404-dey-civil-supervision", file="عمران-نظارت2.pdf", year=1404, period="دی", periodOrder=2,
+         discipline="عمران", disciplineCode="CIVIL", qualification="نظارت", qualificationCode="SUPERVISION",
+         officialTitle="عمران (نظارت)", series="A", durationMin=150, questionCount=60, examDate="1404/10/05"),
+    dict(id="1404-dey-elec-execution", file="برق-اجرا1.pdf", year=1404, period="دی", periodOrder=2,
+         discipline="تاسیسات برقی", disciplineCode="ELEC", qualification="اجرا", qualificationCode="EXECUTION",
+         officialTitle="تاسیسات برقی (اجرا)", series="A", durationMin=150, questionCount=60, examDate="1404/10/04",
+         literalKey=(
+             {1: 2, 2: 3, 3: 4, 4: 4, 5: 4, 6: 3, 7: 4, 8: 3, 9: 2, 10: 2, 11: 4, 12: 4, 13: 1, 14: 3, 15: 4,
+              16: 1, 17: 1, 18: 2, 19: 3, 20: 4, 21: 1, 22: 3, 23: 1, 24: 4, 25: 2, 26: 3, 27: 2, 28: 4, 29: 1, 30: 3,
+              31: 1, 32: 3, 33: 2, 34: 4, 35: 1, 36: 4, 37: 4, 38: 2, 39: 3, 40: 1, 41: 2, 42: 4, 43: 1, 44: 3, 45: 2,
+              46: 4, 47: 2, 48: 2, 49: 3, 50: 2, 51: 3, 52: 3, 53: 4, 54: 1, 55: 4, 56: 2, 57: 1, 58: 1, 59: 2, 60: 1},
+             [])),
+    dict(id="1404-dey-elec-design", file="برق-طراحی1.pdf", year=1404, period="دی", periodOrder=2,
+         discipline="تاسیسات برقی", disciplineCode="ELEC", qualification="طراحی", qualificationCode="DESIGN",
+         officialTitle="تاسیسات برقی (طراحی)", series="A", durationMin=220, questionCount=60, examDate="1404/10/05",
+         literalKey=(
+             {1: 2, 2: 3, 3: 4, 4: 3, 5: 4, 6: 4, 7: 2, 8: 3, 9: 2, 10: 1, 11: 3, 12: 1, 13: 1, 14: 4, 15: 2,
+              16: 3, 17: 2, 18: 1, 19: 2, 20: 1, 21: 4, 22: 4, 23: 2, 24: 1, 25: 2, 26: 1, 27: 4, 28: 1, 29: 2, 30: 4,
+              31: 1, 32: 2, 33: 2, 34: 2, 35: 1, 36: 3, 37: 4, 38: 4, 39: 3, 40: 3, 41: 4, 42: 4, 43: 3, 44: 2, 45: 3,
+              46: 2, 47: 1, 48: 3, 49: 1, 50: 3, 51: 2, 52: 4, 53: 3, 54: 4, 55: 1, 56: 4, 57: 1, 58: 4, 59: 1, 60: 3},
+             [])),
+    dict(id="1404-dey-elec-supervision", file="برق-نظارت1.pdf", year=1404, period="دی", periodOrder=2,
+         discipline="تاسیسات برقی", disciplineCode="ELEC", qualification="نظارت", qualificationCode="SUPERVISION",
+         officialTitle="تاسیسات برقی (نظارت)", series="A", durationMin=150, questionCount=60, examDate="1404/10/04",
+         literalKey=(
+             {1: 2, 2: 1, 3: 4, 4: 2, 5: 3, 6: 3, 7: 2, 8: 1, 9: 2, 10: 1, 11: 3, 12: 1, 13: 2, 14: 3, 15: 4,
+              16: 1, 17: 3, 18: 1, 19: 4, 20: 4, 21: 2, 22: 1, 23: 3, 24: 2, 25: 4, 26: 1, 27: 3, 28: 4, 29: 2, 30: 4,
+              31: 4, 32: 4, 33: 4, 34: 2, 35: 3, 36: 1, 37: 3, 38: 4, 39: 4, 40: 3, 41: 4, 42: 2, 43: 1, 44: 4, 45: 4,
+              46: 4, 47: 4, 48: 4, 49: 3, 50: 1, 51: 3, 52: 2, 53: 4, 54: 1, 55: 2, 56: 4, 57: 1, 58: 3, 59: 2, 60: 1},
+             [])),
+    dict(id="1404-dey-traffic", file="ترافیک1.pdf", year=1404, period="دی", periodOrder=2,
+         discipline="ترافیک", disciplineCode="TRAFFIC", qualification=None, qualificationCode=None,
+         officialTitle="ترافیک", series="E", durationMin=125, questionCount=60, examDate="1404/10/04"),
+    dict(id="1404-dey-urban", file="شهرسازی1.pdf", year=1404, period="دی", periodOrder=2,
+         discipline="شهرسازی", disciplineCode="URBAN", qualification=None, qualificationCode=None,
+         officialTitle="شهرسازی", series="A", durationMin=125, questionCount=60, examDate="1404/10/04"),
 ]
 
 CANCEL_RE = re.compile(r"^(فذح|حذف)$")
@@ -192,15 +240,19 @@ def main():
         path = os.path.join(UP, spec["file"])
         if not os.path.exists(path):
             fail(f"missing source file {spec['file']}")
-        answers, cancelled = parse_key_page(path, spec["questionCount"])
+        if "literalKey" in spec:
+            # کلید تصویری (بدون لایهٔ متنی در PDF) — از خوانش بصری وریفای‌شده
+            answers, cancelled = spec["literalKey"]
+        else:
+            answers, cancelled = parse_key_page(path, spec["questionCount"])
         pages = render_paper_pages(path, spec["id"])
         size = sum(os.path.getsize(os.path.join(PUB_EXAMS, spec["id"], os.path.basename(p))) for p in pages)
         total_bytes += size
         exams_out.append({
             "id": spec["id"],
-            "year": YEAR,
-            "period": PERIOD,
-            "periodOrder": PERIOD_ORDER,
+            "year": spec.get("year", YEAR),
+            "period": spec.get("period", PERIOD),
+            "periodOrder": spec.get("periodOrder", PERIOD_ORDER),
             "series": spec["series"],
             "discipline": spec["discipline"],
             "disciplineCode": spec["disciplineCode"],

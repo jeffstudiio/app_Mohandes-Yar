@@ -85,15 +85,15 @@ async def main():
         await page.locator('nav[aria-label="ناوبری اصلی"]').get_by_text("آزمون", exact=True).click()
         await page.wait_for_timeout(1400)
         body = await page.inner_text("body")
-        check("کارت رسمی: «۱۶ آزمون رسمی · به تفکیک سال، دوره، رشته و صلاحیت»",
-              "۱۶ آزمون رسمی · به تفکیک سال، دوره، رشته و صلاحیت" in body, body[:200])
+        check("کارت رسمی: «۲۵ آزمون رسمی · به تفکیک سال، دوره، رشته و صلاحیت»",
+              "۲۵ آزمون رسمی · به تفکیک سال، دوره، رشته و صلاحیت" in body, body[:200])
 
         # ── سال ۱۴۰۴ ──
         await page.get_by_role("button", name="آزمون‌های رسمی").first.click()
         await page.wait_for_timeout(1400)
         body = await page.inner_text("body")
-        check("آرشیو: عنوان + سال ۱۴۰۴ + «۱ دورهٔ برگزاری · ۱۶ آزمون رسمی»",
-              "آرشیو آزمون‌های رسمی" in body and "سال ۱۴۰۴" in body and "۱ دورهٔ برگزاری · ۱۶ آزمون رسمی" in body, body[:200])
+        check("آرشیو: عنوان + سال ۱۴۰۴ + «۲ دورهٔ برگزاری · ۲۵ آزمون رسمی»",
+              "آرشیو آزمون‌های رسمی" in body and "سال ۱۴۰۴" in body and "۲ دورهٔ برگزاری · ۲۵ آزمون رسمی" in body, body[:200])
 
         # ── دورهٔ خرداد ──
         await page.get_by_role("button", name="سال ۱۴۰۴").first.click()
