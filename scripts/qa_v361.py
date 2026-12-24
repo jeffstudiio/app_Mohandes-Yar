@@ -98,7 +98,7 @@ async def main():
         check("مهاجرت: آزمون‌ها صفر", "۰ آزمون" in body)
         check("مهاجرت: بندهای مطالعه حفظ شد (۲)", "۲ بند مطالعه‌شده" in body)
         check("تنظیمات: شمار سؤال کتابخانه صفر", re.search(r"۰\s*\n?\s*سؤال در کتابخانه", body) is not None or "سؤال در کتابخانه" in body)
-        check("تنظیمات: V3.8.0", "V3.8.0" in body)
+        check("تنظیمات: V3.9.0", "V3.9.0" in body)
 
         # ── تب آزمون: کارت آرشیو رسمی (V3.7.0) + سازندهٔ جامع ──
         await page.locator('nav[aria-label="ناوبری اصلی"]').get_by_text("آزمون", exact=True).click()
