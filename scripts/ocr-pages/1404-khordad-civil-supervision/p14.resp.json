@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 60, \"stem\": \"قطع عضویت عضو سازمان نظام مهندسی ساختمان استان در صورت احراز شرایط آن به چه صورت است؟\", \"opts\": [\"پس از دو اخطار کتبی هر یک به فاصله پانزده روز\", \"پس از اخطار کتبی یک هفته‌ای\", \"بلافاصله پس از احراز شرایط قطع عضویت\", \"پس از بررسی و تصویب در هیات‌مدیره سازمان استان\"], \"fig\": false}]}",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798128721,
+  "id": "20261225001157b74e79fe07824766",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261225001157b74e79fe07824766",
+  "usage": {
+    "completion_tokens": 126,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 8288,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8414
+  }
+}
