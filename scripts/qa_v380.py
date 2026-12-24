@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """QA V3.8.0 — رانر تایپی آزمون‌های رسمی (سؤال تایپی + گزینه‌ها زیر سؤال) با حفظ دفترچهٔ تصویری.
 
-بررسی‌ها: دکمهٔ «شروع آزمون — سؤالات تایپی»، حالت تایپی پیش‌فرض (صورت سؤال عین رونویسی +
+بررسی‌ها: دکمهٔ «شروع آزمون»، حالت تایپی پیش‌فرض (صورت سؤال عین رونویسی +
 ۴ گزینه زیر سؤال)، انتخاب/لغو گزینه، ناوبری چیپ‌ها، نوار سؤال حذف‌شده، دکمهٔ «مشاهدهٔ شکل
 سؤال در دفترچهٔ اصلی» با باز شدن صفحهٔ درست دفترچه، برگشت به تایپی، تایمر رسمی، کش آفلاین
 localStorage، پیش‌نویس و بازیابی، مرور نهایی، ثبت و کارنامهٔ دقیق (محاسبهٔ پویا با کلید رسمی:
@@ -122,7 +122,7 @@ async def main():
 
         await prepare(page)
         body = await page.inner_text("body")
-        check("جزئیات: دکمهٔ «شروع آزمون — سؤالات تایپی»", "شروع آزمون — سؤالات تایپی" in body, body[:200])
+        check("جزئیات: دکمهٔ «شروع آزمون»", "شروع آزمون" in body, body[:200])
 
         # دفترچهٔ تصویری حفظ شده — شیت با تصویر واقعی
         await page.get_by_role("button", name="دفترچهٔ سؤالات").first.click()
@@ -132,7 +132,7 @@ async def main():
         await page.wait_for_timeout(500)
 
         # ── شروع آزمون → حالت تایپی پیش‌فرض ──
-        await page.get_by_role("button", name="شروع آزمون — سؤالات تایپی").click()
+        await page.get_by_role("button", name="شروع آزمون").click()
         await page.wait_for_timeout(1400)
         body = await page.inner_text("body")
         check("رانر: تایمر رسمی ۱۵۰", re.search(r"۱۵۰:۰۰|۱۴۹:\d\d", body) is not None, body[:150])
@@ -270,7 +270,7 @@ async def main():
         page2.on("pageerror", lambda e: errors2.append(str(e)))
         await page2.route("**/data/exam-questions/*.json", lambda route: route.abort())
         await prepare(page2)
-        await page2.get_by_role("button", name="شروع آزمون — سؤالات تایپی").click()
+        await page2.get_by_role("button", name="شروع آزمون").click()
         await page2.wait_for_timeout(1600)
         body = await page2.inner_text("body")
         check("fallback: سوییچ «دفترچهٔ سؤالات» + «پاسخ‌برگ»", "دفترچهٔ سؤالات" in body and "پاسخ‌برگ" in body, body[:200])

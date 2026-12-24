@@ -85,29 +85,31 @@ async def main():
         await page.locator('nav[aria-label="ناوبری اصلی"]').get_by_text("آزمون", exact=True).click()
         await page.wait_for_timeout(1400)
         body = await page.inner_text("body")
-        check("کارت رسمی: «۱۰ آزمون رسمی · به تفکیک سال، دوره، رشته و صلاحیت»",
-              "۱۰ آزمون رسمی · به تفکیک سال، دوره، رشته و صلاحیت" in body, body[:200])
+        check("کارت رسمی: «۱۶ آزمون رسمی · به تفکیک سال، دوره، رشته و صلاحیت»",
+              "۱۶ آزمون رسمی · به تفکیک سال، دوره، رشته و صلاحیت" in body, body[:200])
 
         # ── سال ۱۴۰۴ ──
         await page.get_by_role("button", name="آزمون‌های رسمی").first.click()
         await page.wait_for_timeout(1400)
         body = await page.inner_text("body")
-        check("آرشیو: عنوان + سال ۱۴۰۴ + «۱ دورهٔ برگزاری · ۱۰ آزمون رسمی»",
-              "آرشیو آزمون‌های رسمی" in body and "سال ۱۴۰۴" in body and "۱ دورهٔ برگزاری · ۱۰ آزمون رسمی" in body, body[:200])
+        check("آرشیو: عنوان + سال ۱۴۰۴ + «۱ دورهٔ برگزاری · ۱۶ آزمون رسمی»",
+              "آرشیو آزمون‌های رسمی" in body and "سال ۱۴۰۴" in body and "۱ دورهٔ برگزاری · ۱۶ آزمون رسمی" in body, body[:200])
 
         # ── دورهٔ خرداد ──
         await page.get_by_role("button", name="سال ۱۴۰۴").first.click()
         await page.wait_for_timeout(800)
         body = await page.inner_text("body")
-        check("دورهٔ خرداد: «۱۰ آزمون · تاریخ برگزاری ۱۴۰۴/۰۳/۱۶»",
-              "دورهٔ خرداد ۱۴۰۴" in body and "۱۰ آزمون · تاریخ برگزاری ۱۴۰۴/۰۳/۱۶" in body, body[:200])
+        check("دورهٔ خرداد: «۱۶ آزمون · تاریخ برگزاری ۱۴۰۴/۰۳/۰۸ و ۱۴۰۴/۰۳/۰۹ و ۱۴۰۴/۰۳/۱۶»",
+              "دورهٔ خرداد ۱۴۰۴" in body and "۱۶ آزمون · تاریخ برگزاری ۱۴۰۴/۰۳/۰۸ و ۱۴۰۴/۰۳/۰۹ و ۱۴۰۴/۰۳/۱۶" in body, body[:200])
 
         # ── رشته‌ها ──
         await page.get_by_role("button", name=re.compile("دورهٔ خرداد")).first.click()
         await page.wait_for_timeout(800)
         body = await page.inner_text("body")
         check("رشته‌ها: تاسیسات برقی با ۳ صلاحیت", "۳ آزمون · اجرا، نظارت، طراحی" in body and "تاسیسات برقی" in body, body[:300])
-        check("رشته‌ها: عمران با بهسازی و بازسازی", "عمران" in body and "بهسازی و بازسازی" in body)
+        check("رشته‌ها: عمران با ۵ صلاحیت (محاسبات/گودبرداری جدید)", "۵ آزمون · اجرا، نظارت، محاسبات، گودبرداری، بهسازی و بازسازی" in body and "عمران" in body)
+        check("رشته‌ها: معماری ۲ آزمون", "معماری" in body and "۲ آزمون · اجرا، نظارت" in body)
+        check("رشته‌ها: نقشه‌برداری تک‌آزمون", "نقشه‌برداری" in body and "۱ آزمون" in body)
         check("رشته‌ها: ترافیک و شهرسازی تک‌آزمون", "ترافیک" in body and "شهرسازی" in body)
 
         await page.locator('button[aria-label="بازگشت"]').first.click()
@@ -149,7 +151,7 @@ async def main():
         await page.wait_for_timeout(500)
 
         # ── شروع آزمون ──
-        await page.get_by_role("button", name="شروع آزمون — سؤالات تایپی").click()
+        await page.get_by_role("button", name="شروع آزمون").click()
         await page.wait_for_timeout(1200)
         body = await page.inner_text("body")
         check("رانر: عنوان + تایمر رسمی", "تاسیسات برقی — اجرا · خرداد ۱۴۰۴" in body and re.search(r"۱۵۰:۰۰|۱۴۹:\d\d", body) is not None, body[:200])
