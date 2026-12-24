@@ -131,7 +131,7 @@ async def main():
         body = await page.inner_text("body")
         check("عمران: گودبرداری ۳۰ سؤال ۱۲۰ دقیقه سری F", "۳۰ سؤال · ۱۲۰ دقیقه · سری F" in body, body[:400])
         check("عمران: محاسبات ۲۲۰ دقیقه", "۲۲۰ دقیقه" in body)
-        check("عمران: نظارت تاریخ ۱۴۰۴/۰۳/۰۹ در کارت", "۱۴۰۴/۰۳/۰۹" in body)
+        check("عمران: نظارت ۱۵۰ دقیقه سری A", "۶۰ سؤال · ۱۵۰ دقیقه · سری A" in body)
         await page.get_by_role("button", name=re.compile("^گودبرداری")).first.click()
         await page.wait_for_timeout(900)
         body = await page.inner_text("body")
@@ -263,6 +263,22 @@ async def main():
         body = await page.inner_text("body")
         check("مرور تایپی: صورت سؤال ۱ + برچسب پاسخ صحیح",
               STEMS[1][:24] in body and "پاسخ صحیح کلید" in body, body[:200])
+        await page.locator('button[aria-label="خروج از آزمون"]').first.click()
+        await page.wait_for_timeout(700)
+        body = await page.inner_text("body")
+        check("خروج از مرور → کارنامه", "کارنامهٔ آزمون رسمی" in body)
+
+        # بازگشت آرشیو: نشان برگزار‌شده
+        await page.get_by_role("button", name="بازگشت به آرشیو رسمی").click()
+        await page.wait_for_timeout(900)
+        await page.get_by_role("button", name="سال ۱۴۰۴").first.click()
+        await page.wait_for_timeout(600)
+        await page.get_by_role("button", name=re.compile("دورهٔ خرداد")).first.click()
+        await page.wait_for_timeout(600)
+        await page.get_by_role("button", name=re.compile("^معماری")).first.click()
+        await page.wait_for_timeout(700)
+        body = await page.inner_text("body")
+        check("آرشیو: نشان «برگزار‌شده»", "برگزار‌شده" in body, body[:200])
 
         # تاریخچه
         for _ in range(4):
