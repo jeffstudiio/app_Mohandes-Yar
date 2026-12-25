@@ -4,6 +4,7 @@
 مطالعه را حفظ می‌کند، کارت آرشیو رسمی V3.7.0 (سال/دوره)، ریدر مبحث ۲، شمار بندها ۵٬۰۵۱،
 ویرایش V3.7.0، بدون خطای صفحه."""
 import asyncio, sys, re, json
+from pathlib import Path
 from playwright.async_api import async_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3000"
@@ -98,7 +99,9 @@ async def main():
         check("مهاجرت: آزمون‌ها صفر", "۰ آزمون" in body)
         check("مهاجرت: بندهای مطالعه حفظ شد (۲)", "۲ بند مطالعه‌شده" in body)
         check("تنظیمات: شمار سؤال کتابخانه صفر", re.search(r"۰\s*\n?\s*سؤال در کتابخانه", body) is not None or "سؤال در کتابخانه" in body)
-        check("تنظیمات: V3.10.0", "V3.10.0" in body)
+        _src = Path(__file__).resolve().parent.parent.joinpath("src/components/mhy/settings.tsx").read_text(encoding="utf-8")
+        APP_VERSION = re.search(r'APP_VERSION = "([^"]+)"', _src).group(1).split("·")[0].strip()
+        check(f"تنظیمات: {APP_VERSION}", APP_VERSION in body)
 
         # ── تب آزمون: کارت آرشیو رسمی (V3.7.0) + سازندهٔ جامع ──
         await page.locator('nav[aria-label="ناوبری اصلی"]').get_by_text("آزمون", exact=True).click()

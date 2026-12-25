@@ -1,9 +1,10 @@
 #!/bin/bash
-# درایور پاس B یا C (تفکری) برای ۹ آزمون دی — هر آزمون تا اتمام؛ مقاوم به قطعی.
+# درایور پاس B یا C (تفکری) برای آزمون‌های دی — هر آزمون تا اتمام؛ مقاوم به قطعی.
 # args: $1 = pass letter (B|C), $2 = overall budget seconds (default 4700)
 cd /home/z/my-project
 PASS=${1:-B}
-DEY_IDS=(1404-dey-civil-execution 1404-dey-civil-rehab 1404-dey-civil-design 1404-dey-civil-supervision 1404-dey-elec-execution 1404-dey-elec-design 1404-dey-elec-supervision 1404-dey-traffic 1404-dey-urban)
+# فهرست داینامیک: همهٔ آزمون‌های period=دی از آرشیو رسمی (۱۶ آزمون)
+DEY_IDS=($(python3 -c "import json;print(' '.join(e['id'] for e in json.load(open('db/official-exams.json'))['exams'] if e.get('period')=='دی'))"))
 END=$(( $(date +%s) + ${2:-4700} ))
 SCRIPT=scripts/ocr_exam_passB.py
 [ "$PASS" = "C" ] && SCRIPT=scripts/ocr_exam_passC.py

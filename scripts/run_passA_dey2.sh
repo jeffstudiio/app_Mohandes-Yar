@@ -1,8 +1,9 @@
 #!/bin/bash
-# درایور پاس A/B/C رونویسی ۹ آزمون دی — هر آزمون تا اتمام کامل؛ چک‌پوینت مقاوم به قطعی.
+# درایور پاس A/B/C رونویسی آزمون‌های دی — هر آزمون تا اتمام کامل؛ چک‌پوینت مقاوم به قطعی.
 # args: $1 = overall budget seconds (default 4700)
 cd /home/z/my-project
-DEY_IDS=(1404-dey-civil-execution 1404-dey-civil-rehab 1404-dey-civil-design 1404-dey-civil-supervision 1404-dey-elec-execution 1404-dey-elec-design 1404-dey-elec-supervision 1404-dey-traffic 1404-dey-urban)
+# فهرست داینامیک: همهٔ آزمون‌های period=دی از آرشیو رسمی (۱۶ آزمون)
+DEY_IDS=($(python3 -c "import json;print(' '.join(e['id'] for e in json.load(open('db/official-exams.json'))['exams'] if e.get('period')=='دی'))"))
 END=$(( $(date +%s) + ${1:-4700} ))
 
 pending() {

@@ -133,6 +133,37 @@ EXAMS = [
     dict(id="1404-dey-urban", file="شهرسازی1.pdf", year=1404, period="دی", periodOrder=2,
          discipline="شهرسازی", disciplineCode="URBAN", qualification=None, qualificationCode=None,
          officialTitle="شهرسازی", series="A", durationMin=125, questionCount=60, examDate="1404/10/04"),
+    # ─── دورهٔ دی ۱۴۰۴ — دستهٔ دوم (۷ فایل جدید کاربر) ───
+    # «حذف»های سه‌گلیفی CID (گودبرداری ۳/۱۰/۲۸، مکانیک طراحی ۳، مکانیک نظارت ۳۰) و
+    # حذف‌های معماری (اجرا ۵۲، نظارت ۴۳/۵۴) همه با کراپ بزرگ‌نمایی بصری وریفای شدند.
+    # نقشه‌برداری کلیدِ تصویری دارد (بدون لایهٔ متنی) → literalKey از خوانش بصری صفحهٔ کلید.
+    dict(id="1404-dey-civil-excavation", file="گودبرداری1.pdf", year=1404, period="دی", periodOrder=2,
+         discipline="عمران", disciplineCode="CIVIL", qualification="گودبرداری", qualificationCode="EXCAVATION",
+         officialTitle="عمران — گودبرداری (طرح و اجرای گود، بی و سازه نگهبان)", series="F", durationMin=120, questionCount=30, examDate="1404/10/05"),
+    dict(id="1404-dey-arch-execution", file="معماری-اجرا2.pdf", year=1404, period="دی", periodOrder=2,
+         discipline="معماری", disciplineCode="ARCH", qualification="اجرا", qualificationCode="EXECUTION",
+         officialTitle="معماری (اجرا)", series="A", durationMin=150, questionCount=60, examDate="1404/10/04"),
+    dict(id="1404-dey-arch-supervision", file="معماری-نظارت2.pdf", year=1404, period="دی", periodOrder=2,
+         discipline="معماری", disciplineCode="ARCH", qualification="نظارت", qualificationCode="SUPERVISION",
+         officialTitle="معماری (نظارت)", series="A", durationMin=150, questionCount=60, examDate="1404/10/04"),
+    dict(id="1404-dey-mech-execution", file="مکانیک-اجرا1.pdf", year=1404, period="دی", periodOrder=2,
+         discipline="تاسیسات مکانیکی", disciplineCode="MECH", qualification="اجرا", qualificationCode="EXECUTION",
+         officialTitle="تاسیسات مکانیکی (اجرا)", series="A", durationMin=150, questionCount=60, examDate="1404/10/04"),
+    dict(id="1404-dey-mech-design", file="مکانیک-طراحی1.pdf", year=1404, period="دی", periodOrder=2,
+         discipline="تاسیسات مکانیکی", disciplineCode="MECH", qualification="طراحی", qualificationCode="DESIGN",
+         officialTitle="تاسیسات مکانیکی (طراحی)", series="A", durationMin=225, questionCount=60, examDate="1404/10/05"),
+    dict(id="1404-dey-mech-supervision", file="مکانیک-نظارت1.pdf", year=1404, period="دی", periodOrder=2,
+         discipline="تاسیسات مکانیکی", disciplineCode="MECH", qualification="نظارت", qualificationCode="SUPERVISION",
+         officialTitle="تاسیسات مکانیکی (نظارت)", series="A", durationMin=150, questionCount=60, examDate="1404/10/04"),
+    dict(id="1404-dey-surveying", file="نقشه-برداری1.pdf", year=1404, period="دی", periodOrder=2,
+         discipline="نقشه‌برداری", disciplineCode="SURV", qualification=None, qualificationCode=None,
+         officialTitle="نقشه‌برداری", series="A", durationMin=195, questionCount=60, examDate="1404/10/04",
+         literalKey=(
+             {1: 1, 2: 3, 3: 2, 4: 4, 5: 3, 6: 3, 7: 2, 9: 2, 10: 4, 11: 4, 12: 3, 13: 2, 14: 1, 15: 3,
+              16: 1, 17: 4, 18: 2, 19: 3, 20: 1, 21: 2, 22: 4, 23: 3, 24: 1, 25: 3, 26: 4, 27: 2, 28: 4, 29: 3, 30: 1,
+              31: 4, 32: 2, 33: 3, 34: 1, 35: 4, 36: 1, 37: 3, 38: 2, 39: 4, 40: 3, 41: 4, 42: 1, 43: 2, 44: 3, 45: 2,
+              46: 4, 47: 1, 48: 2, 49: 4, 50: 1, 51: 3, 52: 4, 53: 1, 54: 2, 55: 4, 56: 2, 57: 1, 58: 3, 59: 2, 60: 4},
+             [8])),
 ]
 
 CANCEL_RE = re.compile(r"^(فذح|حذف)$")
@@ -234,9 +265,23 @@ def render_paper_pages(pdf_path, exam_id, target_width=900, quality=62):
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", nargs="*", default=None,
+                    help="build only these exam ids and merge into existing db/official-exams.json")
+    args = ap.parse_args()
+    only = set(args.only) if args.only else None
+    specs = [s for s in EXAMS if only is None or s["id"] in only]
+    if only:
+        prev_path = os.path.join(DB, "official-exams.json")
+        prev = json.loads(open(prev_path, encoding="utf-8").read()) if os.path.exists(prev_path) else {"exams": []}
+        # همهٔ آزمون‌های قبلی به‌جز idهایی که الان بازساخته می‌شوند حفظ می‌شوند
+        prev_keep = [e for e in prev["exams"] if e["id"] not in only]
+    else:
+        prev_keep = []
     exams_out = []
     total_bytes = 0
-    for spec in EXAMS:
+    for spec in specs:
         path = os.path.join(UP, spec["file"])
         if not os.path.exists(path):
             fail(f"missing source file {spec['file']}")
@@ -272,6 +317,7 @@ def main():
         print(f"{spec['id']}: {len(answers)} answers, {len(cancelled)} cancelled {cancelled}, "
               f"{len(pages)} paper pages, {size/1024:.0f} KB")
 
+    exams_out = prev_keep + exams_out
     archive = {
         "schemaVersion": 1,
         "generatedAt": __import__("datetime").datetime.now().isoformat(timespec="seconds"),

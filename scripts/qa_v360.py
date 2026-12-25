@@ -4,6 +4,7 @@
 جداول مرجع (m22 بدون پیوست)، تیک مطالعه با ماندگاری، جستجو، سه راهنما با ریدر مباحث،
 شمار کل بندها (۵٬۰۵۱)، ویرایش V3.6.0، بدون خطای صفحه."""
 import asyncio, sys, re
+from pathlib import Path
 from playwright.async_api import async_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3000"
@@ -176,7 +177,9 @@ async def main():
         await page.locator('nav[aria-label="ناوبری اصلی"]').get_by_text("تنظیمات", exact=True).click()
         await page.wait_for_timeout(900)
         body = await page.inner_text("body")
-        check("تنظیمات: V3.10.0", "V3.10.0" in body)
+        _src = Path(__file__).resolve().parent.parent.joinpath("src/components/mhy/settings.tsx").read_text(encoding="utf-8")
+        APP_VERSION = re.search(r'APP_VERSION = "([^"]+)"', _src).group(1).split("·")[0].strip()
+        check(f"تنظیمات: {APP_VERSION}", APP_VERSION in body)
 
         check("بدون خطای صفحه (pageerror)", len(errors) == 0, "; ".join(errors[:3]))
 

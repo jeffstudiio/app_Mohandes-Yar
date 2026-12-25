@@ -133,9 +133,10 @@ async def main():
         await seed_and_login(page)
         await goto_official_dey(page)
         body = await page.inner_text("body")
-        check("دی رشته‌ها: عمران ۴ صلاحیت + برق ۳ + ترافیک + شهرسازی",
-              "۴ آزمون · اجرا، نظارت، محاسبات، بهسازی و بازسازی" in body
-              and "۳ آزمون · اجرا، نظارت، طراحی" in body and "ترافیک" in body and "شهرسازی" in body, body[:400])
+        check("دی رشته‌ها: عمران ۵ + معماری ۲ + برق ۳ + مکانیکی ۳ + نقشه‌برداری + ترافیک + شهرسازی",
+              "۵ آزمون · اجرا، نظارت، محاسبات، گودبرداری، بهسازی و بازسازی" in body
+              and "۲ آزمون · اجرا، نظارت" in body and "۳ آزمون · اجرا، نظارت، طراحی" in body
+              and "۱ آزمون" in body and "ترافیک" in body and "شهرسازی" in body, body[:400])
 
         # ── عمران → اجرا: جزئیات با حذف ۲۷/۲۹/۵۶ ──
         await page.get_by_role("button", name=re.compile("^عمران")).first.click()
