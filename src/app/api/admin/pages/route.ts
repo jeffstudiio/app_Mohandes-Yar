@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
   const exam = arch.exams.find((e) => e.id === id);
   if (!exam) return bad(`آزمون یافت نشد: ${id}`, 404);
   const pages = exam.paperPages ?? [];
-  const out = [];
+  const out: { url: string; exists: boolean; size: number }[] = [];
   for (let i = 0; i < pages.length; i++) {
     const rel = `public${pages[i]}`;
     const st = await statFile(rel);

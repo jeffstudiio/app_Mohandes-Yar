@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
   if (problems.length) return bad(problems.slice(0, 6).join(" | "), 422);
 
   try {
-    const arch = await readJson<{ exams: (Record<string, unknown> & { id: string; questionCount?: number })[] }>(
+    const arch = await readJson<{ generatedAt?: string; exams: (Record<string, unknown> & { id: string; questionCount?: number })[] }>(
       "db/official-exams.json",
     );
     const exam = arch.exams.find((e) => e.id === examId);

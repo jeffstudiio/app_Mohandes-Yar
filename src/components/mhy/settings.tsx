@@ -24,6 +24,7 @@ import {
   Layers,
   Check,
   Network,
+  LayoutDashboard,
 } from "lucide-react";
 
 const CONTENT_VERSION = "محتوای واقعی APK نسخه ۱.۰.۰ + متن کامل ۲۳ مبحث مقررات (۱۴۰۴) + ۳ کتاب تخصصی";
@@ -301,6 +302,15 @@ export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null })
             desc="چارت کامل ۹ بخش، زیرمجموعه‌ها و صف کارها"
             onClick={() => router.push("/app-map")}
           />
+          {process.env.NODE_ENV === "development" && (
+            <DenseRow
+              icon={LayoutDashboard}
+              tone="var(--primary)"
+              title="پنل مدیریت (فقط محلی)"
+              desc="ویرایش آزمون‌ها، سؤالات، اخبار و محتوا · آپلود PDF با OCR خودکار · انتشار"
+              onClick={() => router.push("/admin")}
+            />
+          )}
         </DenseList>
       </div>
       <Card>

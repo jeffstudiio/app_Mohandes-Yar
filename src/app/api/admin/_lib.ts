@@ -95,5 +95,5 @@ export function spawnDetached(cmd: string[], logRel: string, truncate = false): 
     stdio: ["ignore", out, out],
   });
   child.unref();
-  return child.pid;
+  return child.pid ?? 0;
 }
