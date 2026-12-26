@@ -7,6 +7,22 @@ export const runtime = "nodejs";
 
 type ExamMeta = Record<string, unknown> & { id: string };
 
+// ترتیب تقویمی ماه شمسی برای periodOrder پیش‌فرض آزمون‌های جدید
+const PERIOD_ORDER: Record<string, number> = {
+  "فروردین": 1,
+  "اردیبهشت": 2,
+  "خرداد": 3,
+  "تیر": 4,
+  "مرداد": 5,
+  "شهریور": 6,
+  "مهر": 7,
+  "آبان": 8,
+  "آذر": 9,
+  "دی": 10,
+  "بهمن": 11,
+  "اسفند": 12,
+};
+
 // فیلدهای مجاز برای ویرایش از پنل
 const EXAM_FIELDS = [
   "year",
@@ -86,19 +102,20 @@ export async function POST(req: NextRequest) {
       }
       if (arch.exams.some((e) => e.id === id)) return bad(`آزمون با این شناسه از قبل موجود است: ${id}`, 409);
       const discipline = String(ex.discipline ?? "");
-      const qualification = String(ex.qualification ?? "");
-      if (!discipline || !qualification) return bad("رشته و صلاحیت الزامی است");
+      const qualification = String(ex.qualification ?? "").trim();
+      // رشته‌های تک‌صلاحیت (ترافیک، شهرسازی، نقشه‌برداری) صلاحیت خالی/null دارند
+      if (!discipline) return bad("رشته الزامی است");
       const entry: ExamMeta = {
         id,
         year: Number(ex.year ?? 1404),
         period: String(ex.period ?? "دی"),
-        periodOrder: Number(ex.periodOrder ?? 2),
+        periodOrder: Number(ex.periodOrder ?? PERIOD_ORDER[String(ex.period ?? "دی")] ?? 2),
         series: String(ex.series ?? "A"),
         discipline,
         disciplineCode: String(ex.disciplineCode ?? "").toUpperCase(),
-        qualification,
-        qualificationCode: String(ex.qualificationCode ?? "").toUpperCase(),
-        officialTitle: String(ex.officialTitle ?? `${discipline} (${qualification})`),
+        qualification: qualification || null,
+        qualificationCode: String(ex.qualificationCode ?? "").toUpperCase() || null,
+        officialTitle: String(ex.officialTitle ?? (qualification ? `${discipline} (${qualification})` : discipline)),
         examDate: String(ex.examDate ?? ""),
         durationMin: Number(ex.durationMin ?? 150),
         questionCount: Number(ex.questionCount ?? 0),

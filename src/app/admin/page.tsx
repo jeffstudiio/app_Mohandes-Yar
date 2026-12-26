@@ -28,8 +28,8 @@ type ExamMeta = {
   series?: string;
   discipline: string;
   disciplineCode?: string;
-  qualification: string;
-  qualificationCode?: string;
+  qualification: string | null;
+  qualificationCode?: string | null;
   officialTitle?: string;
   examDate?: string;
   durationMin?: number;
@@ -89,23 +89,36 @@ type OcrStatus = {
 const fa = (n: number | string) => String(n).replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
 const kb = (b: number) => (b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 
-const PERIODS = ["دی", "خرداد", "شهریور", "مهر", "اسفند", "تیر"];
+// هر ۱۲ ماه شمسی — دورهٔ آزمون ورود به حرفه (ثابت قبلی فقط ۶ ماه داشت)
+const PERIODS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
+// برچسب رشته‌ها و کدها دقیقاً مطابق آرشیو رسمی (تا گروه‌بندی اپ یکدست بماند)
 const DISCIPLINES: [string, string][] = [
   ["عمران", "CIVIL"],
   ["معماری", "ARCH"],
-  ["مکانیک", "MECH"],
-  ["برق", "ELEC"],
+  ["تاسیسات مکانیکی", "MECH"],
+  ["تاسیسات برقی", "ELEC"],
   ["شهرسازی", "URBAN"],
-  ["نقشه‌برداری", "SURVEY"],
+  ["نقشه‌برداری", "SURV"],
   ["ترافیک", "TRAFFIC"],
 ];
-const QUALIFICATIONS: [string, string][] = [
-  ["اجرا", "EXECUTION"],
-  ["نظارت", "SUPERVISION"],
-  ["طراحی", "DESIGN"],
-  ["محاسبات", "CALCULATION"],
-  ["کاربرد", "EXECUTION"],
-];
+// صلاحیت‌های رسمی هر رشته؛ رشته‌های تک‌صلاحیت (شهرسازی، نقشه‌برداری، ترافیک) فهرست خالی دارند
+const QUALIFICATIONS_BY_DISCIPLINE: Record<string, [string, string][]> = {
+  "عمران": [["اجرا", "EXECUTION"], ["نظارت", "SUPERVISION"], ["محاسبات", "CALC"], ["گودبرداری", "EXCAVATION"], ["بهسازی و بازسازی", "REHAB"], ["پی", "PILE"]],
+  "معماری": [["اجرا", "EXECUTION"], ["نظارت", "SUPERVISION"], ["طراحی", "DESIGN"]],
+  "تاسیسات مکانیکی": [["اجرا", "EXECUTION"], ["نظارت", "SUPERVISION"], ["طراحی", "DESIGN"]],
+  "تاسیسات برقی": [["اجرا", "EXECUTION"], ["نظارت", "SUPERVISION"], ["طراحی", "DESIGN"]],
+  "شهرسازی": [],
+  "نقشه‌برداری": [],
+  "ترافیک": [],
+};
+// گزینه‌های صلاحیت برای یک رشته؛ مقدار فعلی آزمون (اگر خارج از فهرست باشد) حفظ می‌شود
+function qualOptions(discipline: string, current?: string | null, currentCode?: string | null): [string, string][] {
+  const list = QUALIFICATIONS_BY_DISCIPLINE[discipline] ?? [];
+  if (!list.length) return [["", ""]];
+  const opts = [...list];
+  if (current && !opts.some(([q]) => q === current)) opts.unshift([current, currentCode ?? ""]);
+  return opts;
+}
 
 function useToast() {
   const [msg, setMsg] = useState<{ text: string; kind: "ok" | "err" } | null>(null);
@@ -615,7 +628,8 @@ function ExamEditor({
               value={exam.discipline}
               onChange={(e) => {
                 const d = DISCIPLINES.find((x) => x[0] === e.target.value);
-                setExam({ ...exam, discipline: e.target.value, disciplineCode: d?.[1] ?? exam.disciplineCode });
+                const q0 = (QUALIFICATIONS_BY_DISCIPLINE[e.target.value] ?? [])[0] ?? ["", ""];
+                setExam({ ...exam, discipline: e.target.value, disciplineCode: d?.[1] ?? exam.disciplineCode, qualification: q0[0] || null, qualificationCode: q0[1] || null });
               }}
             >
               {DISCIPLINES.map(([name]) => <option key={name}>{name}</option>)}
@@ -624,13 +638,15 @@ function ExamEditor({
           <Field label="صلاحیت">
             <select
               className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm"
-              value={exam.qualification}
+              value={exam.qualification ?? ""}
               onChange={(e) => {
-                const q = QUALIFICATIONS.find((x) => x[0] === e.target.value);
-                setExam({ ...exam, qualification: e.target.value, qualificationCode: q?.[1] ?? exam.qualificationCode });
+                const q = (QUALIFICATIONS_BY_DISCIPLINE[exam.discipline] ?? []).find((x) => x[0] === e.target.value);
+                setExam({ ...exam, qualification: e.target.value || null, qualificationCode: q?.[1] ?? exam.qualificationCode ?? null });
               }}
             >
-              {[...new Set([exam.qualification, ...QUALIFICATIONS.map((q) => q[0])])].filter(Boolean).map((q) => <option key={q}>{q}</option>)}
+              {qualOptions(exam.discipline, exam.qualification, exam.qualificationCode).map(([name]) => (
+                <option key={name || "none"} value={name}>{name || "تک‌صلاحیت"}</option>
+              ))}
             </select>
           </Field>
           <Field label="تاریخ آزمون"><Input value={exam.examDate ?? ""} onChange={(e) => setExam({ ...exam, examDate: e.target.value })} placeholder="1404/10/04" /></Field>
@@ -888,17 +904,20 @@ function OcrSection({
             <Field label="رشته">
               <select className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm" value={meta.discipline} onChange={(e) => {
                 const d = DISCIPLINES.find((x) => x[0] === e.target.value);
-                setMeta({ ...meta, discipline: e.target.value, disciplineCode: d?.[1] ?? "CIVIL" });
+                const q0 = (QUALIFICATIONS_BY_DISCIPLINE[e.target.value] ?? [])[0] ?? ["", ""];
+                setMeta({ ...meta, discipline: e.target.value, disciplineCode: d?.[1] ?? "CIVIL", qualification: q0[0], qualificationCode: q0[1] });
               }}>
                 {DISCIPLINES.map(([name]) => <option key={name}>{name}</option>)}
               </select>
             </Field>
             <Field label="صلاحیت">
               <select className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm" value={meta.qualification} onChange={(e) => {
-                const q = QUALIFICATIONS.find((x) => x[0] === e.target.value);
-                setMeta({ ...meta, qualification: e.target.value, qualificationCode: q?.[1] ?? "EXECUTION" });
+                const q = (QUALIFICATIONS_BY_DISCIPLINE[meta.discipline] ?? []).find((x) => x[0] === e.target.value);
+                setMeta({ ...meta, qualification: e.target.value, qualificationCode: q?.[1] ?? "" });
               }}>
-                {QUALIFICATIONS.map(([name]) => <option key={name}>{name}</option>)}
+                {qualOptions(meta.discipline, meta.qualification, meta.qualificationCode).map(([name]) => (
+                  <option key={name || "none"} value={name}>{name || "تک‌صلاحیت"}</option>
+                ))}
               </select>
             </Field>
             <Field label="تعداد سؤال"><Input type="number" value={meta.questionCount} onChange={(e) => setMeta({ ...meta, questionCount: Number(e.target.value) })} /></Field>

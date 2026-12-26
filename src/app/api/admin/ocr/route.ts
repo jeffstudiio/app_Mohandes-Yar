@@ -18,12 +18,34 @@ export const runtime = "nodejs";
 type ExamMeta = Record<string, unknown> & { id: string; paperPages?: string[] };
 
 const PERIOD_SLUG: Record<string, string> = {
-  "دی": "dey",
+  "فروردین": "farvardin",
+  "اردیبهشت": "ordibehesht",
   "خرداد": "khordad",
+  "تیر": "tir",
+  "مرداد": "mordad",
   "شهریور": "shahrivar",
   "مهر": "mehr",
+  "آبان": "aban",
+  "آذر": "azar",
+  "دی": "dey",
+  "بهمن": "bahman",
   "اسفند": "esfand",
-  "تیر": "tir",
+};
+
+// ترتیب تقویمی ماه برای periodOrder آزمون‌های جدید (متادیتا؛ مرتب‌سازی اپ به آن وابسته نیست)
+const PERIOD_ORDER: Record<string, number> = {
+  "فروردین": 1,
+  "اردیبهشت": 2,
+  "خرداد": 3,
+  "تیر": 4,
+  "مرداد": 5,
+  "شهریور": 6,
+  "مهر": 7,
+  "آبان": 8,
+  "آذر": 9,
+  "دی": 10,
+  "بهمن": 11,
+  "اسفند": 12,
 };
 
 function pageLog(examId: string) {
@@ -107,8 +129,10 @@ export async function POST(req: NextRequest) {
       const period = String(meta.period ?? "دی");
       const periodSlug = PERIOD_SLUG[period] ?? "custom";
       const disciplineCode = String(meta.disciplineCode ?? "CIVIL").toUpperCase();
-      const qualificationCode = String(meta.qualificationCode ?? "EXECUTION").toUpperCase();
-      const examId = `${year}-${periodSlug}-${disciplineCode.toLowerCase()}-${qualificationCode.toLowerCase()}`;
+      const qualificationCode = String(meta.qualificationCode ?? "").toUpperCase();
+      const examId = qualificationCode
+        ? `${year}-${periodSlug}-${disciplineCode.toLowerCase()}-${qualificationCode.toLowerCase()}`
+        : `${year}-${periodSlug}-${disciplineCode.toLowerCase()}`;
 
       const arch = await readJson<{ generatedAt?: string; exams: ExamMeta[] }>("db/official-exams.json");
       if (arch.exams.some((e) => e.id === examId)) {
@@ -118,9 +142,9 @@ export async function POST(req: NextRequest) {
       // ذخیرهٔ PDF در upload/ (منبع OCR)
       const upDir = path.join(ROOT, "upload");
       await fsp.mkdir(upDir, { recursive: true });
-      let sourceFile = `${disciplineCode}-${qualificationCode}.pdf`;
+      let sourceFile = `${disciplineCode}-${qualificationCode || "EXAM"}.pdf`;
       if (await fileExists(`upload/${sourceFile}`)) {
-        sourceFile = `${disciplineCode}-${qualificationCode}-${Date.now()}.pdf`;
+        sourceFile = `${disciplineCode}-${qualificationCode || "EXAM"}-${Date.now()}.pdf`;
       }
       await fsp.writeFile(path.join(upDir, sourceFile), buf);
 
@@ -146,20 +170,20 @@ export async function POST(req: NextRequest) {
         return bad(`رندر صفحات ناموفق بود: ${(render.stderr || render.stdout || "").slice(-300)}`);
       }
 
-      // ثبت آزمون در آرشیو
+      // ثبت آزمون در آرشیو (رشته‌های تک‌صلاحیت: صلاحیت null)
       const discipline = String(meta.discipline ?? "عمران");
-      const qualification = String(meta.qualification ?? "اجرا");
+      const qualification = String(meta.qualification ?? "").trim();
       const entry: ExamMeta = {
         id: examId,
         year,
         period,
-        periodOrder: Number(meta.periodOrder ?? (period === "خرداد" ? 1 : 2)),
+        periodOrder: Number(meta.periodOrder ?? PERIOD_ORDER[period] ?? 2),
         series: String(meta.series ?? "A"),
         discipline,
         disciplineCode,
-        qualification,
-        qualificationCode,
-        officialTitle: String(meta.officialTitle ?? `${discipline} (${qualification})`),
+        qualification: qualification || null,
+        qualificationCode: qualificationCode || null,
+        officialTitle: String(meta.officialTitle ?? (qualification ? `${discipline} (${qualification})` : discipline)),
         examDate: String(meta.examDate ?? ""),
         durationMin: Number(meta.durationMin ?? 150),
         questionCount: Number(meta.questionCount ?? 0),
