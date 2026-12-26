@@ -43,17 +43,21 @@ jobs:
       - name: Stage real content for static mode
         run: mkdir -p public/data && cp db/content.json db/official-exams.json db/regulations.json db/special-books.json db/mabhas2-structure.json db/mabhas3-structure.json db/mabhas4-structure.json db/mabhas5-structure.json db/mabhas6-structure.json db/mabhas7-structure.json db/mabhas8-structure.json db/mabhas9-structure.json db/mabhas10-structure.json db/mabhas11-structure.json db/mabhas12-structure.json db/mabhas13-structure.json db/mabhas14-structure.json db/mabhas15-structure.json db/mabhas16-structure.json db/mabhas17-structure.json db/mabhas18-structure.json db/mabhas19-structure.json db/mabhas20-structure.json db/mabhas21-structure.json db/mabhas22-structure.json db/mabhas23-structure.json db/guide-e1-structure.json db/guide-e2-structure.json db/guide-e3-structure.json public/data/ && mkdir -p public/data/exam-questions && cp db/exam-questions/*.json public/data/exam-questions/ && python3 scripts/gen_news.py && ([ -f db/news.json ] && cp db/news.json public/data/ || echo "no news.json — app falls back") && python3 scripts/gen_disciplines_json.py && python3 scripts/gen_boot_static.py
 
-      - name: Stash API route handlers (static export is serverless)
-        run: mv src/app/api /tmp/api-stash
+      - name: Stash API route handlers + admin panel (static export is serverless)
+        run: |
+          mv src/app/api /tmp/api-stash
+          mv src/app/admin /tmp/admin-stash
 
       - name: Build static export
         run: STATIC_EXPORT=1 NEXT_PUBLIC_DATA_MODE=static NEXT_PUBLIC_BASE_PATH=${{ steps.pages.outputs.base_path }} npm run build:static
         env:
           DATABASE_URL: file:./db/custom.db
 
-      - name: Restore API route handlers
+      - name: Restore API route handlers + admin panel
         if: always()
-        run: mv /tmp/api-stash src/app/api || true
+        run: |
+          mv /tmp/api-stash src/app/api || true
+          mv /tmp/admin-stash src/app/admin || true
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
