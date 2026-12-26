@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 47, \"stem\": \"۴۷- کاربرد مدار روشنایی شکل زیر به چه صورت می‌باشد؟\", \"opts\": [\"۱) وقتی کلید تک‌پل یک‌راهه وصل باشد، آنگاه چراغ با توجه به حضور افراد روشن می‌گردد.\", \"۲) چراغ در ساعتی از روز دائم روشن و در ساعتی دیگر با توجه به حضور افراد روشن می‌گردد.\", \"۳) چراغ با توجه به حضور افراد روشن می‌گردد و در زمان اضطرار می‌توان آن را از طریق کلید تک‌پل یک‌راهه خاموش کرد.\", \"۴) چراغ از طریق کلید تک‌پل یک‌راهه روشن و با توجه به حضور افراد خاموش می‌گردد.\"], \"fig\": true}, {\"n\": 48, \"stem\": \"۴۸- کدام‌یک از شکل‌های زیر مناسب‌ترین پاسخ درخصوص شرایط نصب تابلوی تخلیه اضطراری ساختمان می‌باشد؟\", \"opts\": [\"۱) شکل ۱\", \"۲) شکل ۲\", \"۳) شکل ۳\", \"۴) شکل ۴\"], \"fig\": true}]}",
+        "reasoning_content": "Two questions, both with figures. Options are written as text for q47, q48 options are \"شکل ۱..۴\".",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798219928,
+  "id": "202612260132015bfa654cc3f34884",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612260132015bfa654cc3f34884",
+  "usage": {
+    "completion_tokens": 316,
+    "completion_tokens_details": {
+      "reasoning_tokens": 29
+    },
+    "prompt_tokens": 8317,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8633
+  }
+}

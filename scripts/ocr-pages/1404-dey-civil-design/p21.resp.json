@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 59, \"stem\": \"در سازهٔ شکل زیر اگر از تغییرطول محوری و تغییرشکل برشی اعضای AB و CD صرف‌نظر شود و صلیت خمشی آنها یکسان و برابر EI باشد، دوران میلهٔ صلب BC به کدام‌یک از مقادیر زیر نزدیک‌تر است؟\", \"opts\": [\"1/240 qL³/EI\", \"1/150 qL³/EI\", \"1/300 qL³/EI\", \"1/120 qL³/EI\"], \"fig\": true}, {\"n\": 60, \"stem\": \"در سازهٔ شکل زیر اگر از تغییرطول محوری و تغییرشکل برشی عضو افقی صرف‌نظر شود. مقدار لنتر خمشی در تکیه‌گاه B به کدام‌یک از مقادیر زیر نزدیک‌تر است؟\", \"opts\": [\"10/3 PL\", \"2 PL\", \"4/3 PL\", \"8/3 PL\"], \"fig\": true}]}",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798219397,
+  "id": "202612260123118a1e81d4dd35484c",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612260123118a1e81d4dd35484c",
+  "usage": {
+    "completion_tokens": 241,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 8216,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8457
+  }
+}

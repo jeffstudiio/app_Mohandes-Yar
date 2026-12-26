@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 30, \"stem\": \"در صورتی که لبه پام در تمام قسمت‌ها در یک تراز باشد، کدامیک از شیرروانی‌های زیر با شیب یکسان آب باران را از تمامی جهات به خارج از پام منتقل می‌کنند؟\", \"opts\": [\"A و C\", \"D و C\", \"C و B و A\", \"A و D\"], \"fig\": true}]}",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798221826,
+  "id": "20261226020341ae9fea7f5fb7464e",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261226020341ae9fea7f5fb7464e",
+  "usage": {
+    "completion_tokens": 103,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 8216,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8319
+  }
+}

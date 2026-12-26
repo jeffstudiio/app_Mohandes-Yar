@@ -14,7 +14,7 @@ wait_budget_left() {
 echo "=== مرحلهٔ ۱: پاس A"
 while true; do
   L=$(wait_budget_left); [ $L -le 60 ] && { echo BUDGET-UP; exit 0; }
-  OUT=$(bash scripts/run_passA_dey2.sh $L 2>&1 | tail -12)
+  OUT=$(bash scripts/run_passA_dey2.sh $L 2>&1 | tail -45)
   echo "$OUT"
   echo "$OUT" | grep -q "ALL-PAGES-DONE" && break
 done
@@ -22,7 +22,7 @@ done
 echo "=== مرحلهٔ ۲: پاس B"
 while true; do
   L=$(wait_budget_left); [ $L -le 60 ] && { echo BUDGET-UP; exit 0; }
-  OUT=$(bash scripts/run_passBC_dey.sh B $L 2>&1 | tail -12)
+  OUT=$(bash scripts/run_passBC_dey.sh B $L 2>&1 | tail -45)
   echo "$OUT"
   echo "$OUT" | grep -q "ALL-PAGES-DONE-B" && break
 done
@@ -30,7 +30,7 @@ done
 echo "=== مرحلهٔ ۳: پاس C"
 while true; do
   L=$(wait_budget_left); [ $L -le 60 ] && { echo BUDGET-UP; exit 0; }
-  OUT=$(bash scripts/run_passBC_dey.sh C $L 2>&1 | tail -12)
+  OUT=$(bash scripts/run_passBC_dey.sh C $L 2>&1 | tail -45)
   echo "$OUT"
   echo "$OUT" | grep -q "ALL-PAGES-DONE-C" && break
 done

@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": []}",
+        "reasoning_content": "Page has figure but no question options — it's a drawing page. Questions 53-57 referenced but not on this page? Only \"مسئله: پاسخ دهید\". No actual question text/options. So output {\"questions\": []}? There is a \"مسئله\" stem but no options. Safest: empty array since no questions with options present.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798221727,
+  "id": "20261226020202b44ac5ed34544a99",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261226020202b44ac5ed34544a99",
+  "usage": {
+    "completion_tokens": 82,
+    "completion_tokens_details": {
+      "reasoning_tokens": 76
+    },
+    "prompt_tokens": 8216,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8298
+  }
+}

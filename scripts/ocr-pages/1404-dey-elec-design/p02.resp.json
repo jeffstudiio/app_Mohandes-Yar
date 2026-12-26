@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 1, \"stem\": \"مقاومت خوددالتایی ترانسفورماتور چند میلی اهم می‌باشد؟\", \"opts\": [\"21.6\", \"9.35\", \"0.009\", \"0.002\"], \"fig\": true}, {\"n\": 2, \"stem\": \"حداکثر جریان اتصال کوتاه عیوبی از کلید مینیاتوری 16A در تابلوی F10P با توجه به طرح شماره یک چند کیلوآمپر می‌باشد؟\", \"opts\": [\"7.13 kA\", \"3.5 kA\", \"3.86 kA\", \"6.48 kA\"], \"fig\": true}]}",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798219977,
+  "id": "20261226013252a2625b293809445d",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261226013252a2625b293809445d",
+  "usage": {
+    "completion_tokens": 172,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 8317,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8489
+  }
+}

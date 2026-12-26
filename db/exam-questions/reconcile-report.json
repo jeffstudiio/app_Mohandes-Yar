@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-24T17:26:46+00:00",
+ "generatedAt": "2026-12-26T08:08:26+00:00",
  "rule": "2-of-3 majority; else thinking pass (C>B>A)",
  "exams": {
   "1404-khordad-civil-execution": {
@@ -4220,6 +4220,4458 @@
      "stem_reason": "prefer-A",
      "opts_reason": "prefer-A",
      "A": "در صورتی که قسمتی از افزایش سفرهای سواره در یک معبر ناشی از "
+    }
+   ],
+   "fallbackPages": []
+  },
+  "1404-dey-civil-execution": {
+   "examId": "1404-dey-civil-execution",
+   "diffCount": 53,
+   "diffs": [
+    {
+     "page": 2,
+     "slot": 0,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "در یک سازه، سقف تیرچه بلوک با بلوک‌های بتنى (مقاومت فشارى بل"
+    },
+    {
+     "page": 2,
+     "slot": 1,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "کدام‌یک از بتن‌های زیر با فرض عدم استفاده از روان‌کننده در ط"
+    },
+    {
+     "page": 2,
+     "slot": 2,
+     "stem_reason": "prefer-B",
+     "opts_reason": "majority",
+     "A": "کنترل کدام‌یک از موارد زیر در مقایسهٔ بین ملات یا خمیر سیمان"
+    },
+    {
+     "page": 2,
+     "slot": 3,
+     "stem_reason": "majority",
+     "opts_reason": "prefer-B",
+     "A": "درخصوص استفاده از الیاف فولادی در بتن، کدام گزینه صحیح نیست؟"
+    },
+    {
+     "page": 2,
+     "slot": 4,
+     "stem_reason": "majority",
+     "opts_reason": "prefer-B",
+     "A": "درخصوص سیمان مصرفی در بتن، کدام گزینه صحیح نیست؟"
+    },
+    {
+     "page": 3,
+     "slot": 0,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "به دلیل فراموشی، تعدادی مهار در شالوده اجرا نشده است. درصورت"
+    },
+    {
+     "page": 3,
+     "slot": 1,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "برای آرام‌ورهای طولی استفاده شده در یک تیر هم‌بند دیوار ویژه"
+    },
+    {
+     "page": 3,
+     "slot": 2,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "از دیدگاه دوام بتن درصورتی که شرایط محیطی از ردّه XCD2 باشد،"
+    },
+    {
+     "page": 3,
+     "slot": 3,
+     "stem_reason": "majority",
+     "opts_reason": "prefer-B",
+     "A": "در یک ساختمان مسکونی، درصورتی که مقاومت در برابر آتش دیوارها"
+    },
+    {
+     "page": 3,
+     "slot": 4,
+     "stem_reason": "majority",
+     "opts_reason": "prefer-B",
+     "A": "در کدام‌یک از ساختمان‌های زیر داشتن تنها یک خروج کافی است؟"
+    },
+    {
+     "page": 4,
+     "slot": 0,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "۱۱۱ -ابعاد لازم جهت توقف خودوری معلول در توقفتگاه‌های خصوصی "
+    },
+    {
+     "page": 4,
+     "slot": 1,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "۱۱۲ - در صورت شبیه‌خوروبون در خریپشتنه، حداکثر مقدار عرض شبی"
+    },
+    {
+     "page": 4,
+     "slot": 2,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "۱۱۳ - هنگام گرم کردن قیر خالص، حداکثر دمای مجاز آن چند درجة "
+    },
+    {
+     "page": 4,
+     "slot": 3,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "۱۱۴ - از مزیت‌های مهم آستر رسی ژئوسینتنیکی نسبت به ژئوممبران"
+    },
+    {
+     "page": 4,
+     "slot": 4,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "۱۱۵ - کدام گزینه در خصوص انواع سیمان‌های پرتلند صحیح نیست؟"
+    },
+    {
+     "page": 4,
+     "slot": 5,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "۱۱۶ - کدامیک از آزمایش‌های استاندارد زیر برای کاشی‌های ضاسید"
+    },
+    {
+     "page": 4,
+     "slot": 6,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "۱۱۷ - در محاسبة مقدار ضخامت طرحى یخ ناشى از یخ‌زدگی باران، ک"
+    },
+    {
+     "page": 5,
+     "slot": 0,
+     "stem_reason": "majority",
+     "opts_reason": "prefer-B",
+     "A": "درصورتی‌که سرعت مبنای باد در شهر (الف) یک و نیم برابر آن در "
+    },
+    {
+     "page": 5,
+     "slot": 1,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "در کدام‌یک از حالات زیر برای منحنی دانه‌بندی خاک، نمی‌توان ا"
+    },
+    {
+     "page": 5,
+     "slot": 2,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "در خصوص مهار اجزای غیرسازه‌ای، کدام گزینه صحیح نیست؟"
+    },
+    {
+     "page": 5,
+     "slot": 3,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "حداکثر مقدار مجاز نشست غیریکنواخت برای پای‌های سطحی منفرد با"
+    },
+    {
+     "page": 5,
+     "slot": 4,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "کدام‌یک از گزینه‌های زیر جزء موارد بررسی‌های مق‌دماتی ژئوتکن"
+    },
+    {
+     "page": 6,
+     "slot": 1,
+     "stem_reason": "prefer-B",
+     "opts_reason": "majority",
+     "A": "کدامیک از گزینه‌های زیر در پاییدارسازی گود ساختمان‌ها صحیح ن"
+    },
+    {
+     "page": 6,
+     "slot": 2,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "در مورد ساختمان‌های با مصالح بنایی، کاربرد دوغاب سیمان در کد"
+    },
+    {
+     "page": 6,
+     "slot": 4,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "برای ساخت جان‌پناه یک ساختمان با مصالح بنایی، از کدامیک از م"
+    },
+    {
+     "page": 7,
+     "slot": 0,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "در سازه‌های بنایی کلاف‌دار و داری سقف کاذب، کدام گزینه صحیح "
+    },
+    {
+     "page": 7,
+     "slot": 2,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "در قاب‌های خمشی متوسط فولادی، کدام‌یک از جوش‌های زیر می‌توان"
+    },
+    {
+     "page": 7,
+     "slot": 3,
+     "stem_reason": "majority",
+     "opts_reason": "prefer-B",
+     "A": "در خصوص رنگ‌آمیزی قطعات فولادی، کدام گزینه صحیح نیست؟"
+    },
+    {
+     "page": 7,
+     "slot": 5,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "در اتصالات سیستم باربر لرزه‌ای مختلط، انتقال نیرو بین بخش فو"
+    },
+    {
+     "page": 8,
+     "slot": 0,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "در کدامیک از شرایط زیر، رنگ‌آمیزی سطوح سازه‌های فولادی برای "
+    },
+    {
+     "page": 8,
+     "slot": 1,
+     "stem_reason": "prefer-B",
+     "opts_reason": "majority",
+     "A": "در کنترل کیفیت جوشکاری سازه‌های فولادی با بازرسی قبل از جوشک"
+    },
+    {
+     "page": 8,
+     "slot": 2,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "در یک اتصال گیردار فلنجی چهارپیچی بدون استفاده از ورق لچکی، "
+    },
+    {
+     "page": 8,
+     "slot": 3,
+     "stem_reason": "majority",
+     "opts_reason": "prefer-B",
+     "A": "Fast Track Mode چه روش اجرایی می‌باشد؟"
+    },
+    {
+     "page": 8,
+     "slot": 4,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "درخصوص ساختمان نیمه‌پیش‌ساخته با صفحات بتن پیش‌ساخته‌ی (۳D پ"
+    },
+    {
+     "page": 9,
+     "slot": 0,
+     "stem_reason": "majority",
+     "opts_reason": "prefer-B",
+     "A": "درخصوص ایمنی کارگاه کدام گزینه صحیح نیست؟"
+    },
+    {
+     "page": 9,
+     "slot": 1,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "در یک پروژه از منظور ایمنی کدام یک از گزینه های زیر صحیح نیس"
+    },
+    {
+     "page": 9,
+     "slot": 2,
+     "stem_reason": "prefer-B",
+     "opts_reason": "majority",
+     "A": "اسکلت فلزی یک ساختمان 6 طبقه بصورت پیچ و مهره در دو مرحله 3 "
+    },
+    {
+     "page": 9,
+     "slot": 3,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "درخصوص سازه حفاظتی که به طور موقت در پیاده رو احداث می شود، "
+    },
+    {
+     "page": 9,
+     "slot": 4,
+     "stem_reason": "majority",
+     "opts_reason": "prefer-B",
+     "A": "استفاده از دو منبع متفاوت برای تامین روشنایی ایمنی کدام یک ا"
+    },
+    {
+     "page": 9,
+     "slot": 5,
+     "stem_reason": "prefer-B",
+     "opts_reason": "majority",
+     "A": "کمینه مقاومت گرمایی عایق کانال هوا در خارج از ساختمان و در ت"
+    }
+   ],
+   "fallbackPages": []
+  },
+  "1404-dey-civil-rehab": {
+   "examId": "1404-dey-civil-rehab",
+   "diffCount": 30,
+   "diffs": [
+    {
+     "page": 2,
+     "slot": 0,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "در مدسازی یک قاب خمشی بتنی که قرار است با استفاده از تحلیل‌ه"
+    },
+    {
+     "page": 2,
+     "slot": 1,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "کدام‌یک از گزینه‌های زیر براساس ضوابط نشریه ۳۶۰ صحیح است؟"
+    },
+    {
+     "page": 3,
+     "slot": 0,
+     "stem_reason": "prefer-B",
+     "opts_reason": "majority",
+     "A": "در تحلیل خطی یک پێی سطحی به ابعاد 1×1 متر، بار محوری برابر 2"
+    },
+    {
+     "page": 3,
+     "slot": 1,
+     "stem_reason": "majority",
+     "opts_reason": "prefer-B",
+     "A": "در تحلیل استاتیکی غیرخطی یک سازه کدام‌یک از گزینه‌های زیر نا"
+    },
+    {
+     "page": 3,
+     "slot": 2,
+     "stem_reason": "prefer-B",
+     "opts_reason": "majority",
+     "A": "مدلی سه‌بعدی از یک ساختمان نامنظم در پلان ساخته شده و قرار ا"
+    },
+    {
+     "page": 4,
+     "slot": 0,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "تیرهای یک ساختمان با مصالح FRP مقاوم‌سازی شده‌اند. کدام آسبب"
+    },
+    {
+     "page": 4,
+     "slot": 1,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "مدلی سه‌بعدی از یک ساختمان بتن‌ی نشان داده در تصویر ساخته شد"
+    },
+    {
+     "page": 4,
+     "slot": 2,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "تحلیل استاتیکی خطی ساختمانی دارای اتصالات خورجینی سقفی با نب"
+    },
+    {
+     "page": 5,
+     "slot": 0,
+     "stem_reason": "prefer-B",
+     "opts_reason": "majority",
+     "A": "یک سیستم قاب خمشی متشکل از تیرهای فولادی لانه‌زنبوری است. در"
+    },
+    {
+     "page": 5,
+     "slot": 1,
+     "stem_reason": "prefer-B",
+     "opts_reason": "majority",
+     "A": "رفتار لرزه‌ای یک ساختمان یک باب با استفاده از تحلیل استاتیکی"
+    },
+    {
+     "page": 5,
+     "slot": 2,
+     "stem_reason": "majority",
+     "opts_reason": "prefer-B",
+     "A": "کدام یک از گزینه‌های زیر صحیح است؟"
+    },
+    {
+     "page": 6,
+     "slot": 0,
+     "stem_reason": "prefer-B",
+     "opts_reason": "majority",
+     "A": "در یک ساختمان بنایی غیرمسلح کلافدار برای تحلیل خطی کرده پابی"
+    },
+    {
+     "page": 6,
+     "slot": 1,
+     "stem_reason": "prefer-B",
+     "opts_reason": "majority",
+     "A": "یک ساختمان ۱۰ طبقه با سیستم قاب خمشی بتنی آرمه به‌وسیله دو ت"
+    },
+    {
+     "page": 7,
+     "slot": 0,
+     "stem_reason": "prefer-B",
+     "opts_reason": "majority",
+     "A": "یک قاب خمشی فولادی قوار است با استفاده از مهاربندهای کم‌نفس "
+    },
+    {
+     "page": 7,
+     "slot": 1,
+     "stem_reason": "prefer-B",
+     "opts_reason": "prefer-B",
+     "A": "برای تحلیل دینامیکی غیرخطی (تحلیل تاریخچه زمانی غیرخطی) یک س"
+    },
+    {
+     "page": 8,
+     "slot": 0,
+     "stem_reason": "majority",
+     "opts_reason": "prefer-B",
+     "A": "کدام گزینه در تحلیل استاتیکی غیرخطی و تحلیل دینامیکی غیرخطی "
+    },
+    {
+     "page": 8,
+     "slot": 1,
+     "stem_reason": "prefer-B",
+     "opts_reason": "majority",
+     "A": "در ساختمانی 4 طبقه، تغییر مکان جانبی نسبی طبقه اول (همکف) بر"
+    },
+    {
+     "page": 8,
+     "slot": 2,
+     "stem_reason": "prefer-B",
+     "opts_reason": "majority",
+     "A": "یک قاب خمشی بتن‌آرمه با پلان نشان داده شده مخصوص است. تحلیل "
+    },
+    {
+     "page": 9,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام گزینه در خصوص میراگرها (ادوات استهلاک انرژی) صحیح نیست؟"
+    },
+    {
+     "page": 9,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۲۰- منحنی ظرفیت قاب خمشی بتن‌آرمه موجود در شهر تهران بر روی "
+    },
+    {
+     "page": 10,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک قاب خمشی فولادی، جزئیات اتصالات صلب تیر به ستون منطبق "
+    },
+    {
+     "page": 10,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام گزینه در خصوص قاب نشان داده شده صحیح است؟ (میراگر اصطکا"
+    },
+    {
+     "page": 11,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "قاب خمشی فولادی نشان داده شده با استفاده از تحلیل استاتیکی غ"
+    },
+    {
+     "page": 11,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "ارتفاع جان‌پناه بناyi غیرمسلح در ساختمانی برابر 90 cm و ضخام"
+    },
+    {
+     "page": 11,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "تعداد فن‌کوئل‌ها در ساختمانی که در منطقه لرزه‌خیزی زیاد قرار"
+    },
+    {
+     "page": 12,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "شکل زیر جزئیات اتصال تیر به ستون را در یک قاب خمشی فولادی نش"
+    },
+    {
+     "page": 12,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "بر اساس نشریه ۳۶۰، توصیه شده است سطح عملکرد کدام ساختمان ذیل"
+    },
+    {
+     "page": 12,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در خصوص یک عضو غیر سازه‌ای که حساس به شنـاب بوده و عملکـرد م"
+    },
+    {
+     "page": 13,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "نحوه اتصال دیوار حیاط یک ساختمان با ستون طبقه همکف مطابق شکل"
+    },
+    {
+     "page": 14,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "تلاش برشی در دو امتداد ستونی بتنی مطابق جدول ارائه شده بدست "
+    }
+   ],
+   "fallbackPages": []
+  },
+  "1404-dey-civil-design": {
+   "examId": "1404-dey-civil-design",
+   "diffCount": 60,
+   "diffs": [
+    {
+     "page": 2,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای یک دیوار بنایی مسلح با نسبت h/r = 70 مقدار مقاومت محوری"
+    },
+    {
+     "page": 2,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک ساختمان بنایی محصور شده با کلاف در نعلبازی، با یک زیرزمین"
+    },
+    {
+     "page": 2,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک ستون با مصالح بنایی غیرمسلح با مقطع مطابق شکل زیر در بالا"
+    },
+    {
+     "page": 2,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک ساختمان بنایی مسلح تیری به عرض 200 میلی‌متر و عمق 250 "
+    },
+    {
+     "page": 2,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک ساختمان بنایی مسلح فاقد کلاف چهار طرفه با پلان منظنم واقع"
+    },
+    {
+     "page": 3,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک ساختمان 2 طبقه مسکونی متعارف به ارتفاع کل 7 متر از ترا"
+    },
+    {
+     "page": 3,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک ساختمان مسکونی از نوع سیستم قاب ساختمانی با مهاربندهای هم"
+    },
+    {
+     "page": 3,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک ساختمان مسکونی 10 طبقه از روی تراز پایه (سطح زمین)، از نو"
+    },
+    {
+     "page": 4,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "وزن مردهٔ بام با پوشش سبک قاب شیتیدار فولادی نشان داده شده، "
+    },
+    {
+     "page": 4,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک ساختمان یک طبقه با توزیع جرم غیریکنواخت و با ارتفاع ستون‌"
+    },
+    {
+     "page": 5,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۱- مخزن آب بتنی‌آرمه رو‌یاری با مقطع نشان داده شده و با طول"
+    },
+    {
+     "page": 5,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۲- در یک سازهٔ 7 طبقه که جرم مؤثر لرزه‌ای و ارتفاع تمام طبق"
+    },
+    {
+     "page": 5,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۳- یک تیر دو سر ساده به طول دهانهٔ 5 متر مربوط به کف مخزن ک"
+    },
+    {
+     "page": 6,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۴-در یک استادیوم ورزشی واقع در شهر رشت برای سقف جایگاه تماش"
+    },
+    {
+     "page": 6,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۵-در بام یک ساختمان مسکونی به ارتفاع 46 متر از روی زمین واق"
+    },
+    {
+     "page": 6,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۶-بام تخت یک ساختمان مسکونی واقع در ناحیهٔ پُرتراکم در شهر "
+    },
+    {
+     "page": 6,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۷-جان‌پناه یک بازشو در طبقهٔ همکف یک مجتمع تجاری پر ازدحام "
+    },
+    {
+     "page": 7,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۸- یک دیوار حائل محوطه با مشخصات نشان داده شده در شکل زیر ن"
+    },
+    {
+     "page": 7,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۹- یک ساختمان مسکونی با پلان مربع به ابعاد 15×15 متر و بام "
+    },
+    {
+     "page": 7,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۲۰- یک مخزن استوانه‌ای تجهیزات مکانیکی حاوی مواد مسموم‌کننده"
+    },
+    {
+     "page": 7,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۲۱- یک شمع بتنی درجاریز، به قطر 700 mm و به عمق 6 m در خاک م"
+    },
+    {
+     "page": 8,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در طراحی دیوار حائل نشان داده شده برای شرایط بارگذاری لرزه‌ا"
+    },
+    {
+     "page": 8,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک شالودهٔ منفرد پیش‌ساخته جهت نگهداری یک پایه با نیروی P (ا"
+    },
+    {
+     "page": 8,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در کدام‌یک از گزینه‌های زیر، تحلیل گروه شمع با فرض خاک به صو"
+    },
+    {
+     "page": 9,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک شالودهٔ سطحی مستطیلی به ابعاد 2×2 متر به‌صورت بتنی درجا س"
+    },
+    {
+     "page": 9,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک دیواراگم بتنی براساس بارگذاری ضریب‌دار مقدار f12 (نیرو"
+    },
+    {
+     "page": 9,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در اتصال تیر به ستون نشان داده شده از یک قاب خمشی بتن آرژه م"
+    },
+    {
+     "page": 10,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک ترکیب بارگذاری شامل بارهای لرزه‌ای، قدرمطلق لنگرهای خم"
+    },
+    {
+     "page": 10,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک قاب خمشی بتن‌ی با شکل‌پذیری زیاد، طراحی یک ستون با ابع"
+    },
+    {
+     "page": 11,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "دو حالت در نظر بگیرید. در حالت اول یک ستون فولادی با مقطع جع"
+    },
+    {
+     "page": 11,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در کف‌ستون شکل زیر فرض نمائید میل‌مهارها برای نیروی زلزله تش"
+    },
+    {
+     "page": 11,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در تیر T منفرد شکل زیر اگر از اثر آرام‌تورهای ناحیهٔ فشاری د"
+    },
+    {
+     "page": 12,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای اتصال یک عضو فولادی به یک عضو بتنی، از مهارهای گروهی تع"
+    },
+    {
+     "page": 12,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک تیر بتنی دارای مقطع شکل زیر است. مقاومت خمشی اسمی این تیر"
+    },
+    {
+     "page": 12,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "درصورتی که مقاومت طراحی برش داخل صفحهٔ بتن یک دیافراگم برابر"
+    },
+    {
+     "page": 13,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک ستون میانی پنتی از قاب خمشی با شکل‌پذیری زیاد مطابق شکل ا"
+    },
+    {
+     "page": 13,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک سازه بتنی سه طبقه با قاب خمشی ویژه دارای سه دهانه ابعا"
+    },
+    {
+     "page": 13,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "ستونی با مقطع شکل ارائه شده تحت نیروهای برشی طراحی غیرلرزه‌ا"
+    },
+    {
+     "page": 13,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک شالودهٔ سطحی منفرد مستطیلی به ابعاد 2×4 متر مفروض است. در"
+    },
+    {
+     "page": 14,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۴۰- یک تیر بتنى با مقطع شکل زیر تحت برش ضریب‌دار طراحی ناشى "
+    }
+   ],
+   "fallbackPages": []
+  },
+  "1404-dey-civil-supervision": {
+   "examId": "1404-dey-civil-supervision",
+   "diffCount": 60,
+   "diffs": [
+    {
+     "page": 2,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "جهت ایجاد یک پیوند ممتد در دیوار بنایی نشان داده شده در شکل،"
+    },
+    {
+     "page": 2,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک ساختمان اجرا شده دو طبقه، بدون زیرزمین با دیوار آجری ب"
+    },
+    {
+     "page": 2,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در ساختمان‌های با مصالح بنایی کدام عبارت صحیح است؟"
+    },
+    {
+     "page": 2,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در هر راستا حداقل دیوار نسبی سازه‌ای در طبقهٔ اول یک ساختمان"
+    },
+    {
+     "page": 2,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک ساختمان با مصالح بنایی مسلح، کدام عبارت صحیح است؟"
+    },
+    {
+     "page": 3,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک ساختمان با مصالح بنایی مسلح، از یک بازشو با طول 4 متر "
+    },
+    {
+     "page": 3,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "درخصوص استفاده از ملات‌ها کدام عبارت صحیح است؟"
+    },
+    {
+     "page": 3,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در کدامیک از گزینه‌های زیر، میزان جذب آب درازمدت عایق حرارتی"
+    },
+    {
+     "page": 3,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "از بین نانوسرهای مورد اشاره در گزینه‌های زیر، کدام یک بیشتر "
+    },
+    {
+     "page": 3,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از موارد زیر در مورد نانو مواد صحیح نیست؟"
+    },
+    {
+     "page": 4,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در هر یک از بسته‌های میلگرد، حداقل چند پلاک فلزی باید نصب با"
+    },
+    {
+     "page": 4,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در کدام‌یک از موارد زیر، بار زنده تحت هیچ شرایطی قابل کاهش ن"
+    },
+    {
+     "page": 4,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "وزن سقف شیب‌دار نشان داده شده، در هر مترمربع تصویر افقی سطح "
+    },
+    {
+     "page": 4,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک مغازهً لاستیک خودرو، نیم‌طبقه‌ای به‌عنوان انبار ساخته "
+    },
+    {
+     "page": 5,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در رابطه با طرح لرزه‌ای و اجزای جان‌پناه‌ها، کدامیک از گزینه"
+    },
+    {
+     "page": 5,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در اجرای نماهای چسبانده شده در ساختمان کدام عبارت صحیح است؟"
+    },
+    {
+     "page": 5,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در چه حالتی برای پای‌داری لرزه‌ای دیوارهای یک ساختمان نیازی "
+    },
+    {
+     "page": 5,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "شالودة منفرد دو ستون مجاور هم، روی خاک ماسه‌ای دارای نشست‌ها"
+    },
+    {
+     "page": 5,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در خصوص آزمایش‌های روی شمع کدام عبارت صحیح است؟"
+    },
+    {
+     "page": 6,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در رابطه با آزمایش باربری یا خرزش مهارها، کدامیک از گزینه‌ها"
+    },
+    {
+     "page": 6,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای احداث یک ساختمان نیاز به گودبرداری به عمق 27 متر است. د"
+    },
+    {
+     "page": 6,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای احداث یک ساختمان با اهمیت بسیار زیاد (مطابق با استاندار"
+    },
+    {
+     "page": 7,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام گزینه درخصوص اجرای عملیات بتنی صحیح نیست؟"
+    },
+    {
+     "page": 7,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "درخصوص خاموت‌گذاری کدام عبارت صحیح است؟"
+    },
+    {
+     "page": 7,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "حداقل ردة بتن برای اینکه در طرح مخلوط بتن، الزام به مستندساز"
+    },
+    {
+     "page": 7,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "از دیدگاه دوام بتن، درصورتی که شرایط محیطی از ردة XCS4 بوده "
+    },
+    {
+     "page": 7,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک سد دوطرفه تخت بدون تییه، آزماتور برشی مورد نیاز است. ا"
+    },
+    {
+     "page": 8,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای ارزیابی آرمااتورهای ردهٔ S400 خریداری شده جهت استفاده د"
+    },
+    {
+     "page": 8,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام یک از موارد زیر جزء مشخصات الزامی مورد توجه برای ری‌زدا"
+    },
+    {
+     "page": 8,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای پوشش بام یک ساختمان یک طبقه، از تیرهای دو سر سادهٔ بتن‌"
+    },
+    {
+     "page": 8,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک کارگاه ساختمانی به دلیل عدم باردگیری صحیح، آرمااتورهای"
+    },
+    {
+     "page": 9,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک تیر بتنی، درصورتی‌که قطر آراماتورهای سرمایه‌ی ۲۰ میلی‌"
+    },
+    {
+     "page": 9,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در کنترل کیفیت سازه‌های فولادی با بازرسی قبل از جوشکاری، در "
+    },
+    {
+     "page": 9,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "درخصوص اتصال گیردار پیچی به کمک ورق‌های روسی و زیرسرِی پیش‌ت"
+    },
+    {
+     "page": 9,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در نصب و کنترل سازه‌های فولادی منظور از واشر کشش چیست؟"
+    },
+    {
+     "page": 9,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک خرپا، اعضای اصلی با طول‌های ۶، ۹، ۱۲ و ۱۵ متر، ساخته ش"
+    },
+    {
+     "page": 10,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای رنگ‌آمیزی قطعات فولادی، در رابطه با آماده‌سازی سطح با د"
+    },
+    {
+     "page": 10,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "نظر یک ساختمان فولادی هنگام نصب ستون‌های مرحلهٔ اول یک ساختم"
+    },
+    {
+     "page": 10,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک اتصال پیچی از نوع لغزش بحرانی، نیروی پیش تنیدگی پیچ‌ها"
+    },
+    {
+     "page": 10,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در نقشه‌های سازهٔ یک ساختمان، وضعیت سطحی اتصالات پیچی لغزش ب"
+    }
+   ],
+   "fallbackPages": []
+  },
+  "1404-dey-elec-execution": {
+   "examId": "1404-dey-elec-execution",
+   "diffCount": 60,
+   "diffs": [
+    {
+     "page": 2,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "با توجه به راهنمای میحت سیزدهم مقررات ملّی ساختمان، در یک سی"
+    },
+    {
+     "page": 2,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام یک از شکل های زیر مناسب ترین پاسخ در تغذیه برق یک دستگا"
+    },
+    {
+     "page": 2,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام یک از گزینه های زیر صحیح است؟"
+    },
+    {
+     "page": 3,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۴- کدامیک از گزینه‌های زیر در محاسبه ابعاد دریچه‌های هوا ورد"
+    },
+    {
+     "page": 3,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۵- سیستم کنترل کولرهای آبی یک ساختمان از نوع موتور تکسرعته ب"
+    },
+    {
+     "page": 3,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۶- جریان عبوری با شدت 40 میلی‌آمپر بین دست راست و پای راست م"
+    },
+    {
+     "page": 3,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۷- کدامیک از گزینه‌های زیر در محاسبه قطر داخلی لوله‌های برق "
+    },
+    {
+     "page": 3,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۸- سیم باکسل جریان (در بعضی آئین‌نامه‌ها) در کدام ساختمان‌ها"
+    },
+    {
+     "page": 3,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۹- گاوزنر با چه وسیله‌ای به سیستم ترمز ایمنی (پاراشوت) کابین"
+    },
+    {
+     "page": 4,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۰- چنانچه از فولاد ضدزنگ به شکل تسمه و به عرض 50 میلی‌متر ب"
+    },
+    {
+     "page": 4,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۱- چنانچه در لوله‌کشی برق، طول لوله و تعداد خم‌های موجود در"
+    },
+    {
+     "page": 4,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۲- کدام یک از گزینه‌های زیر از انواع اینورتر سمانه‌های تجدی"
+    },
+    {
+     "page": 4,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۳- حداقل ضریب پرشدگی (Fill Factor) پنل‌های کریستالین (سمانه"
+    },
+    {
+     "page": 4,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۴- حداکثر دمای مجاز عایق کابل‌های CU/PVC/PVC در صورت بروز ا"
+    },
+    {
+     "page": 4,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۵- کدام یک از گزینه‌های زیر در خصوص نورپردازی تابلوهای واقع"
+    },
+    {
+     "page": 5,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از گزینه‌های زیر درخصوص شرایط کارکرد نرمال موتور نیرو"
+    },
+    {
+     "page": 5,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از گزینه‌های زیر در مجموعه‌هایی که با یک پروانه ساختم"
+    },
+    {
+     "page": 5,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در سیستم IT با هادی خنثی توزیع شده، تجیهزاتی که بین فاز و خن"
+    },
+    {
+     "page": 5,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از گزینه‌های زیر صحیح نمی‌باشد؟"
+    },
+    {
+     "page": 5,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "چرا استفاده از تاسیسات زیرزمینی (فاضلاب) به‌عنوان الکترود زم"
+    },
+    {
+     "page": 6,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "محل استقرار سه ساختمان A, B و C در محوطه یک کارخانه صنعتی مط"
+    },
+    {
+     "page": 6,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "فرمان‌ها و کنترل‌های مورد نیاز از سیستم اعلام حریق از چه طری"
+    },
+    {
+     "page": 6,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "چنانچه به‌دلیل وجود عوارض طبیعی، جنگل و کوه و دره در مسیر خط"
+    },
+    {
+     "page": 6,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام‌یک از گزینه‌های زیر در خصوص نصب رادیاتور به‌صورت مجزا ا"
+    },
+    {
+     "page": 6,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "دو دستگاه دیزل‌ژنراتور با مشخصات کاملاً یکسان مفروض است. دیز"
+    },
+    {
+     "page": 7,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از گزینه‌های زیر درخصوص پمپ سوخت دیزل، مولدهای نیروی "
+    },
+    {
+     "page": 7,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از گزینه‌های زیر درخصوص اجرای لوله‌کشی برق در کف پارک"
+    },
+    {
+     "page": 7,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "نصب بلندگو در سیستم صوتی و اعلام خطر جهت پخش پیام صوتی زنده "
+    },
+    {
+     "page": 7,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "دو روش اجرای آرایش کامل‌های چند رشته‌ای مطابق شکل‌های زیر مف"
+    },
+    {
+     "page": 7,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک سینی کابل چهار رشته کابل تک‌رشته با قطر خارجی mm d برا"
+    },
+    {
+     "page": 8,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "با توجه به شکل زیر چنانچه سنسور مناکسیدکربن به‌صورت دیواری ن"
+    },
+    {
+     "page": 8,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "رنگ عایق یک هادی در قسمتی از یک مدار خاکستری می‌باشد، نوع کا"
+    },
+    {
+     "page": 8,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در تقدیه تجهیزات یا دستگاه‌ها، در اجرای کدام‌یک از شکل‌های ز"
+    },
+    {
+     "page": 8,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "از لوله فلزی آب، به‌عنوان کدام‌یک از گزینه‌های زیر می‌توان ا"
+    },
+    {
+     "page": 9,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "دو تسمه مسی به ابعاد و مشخصات زیر مفروض است.\nتسمه شماره یک- "
+    },
+    {
+     "page": 9,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام یک از گزینه‌های زیر را می‌توان به‌عنوان الکترود زمین اص"
+    },
+    {
+     "page": 9,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در مناطق با خاک مرطوب و نمک در صورت استفاده از الکترود صفحه‌"
+    },
+    {
+     "page": 9,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "مرجع نظارت بر کار مجری کدام یک از اشخاص زیر است؟"
+    },
+    {
+     "page": 9,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "مقاوت ویژه بتنی در حدود چند اهم‌متر می‌باشد؟"
+    },
+    {
+     "page": 10,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در صورت استفاده از شبکه فرمان حسبی (سنسور) زلزله در ساختمان،"
+    }
+   ],
+   "fallbackPages": []
+  },
+  "1404-dey-elec-design": {
+   "examId": "1404-dey-elec-design",
+   "diffCount": 60,
+   "diffs": [
+    {
+     "page": 2,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "مقاومت خوددالتایی ترانسفورماتور چند میلی اهم می‌باشد؟"
+    },
+    {
+     "page": 2,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "حداکثر جریان اتصال کوتاه عیوبی از کلید مینیاتوری 16A در تابل"
+    },
+    {
+     "page": 3,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۳- حداکثر جریان اتصال کوتاه عبوری از کلید مینیاتوری 16A در ت"
+    },
+    {
+     "page": 3,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۴- حداقل جریان اتصال کوتاه عبوری از کلید مینیاتوری 16A در تا"
+    },
+    {
+     "page": 3,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۵- حداقل جریان اتصال کوتاه عبوری از کوتاه کلید مینیاتوری 16A"
+    },
+    {
+     "page": 3,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۶- کدام یک از گزینه‌های زیر درخصوص طرح شماره دو صحیح است؟"
+    },
+    {
+     "page": 3,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۷- اگر میزان هارمونیک سوم جریان یک مدار تکانز بیشتر از 15% ب"
+    },
+    {
+     "page": 3,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۸- در یک سیستم نیروی برق TT با هادی نول توزیع شده، کابل تغذی"
+    },
+    {
+     "page": 4,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "با توجه به شکل زیر درخصوص برقگیر حفاظتی، کدامیک از روابط زیر"
+    },
+    {
+     "page": 4,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "با توجه به داده‌های زیر، وزنه تعادل آسانسور چند کیلوگرم می‌ب"
+    },
+    {
+     "page": 4,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در ساختمانی حجم چاله روشن ترانسفورماتور 1.6 مترمکعب می‌باشد،"
+    },
+    {
+     "page": 4,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "تعداد افراد جابه‌جا شده توسط پلکان برقی یک ساختمان 7200 نفر "
+    },
+    {
+     "page": 4,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "با توجه به شکل زیر سطح مقطع کابل مناسب مسیر a چه می‌باشد؟"
+    },
+    {
+     "page": 5,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "شرایط راهکار ایجاد فشار مثبت در دوربندهای پاکان‌های محافظت ش"
+    },
+    {
+     "page": 5,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "مناسب‌ترین گزینه درخصوص مداریندی دتکتورهای نصب شده در جلوی ب"
+    },
+    {
+     "page": 5,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "ساختمانی 10 طبقه که متراژ بال آن 1000 مترمربع می‌باشد، مفروض"
+    },
+    {
+     "page": 5,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "شدت روشنایی متوسط سطح A1، 500 لوکس می‌باشد. حداقل شدت روشنای"
+    },
+    {
+     "page": 5,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "اینبوتر کدام‌یک از سیستم‌های سامانه‌های تجدیدپذیر باید قابلی"
+    },
+    {
+     "page": 6,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "مقدار مقاومت الکترود صفحه‌ای به شکل مربع و به ابعاد 50×50 سا"
+    },
+    {
+     "page": 6,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در سوال قبل چنانچه از الکترود صفحه‌ای به شکل دایره استفاده ش"
+    },
+    {
+     "page": 6,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "مشخصات سیستم روشنایی فضایی به شرح زیر می‌باشد:\n- تعداد چراغ‌"
+    },
+    {
+     "page": 6,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "چنانچه جریان عبوری از دو دست 200 میلی آمپر و مدت زمان برقرار"
+    },
+    {
+     "page": 6,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "چنانچه جریان عبوری از دست چپ به دو پا 200 میلی آمپر باشد، حد"
+    },
+    {
+     "page": 6,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "جریان عبوری با شدت 50 میلی آمپر بین دست راست و پای راست مغرو"
+    },
+    {
+     "page": 7,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۲۵- شکل زیر دیاگرام تک‌خطی پست برق تغذیه‌کننده یک ساختمان را"
+    },
+    {
+     "page": 7,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۲۶- در شکل زیر روشنایی سطح کار، محیط مجاور سطح کار و محیط زم"
+    },
+    {
+     "page": 7,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۲۷- شکل زیر طبقه ششم یک ساختمان اداری را نشان می‌دهد، حداقل "
+    },
+    {
+     "page": 8,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "- اگر مصرف برق ساختمان A و ساختمان B، 500 kW باشد، کدام یک ا"
+    },
+    {
+     "page": 8,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "- ضریب توان اصلاح شده در هر دو ساختمان چه عددی می‌باشد؟"
+    },
+    {
+     "page": 8,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "- کدام‌یک از گزینه‌های زیر درخصوص کلاس انرژی ساختمان A و ساخ"
+    },
+    {
+     "page": 8,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "- در پروژه‌ای توان اینورتر‌های سامانه تجدیدپذیر 250 کیلووات "
+    },
+    {
+     "page": 9,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "- مسئله: مشخصات تقاضای برق یک مشترک به شرح زیر می‌باشد.\n\nاز "
+    },
+    {
+     "page": 9,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۳۳- ضریب بار این مشترک چه عددی می‌باشد؟"
+    },
+    {
+     "page": 9,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۳۴- در کدام‌یک از شکل‌های زیر خط سوختن لوازم و یا تجهیزات بر"
+    },
+    {
+     "page": 10,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام‌یک از گزینه‌های زیر در خصوص نصب و اجرای شیینه ارت تابلو"
+    },
+    {
+     "page": 10,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "چنانچه ساختمانی که از طریق این پست برق تغذیه می‌گردد ۵۰ متر "
+    },
+    {
+     "page": 10,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "بوسیله کدام‌یک از روش‌های زیر، دوربین‌های پلکان محافظ شده در"
+    },
+    {
+     "page": 11,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "شکل زیر چهار بخش A،B،C و D از یک طبقه از یک بیمارستان می‌باش"
+    },
+    {
+     "page": 11,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "ساختمانی مسکونی با مشخصات زیر مفروض است.\n- 21 واحد مسکونی که"
+    },
+    {
+     "page": 11,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "قدرت قرارداد دو کارخانه صناعتی از یک نوع، هر کدام 1200 کیلوو"
+    }
+   ],
+   "fallbackPages": []
+  },
+  "1404-dey-elec-supervision": {
+   "examId": "1404-dey-elec-supervision",
+   "diffCount": 60,
+   "diffs": [
+    {
+     "page": 2,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "چنانچه درجه حرارت پیش‌بینی شده در سقف یک فقط 80 درجه سانتی‌گ"
+    },
+    {
+     "page": 2,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از گزینه‌های زیر درخصوص ابعاد پله‌های راه‌پله موقت در"
+    },
+    {
+     "page": 2,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از گزینه‌های زیر از بخش‌های شناسنامه فنی و ملکی ساختم"
+    },
+    {
+     "page": 2,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "اضافه جریان وسایل حفاظتی شامل چه بخش‌هایی می‌باشد؟"
+    },
+    {
+     "page": 2,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "حداقل ارتفاع حروف فارسی در علائم ایمنی در شرایطی که تابلو در"
+    },
+    {
+     "page": 2,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از گزینه‌های زیر را نمی‌توان به‌عنوان الکترود افقی اس"
+    },
+    {
+     "page": 2,
+     "slot": 6,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از گزینه‌های زیر درخصوص تابلو برق صحیح است؟"
+    },
+    {
+     "page": 3,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از گزینه‌های زیر در خصوص پروژه‌ای که طول مسیر مشترک ک"
+    },
+    {
+     "page": 3,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "ساختمانی اداری با متراز 2000 مترمربی واقع در شهر زنجان از نظ"
+    },
+    {
+     "page": 3,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از گزینه‌های زیر درخصوص استفاده از خازن و یا بانک خاز"
+    },
+    {
+     "page": 3,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "سیستم کنترل فن‌کویل‌های یک ساختمان از نوع سیستم کنترل سرعت ا"
+    },
+    {
+     "page": 3,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "جریان عبوری با شدت 40 میلی‌آمپر بین دست چپ و پای چپ مفروض اس"
+    },
+    {
+     "page": 3,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از انواع الکترودهای زمین مناسب برای ایجاد سطوح هم‌پتا"
+    },
+    {
+     "page": 4,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام‌یک از گزینه‌های زیر درخصوص الکترود اساسی صحیح است؟"
+    },
+    {
+     "page": 4,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "استفاده از سیستم تلفن آتش‌نشانی برای کدام‌یک از فضاهای زیر ا"
+    },
+    {
+     "page": 4,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "چنانچه از تسمه مسی به عرض ۳۵ میلی‌متر به‌عنوان الکترود زمین "
+    },
+    {
+     "page": 4,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام‌یک از گزینه‌های زیر مناسب‌ترین پاسخ درخصوص ایجاد پدیده "
+    },
+    {
+     "page": 4,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "ریل‌های راهنما (دربعت آسانسورها) برای چه منظوری استفاده می‌ش"
+    },
+    {
+     "page": 4,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام‌یک از گزینه‌های زیر از نوع مصرف‌کننده غیرخطی می‌باشد؟"
+    },
+    {
+     "page": 4,
+     "slot": 6,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "چنانچه حریم زمینی یک خط هوایی ۳ متر باشد، ردیف وتاثیر خط هوا"
+    },
+    {
+     "page": 5,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از گزینه‌های زیر صحیح نمی‌باشد؟"
+    },
+    {
+     "page": 5,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "با توجه به مبحث سوم مقررات ملی ساختمان، کدامیک از گزینه‌های "
+    },
+    {
+     "page": 5,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "چنانچه سیستم نیروی برق شبکه توزیع شهری TNC باشد، نیروی برق ش"
+    },
+    {
+     "page": 5,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از گزینه‌های زیر صحیح نمی‌باشد؟"
+    },
+    {
+     "page": 6,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از گزینه‌های زیر (از بابت جنس الکتروود) را می‌توان به"
+    },
+    {
+     "page": 6,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "حداقل اندمان پنل‌های خورشیدی (کریستالین) در سال بیست و پنجم "
+    },
+    {
+     "page": 6,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "پنل‌های خورشیدی (سامانه‌های تجدیدپذیر) به چند نوع یا گروه تق"
+    },
+    {
+     "page": 6,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام‌یک از ساختمان‌های زیر در برابر اثرات جنگ‌های الکترونیکی"
+    },
+    {
+     "page": 6,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "حداکثر دمای مجاز عایق کابل‌های CU/PVC/PVC در زمان بهره‌بردار"
+    },
+    {
+     "page": 6,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از گزینه‌های زیر در محاسبه افت ولتاژ موثر نمی‌باشد؟"
+    },
+    {
+     "page": 7,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "با توجه به شکل زیر کدامیک از گزینه‌های زیر صحیح است؟"
+    },
+    {
+     "page": 7,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "سیستم توزیع برق پروژه‌ای با توجه به رنگ عایق هادی‌ها مطابق ش"
+    },
+    {
+     "page": 7,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در ساختمان‌های مسکونی برای جلوگیری از خطرات برق‌گرفتگی کودکا"
+    },
+    {
+     "page": 7,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از گزینه‌های زیر درخصوص آسانسورهای یک ساختمان مسکونی "
+    },
+    {
+     "page": 8,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "عوض بازی در کابین یک آسانسور ۹۰ سانتی‌متر می‌باشد. کدام یک ا"
+    },
+    {
+     "page": 8,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام یک از گزینه‌های زیر در خصوص نصب کاشی‌های خودکار سیستم ا"
+    },
+    {
+     "page": 8,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "هدی انتقال زمین به کدام یک از گزینه‌های زیر وصل می‌شود؟"
+    },
+    {
+     "page": 8,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام یک از گزینه‌های زیر در خصوص میکروفن سیستم صوتی صحیح است"
+    },
+    {
+     "page": 8,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در کدام یک از انواع سیستم‌های نیرو، انتقال زمین حفاظتی به ان"
+    },
+    {
+     "page": 8,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام یک از انواع وسایل حفاظتی زیر را نمی‌توان در تمامی قسمت‌"
+    }
+   ],
+   "fallbackPages": []
+  },
+  "1404-dey-traffic": {
+   "examId": "1404-dey-traffic",
+   "diffCount": 60,
+   "diffs": [
+    {
+     "page": 2,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک معبر دوخطه درصورتی که عرض سواره‌رو ۶.۶ متر، شعاع قوس ا"
+    },
+    {
+     "page": 2,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک معبر شهری با شعاع قوس ۲۹۰ متر و سرعت طرح ۶۰ کیلومتر بر"
+    },
+    {
+     "page": 2,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک دوربرگردان تصمیم به استفاده از قوس سه مرکزی نامتقارن گ"
+    },
+    {
+     "page": 2,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک خیابان شهری، نسبت حجم به ظرفیت در تقاطع انتهای کمان کم"
+    },
+    {
+     "page": 2,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در اترسنجی ترافیکی یک ساختمان واقع در هسته شهر، سطح خدمت ترا"
+    },
+    {
+     "page": 3,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "عرض مطلوب حاشیه پیاده‌رو برای خیابان‌های محلی چند متر است؟"
+    },
+    {
+     "page": 3,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در کدامیک از شرایط زیر تعادل کاربر (UE) با بهینگی سیستم (SO)"
+    },
+    {
+     "page": 3,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "حداقل ارتفاع آزاد برای روگذر عابر پیاده برای راه‌آهن چند متر"
+    },
+    {
+     "page": 3,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "سطح خدمت تسهیلات پیاده در یک قطعه از خیابان شهری که میانگین "
+    },
+    {
+     "page": 3,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "هدف اصلی مطالعات ترسنجی ترافیک چیست؟"
+    },
+    {
+     "page": 3,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "براساس رابطه گرینشیلدز (Greenshields) اگر سرعت جریان آزاد 12"
+    },
+    {
+     "page": 3,
+     "slot": 6,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از موارد اشاره شده از مراحل تحلیل تقاضای سفر در فرآین"
+    },
+    {
+     "page": 4,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک رویکرد تقاطع جریان اشباع 1900 veh/hr برای هر خط عبور ا"
+    },
+    {
+     "page": 4,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک رویکرد تقاطع چراغدار با حجم ترافیک 1200 veh/hr و نرخ جریا"
+    },
+    {
+     "page": 4,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "سرعت 5 وسیله نقلیه در یک نقطه از بزرگراه به شرح زیر اندازه‌گ"
+    },
+    {
+     "page": 4,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "طراحی خط گردش به راست در یک تقاطع، با توجه به فضای موجود قرا"
+    },
+    {
+     "page": 4,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از موارد زیر از راهبردهای مدیریت عرضه حمل و نقل (TSM)"
+    },
+    {
+     "page": 5,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک خط متر، سر فاصله زمانی (Headway) قطارها 12 دقیقه و هر "
+    },
+    {
+     "page": 5,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام مورد در خصوص الگوی شبکه معابر شهری نادرست است؟"
+    },
+    {
+     "page": 5,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک معبر شهری یک‌طرفه با نقش اجتماعی و هدف عمده جابه‌جایی انس"
+    },
+    {
+     "page": 5,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک مجتمع مسکونی به مساحت 1245 مترمربع با 220 واحدی و یک ر"
+    },
+    {
+     "page": 5,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک بزرگراه با سه خط عبور در هر طرف و سرعت مجاز 80 کیلومتر"
+    },
+    {
+     "page": 5,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "حداقل شعاع قوس افقی در تندراهی با سرعت 90 کیلومتر بر ساعت و "
+    },
+    {
+     "page": 6,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "مصالح مورد استفاده در خروجی اضطراری مسیری با شیب سربالایی 2 "
+    },
+    {
+     "page": 6,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک خیابان دو خطه برای کاهش اثر حرکت وسایل نقلیه سنگین در "
+    },
+    {
+     "page": 6,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک خیابان جمع و پخش کننده به عرض 6.5 متر، حجم طرح عبوری 1"
+    },
+    {
+     "page": 6,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در تقاطع دو خیابان (هر دو با یک خط رفت و یک خط برگشت) و دارا"
+    },
+    {
+     "page": 6,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "از انبار کارخانه با 8 ساعت کار روزانه، هر هفته 3 روز 15 تریل"
+    },
+    {
+     "page": 6,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در مورد نسب علائم خروج اضطراری، کدام مورد به‌عنوان خروجی واض"
+    },
+    {
+     "page": 7,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای انباری به مساحت ۴۰۰ مترمربع و تعداد کارگران ۸ نفر، ظرفی"
+    },
+    {
+     "page": 7,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "حداقل عرض راه شیددار کارگاه ساختمانی، صرفاً برای تردد عوامل "
+    },
+    {
+     "page": 7,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در ساختمانی ۵ طبقه ارتفاع در طبقات تا زیر سقف 2.80 متر است. "
+    },
+    {
+     "page": 7,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام عبارت زیر در مورد شیشه حمل و نقل همگانی صحیح است؟"
+    },
+    {
+     "page": 7,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "رابط خروجی یک آزادراه با توجه به حجم ترافیک برآورد شده، لازم"
+    },
+    {
+     "page": 7,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "امتداد خط مماس به سطح مقطع محل قراردگیری سه ردیف آخر بشکه‌ها"
+    },
+    {
+     "page": 8,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک قوس سهمی روگذر، ارتفاع بالاترین نقطه قوس لازم است براب"
+    },
+    {
+     "page": 8,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "جدانه‌های بغلی (مینی نیوجرسی) در کدام یک از گروه‌های تجیهیزا"
+    },
+    {
+     "page": 8,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "شیب شیروانی خاکریز بخشی از یک تندراه شهری 1:2.5 و ارتفاع آن "
+    },
+    {
+     "page": 8,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در مسیر یک راه دوخطه، طولی به 5 کیلومتر وجود دارد که حجم ترا"
+    },
+    {
+     "page": 8,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "اصلاحات انجام شده در یک تقاطع شهری 150 میلیون تومان هزینه دا"
+    }
+   ],
+   "fallbackPages": []
+  },
+  "1404-dey-urban": {
+   "examId": "1404-dey-urban",
+   "diffCount": 60,
+   "diffs": [
+    {
+     "page": 2,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱- در شهری که سرانه‌های کاربری اراضی آن مطلوب و ۲۵۰۰۰ نفر جم"
+    },
+    {
+     "page": 2,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۲- یکی از نظریه‌پردازان در راستای اصلاح شیوه برنامه‌ریزی و ب"
+    },
+    {
+     "page": 2,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۳- شوراعیالی شهرداری و معماری ایران در اصلاح بند ۹ مصوبه ۱۳۹"
+    },
+    {
+     "page": 2,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۴- براساس مببحث بیت و‌سوم مقررات ملی ساختمان، نسبت فضاهای تو"
+    },
+    {
+     "page": 3,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام‌یک از گزینه‌ها در ارتباط با منحنی‌های تراز صحیح نمی‌باش"
+    },
+    {
+     "page": 3,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در تصویر سه عکس از طبیعت و سه نمایش از انواع منحنی‌های تراز "
+    },
+    {
+     "page": 3,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "اعطای تراکم تشویقی در بافت‌های فرسوده که در مصوبه ۲۱/۳/۱۳۸۶ "
+    },
+    {
+     "page": 4,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در دو تصویر زیر شعاع گردی لبهٔ کف پله براساس ضوابط و مقررات "
+    },
+    {
+     "page": 4,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "با اتخاذ کدامیک از رویکردهای زیر، استفاده از خودروی شخصی کنت"
+    },
+    {
+     "page": 4,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در مصوبه ۱۳۷۸/۸/۱۰ شورای‌عالی شهرسازی و معماری ایران آمده: م"
+    },
+    {
+     "page": 5,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در ضوابط و مقررات شهرسازی و معماری برای افراد دارای معلولیت،"
+    },
+    {
+     "page": 5,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "آیا سندی ملی مبنی بر حفاظت و حراست از گورستان‌های تاریخی در "
+    },
+    {
+     "page": 5,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "مدیریت شهری تصمیم به احداث خیابان درون شهری در یکی از محلات "
+    },
+    {
+     "page": 6,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "ضرورت ابلاغ سیاست‌های شورایعالی شهرسازی و معماری ایران برای "
+    },
+    {
+     "page": 6,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در فرآیند تهیه طرح‌های توسعه و عمران، حوزه نفوذ و تفضیلی شهر"
+    },
+    {
+     "page": 6,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "براساس آیین‌نامه طراحی معابر شهری، سطح عملکردی مورد نیاز برا"
+    },
+    {
+     "page": 7,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در مبحث بیست و سوم مقررات ملی ساختمان، بر اساس ضوابط دسترسی "
+    },
+    {
+     "page": 7,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "احداث پاگرد در موارد زیر به‌ازای چه تعداد پله الزامی است؟ ال"
+    },
+    {
+     "page": 7,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در مقایسه انعطاف‌پذیری و مجموع هزینه‌های احداث و تامین ناویگ"
+    },
+    {
+     "page": 7,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "الف: شورایعالی شهرسازی و معماری ایران در ۱۳۶۹/۱۰/۲۴ و ب: شور"
+    },
+    {
+     "page": 8,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "براساس آیین‌نامه طراح معابر شهری، الزامات پدافند غیرعامل در "
+    },
+    {
+     "page": 8,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "این فرمول برای تعیین چه عنصری از ساختمان و در کدام ضابطه شور"
+    },
+    {
+     "page": 8,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در مباحث بیست و سوم مقررات ملی ساختمان (الزامات ترافیکی ساخت"
+    },
+    {
+     "page": 8,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در پیوست مبحث چهارم مقررات ملی ساختمان (ضوابط حفاظتی - انتظا"
+    },
+    {
+     "page": 9,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در قانون اصلاح ماده ۵ قانون تأسیس شورایعالی شهرسازی و معماری"
+    },
+    {
+     "page": 9,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "مرکز هشدار الکترونیک (مها) چیت و تحت نظارت و کنترل چه نهادی "
+    },
+    {
+     "page": 9,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "به موجب قانون الحاق یک بند و ۳ تبصره به‌عنوان بند ۳ به ماده "
+    },
+    {
+     "page": 9,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "طبق مبحث چهارم مقررات ملی ساختمان، فضای اشغالی که توسط ۲۰ نف"
+    },
+    {
+     "page": 10,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "تصویر زیر مربوط است به یک خیابان شهری که خط پارک حاشیه‌ای یا"
+    },
+    {
+     "page": 10,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در میخت چهارم مقررات ملی ساختمان، برای ساختمان‌های غیرمسکونی"
+    },
+    {
+     "page": 10,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در مصوبه مورخ ۱۳۷۸/۱۰/۲۴ هیات وزیران با موضوع آیین‌نامه تهیه"
+    },
+    {
+     "page": 11,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در مبحث چهارم مقررات ملی ساختمان، حداقل مساحت فضاهای اقامتی "
+    },
+    {
+     "page": 11,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در مصوبه مورخ ۱۴۰۰/۵/۴ شورایعالی شهرسازی و معماری ایران، در "
+    },
+    {
+     "page": 11,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در مبحث چهارم مقررات ملی ساختمان در ساختمان‌های گروه چهار به"
+    },
+    {
+     "page": 12,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در آئین‌نامه چگونگی اجرا و نظارت بر اجرای طرح‌های توسعه و عم"
+    },
+    {
+     "page": 12,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "طبق تعریف مبحث دواردهم مقررات ملی ساختمان (ایمنی، بهداشت کار"
+    },
+    {
+     "page": 12,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام عبارت از منظر مبحث دواردهم مقررات ملی ساختمان (ایمنی، ب"
+    },
+    {
+     "page": 12,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "براساس چارچوب، راهنما و شرح خدمات تهیه طرح‌های جامع شهری با "
+    },
+    {
+     "page": 13,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "اصطلاح متداول \"Demand-Responsive Transit\" به چه معناست؟"
+    },
+    {
+     "page": 13,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در مباحث بیستیم مقرات ملی ساختمان، در علائم ایمنی با حرکات د"
+    }
+   ],
+   "fallbackPages": []
+  },
+  "1404-dey-civil-excavation": {
+   "examId": "1404-dey-civil-excavation",
+   "diffCount": 30,
+   "diffs": [
+    {
+     "page": 2,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای پای‌دارسازی گودی به عمق 7 متر از خریپا با فوال افقی 3 م"
+    },
+    {
+     "page": 2,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "به منظور پای‌دارسازی یک گود از شمع‌های ناپیوسته استفاده شده "
+    },
+    {
+     "page": 2,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در حین اعمال فشار همه‌جانبه بر روی یک نمونه رس اشباع تحکیم ع"
+    },
+    {
+     "page": 2,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "درخصوص پارامتر نسبت پواسون در خاک‌های ریزدانه و درشت‌دانه اش"
+    },
+    {
+     "page": 2,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "- رفتار تنش برشی - جابه‌جایی افقی یک نمونه ماسه بسیار متراکم"
+    },
+    {
+     "page": 3,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "درخصوص میزان فشار جانبی خاک در یک تراز مشخص در سازه نگهبان خ"
+    },
+    {
+     "page": 3,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "چه ابزار یا روشی برای نمونه‌گیری از خاک ماسه‌ای (SP) مناسب‌ت"
+    },
+    {
+     "page": 3,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "به منظور شناسایی زمین در مجاورت رودخانه که قرار است ساختمان‌"
+    },
+    {
+     "page": 3,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام‌یک از گزینه‌های زیر درخصوص شکل توزیع فشار جانبی خاک (حا"
+    },
+    {
+     "page": 4,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "درخصوص ارزیابی استعداد روانگری خاک‌های چسبنده رسی اشباع ارائ"
+    },
+    {
+     "page": 4,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در ساختمانی با پی نواری به منظور محاسبه ظرفیت باربری مجاز خا"
+    },
+    {
+     "page": 4,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در استفاده از آزمایش بارگذاری استاتیکی برای تعیین ظرفیت بارب"
+    },
+    {
+     "page": 4,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "عمق مورد بررسی برای شمع‌های انکابی منفرد و گروه شمع در خاک‌ه"
+    },
+    {
+     "page": 5,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۴-از پایبندارسازی گودی به عمق 10 متر و عرض 15 متر که به روش"
+    },
+    {
+     "page": 5,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۵- در ساحل رودخانه‌ای با آب زیرزمینی بالا و خاک ضعیف برای س"
+    },
+    {
+     "page": 5,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۶-برای کنترل نشست‌های نامتقارن زیاد و نیاز به کنترل آنها تو"
+    },
+    {
+     "page": 5,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۷- درخصوص فشار جانی وارد بر مسلح‌کننده‌های دیوار خاک مسلح ت"
+    },
+    {
+     "page": 5,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۸- درخصوص کاربرد درز انبساط در دیوار حائل کدام گزینه صحیح ن"
+    },
+    {
+     "page": 6,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای آب‌بندی کف ساخت‌مانی قبل از اجرای بی نیاز به سیستم آب‌ب"
+    },
+    {
+     "page": 6,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "دیوار حائل وزنی شکل زیر تحت اثر زلزله‌ای با ضریب افقی 0.2 قر"
+    },
+    {
+     "page": 6,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "قرار است گود شکل زیر با مدل سخت‌شونده (Hardening Soil Model)"
+    },
+    {
+     "page": 7,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در شکل زیر نمودار تغییرات فشار -حجم (P-V) حاصل از آزمایش فشا"
+    },
+    {
+     "page": 7,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "مطالبات بین‌اگر وجود پتانسیل روانگرایی در یک ساختمان در عمق "
+    },
+    {
+     "page": 7,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "اگر خطر گود شکل زیر زیاد باشد، با فرض یکسان بودن شرایط خاک د"
+    },
+    {
+     "page": 7,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک پی نواری به عرض 2 متر بر روی سطح زمین قرار دارد. در اطراف"
+    },
+    {
+     "page": 8,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک ساختمان 8 طبقه به ابعاد 10×25 متر با عمق گودبرداری 3 م"
+    },
+    {
+     "page": 8,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام روش برای شناسایی عددی یک په دیرمای تحت بارگذاری قابل یک"
+    },
+    {
+     "page": 8,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در طراحی مهر دائمی یک سازه نگهبان که با بار 300 کیلو نیوتن ط"
+    },
+    {
+     "page": 8,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک پی سطحی نواری به عرض 2 متر با عمق دفن‌شدگی 1 متر بر روی ی"
+    },
+    {
+     "page": 8,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "مزیت اصلی استفاده از ژئوفوم (EPS) در پشت کوله پل‌ها به دلیل "
+    }
+   ],
+   "fallbackPages": []
+  },
+  "1404-dey-arch-execution": {
+   "examId": "1404-dey-arch-execution",
+   "diffCount": 60,
+   "diffs": [
+    {
+     "page": 2,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱- به ترتیب: از بین سازه‌های بتنى و فولادى کدامیک در مقابل ح"
+    },
+    {
+     "page": 2,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۲- در شکل زیر دستگاه‌های A و B به ترتیب چه نام دارند؟"
+    },
+    {
+     "page": 3,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۳- کدامیک از موارد زیر از فولاد «جوشکاری» نسبت به «پیچ و پرج"
+    },
+    {
+     "page": 3,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۴- هر سه ابزار تیفور، تخماق و میله اهرم در کدامیک از فعالیت‌"
+    },
+    {
+     "page": 3,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۵- در جوشکاری به‌ترتیب، کدامیک از موارد زیر قابلیت تنظیم ترک"
+    },
+    {
+     "page": 3,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۶- طبق الزامات طراحی لرزه‌ای، به‌ترتیب: آیا جوش شیاری با نفو"
+    },
+    {
+     "page": 3,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۷- در قاب‌های مهاربندی شده فولادی واگرا، به بخشی از تیر که د"
+    },
+    {
+     "page": 3,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۸- در روش طراحی ساده سازه، در یک ساختمان قاب خمشی بتی کوتاه‌"
+    },
+    {
+     "page": 4,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "آیا دال کف‌ها در ساختمان‌های بتنی می‌تواند نیروهای وار بر می"
+    },
+    {
+     "page": 4,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام‌یک از موارد زیر در‌خصوص اجرای دیوار محوطه صحیح است؟"
+    },
+    {
+     "page": 4,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام‌یک از موارد زیر جهت استفاده در بستر پانل بنایی دیوار مح"
+    },
+    {
+     "page": 4,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "آیا برای مسلح کردن دیوار‌های ساختمان‌های موجود می‌توان از شب"
+    },
+    {
+     "page": 4,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در ساختمان‌های بتنی، تیرچه‌هایی که تمام ارتفاع طیفه را پوشش "
+    },
+    {
+     "page": 5,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "به‌ترتیب: در صورتی‌که دیوار سبری سازه نگهبان، اجرا شده با شم"
+    },
+    {
+     "page": 5,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "به‌ترتیب: برای بررسی ژئوتکنیکی بستر یک ساختمان با اهمیت متوس"
+    },
+    {
+     "page": 5,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در سیستم انتخاب شده برای نگهداری سازه‌های نگهبان و انتقال نی"
+    },
+    {
+     "page": 5,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای استفاده افراد دارای معلولیت در ساختمان‌های عمومی، در سط"
+    },
+    {
+     "page": 5,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "به‌ترتیب: در ساختمان‌های بتن‌آرمه با قالب‌های عایق مانع‌گزار"
+    },
+    {
+     "page": 6,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "طبق مبحث یازدهم مقررات ملی ساختمان، در روشی که دیوارها در مج"
+    },
+    {
+     "page": 6,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در پروژه‌های انبوه‌سازی ساختمانی هنگامی که از سیستم‌هایی از "
+    },
+    {
+     "page": 6,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در حالتی که در زیر اتاق نشیمن اتاق خواب قرار داشته باشد حداق"
+    },
+    {
+     "page": 6,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "طبق مقررات ملی ساختمان کدام‌یک از گزینه‌های زیر صحیح می‌باشد"
+    },
+    {
+     "page": 6,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در سیستم گرمایش مرکزی شامل مشعل و دیگ، منبع انبساط باز و راد"
+    },
+    {
+     "page": 7,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در مبحث حفاظت ساختمان‌ها در برابر حریق کدام‌یک از موارد زیر،"
+    },
+    {
+     "page": 7,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام‌یک از گزینه‌های زیر در خصوص کاربرد عایق‌های حرارتی پلاس"
+    },
+    {
+     "page": 7,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "پهنای حداقل مجاز در راهروهای تاسیساتی روشنایی و دسترسی به تا"
+    },
+    {
+     "page": 7,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در صورتی که در رأسی ورودی ساختمان از نوع لولایی و دو لنگه بد"
+    },
+    {
+     "page": 7,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام‌یک از گزینه‌های زیر در خصوص پیش‌آمدگی قرنیزها و لبه کف "
+    },
+    {
+     "page": 7,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "براساس مبحث چهارم مقررات ملی ساختمان آیا عبارت \"در تمام ساخت"
+    },
+    {
+     "page": 8,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۳۰- در الزامات عمومی عناصر و جزئیات مهم ساختمان کدامیک از گز"
+    },
+    {
+     "page": 8,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۳۱- درخصوص ضوابط حفاظتی - انتظامی ساختمان‌ها، کدام گزینه صحی"
+    },
+    {
+     "page": 8,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۳۲- به ترتیب: آیا هنگام انتقال سیمان فله از کامیون به داخل س"
+    },
+    {
+     "page": 8,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۳۳- کدامیک از گزینه‌های زیر، ترتیب صحیح لایه‌های سامانه‌های "
+    },
+    {
+     "page": 9,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام‌یک از انواع کاشی‌های زیر برای استفاده در کف مناسب است؟"
+    },
+    {
+     "page": 9,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در ساختمان‌های بنایی مسلح در اجرای اعضای بنایی، به‌ترتیب: ضخ"
+    },
+    {
+     "page": 9,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "براساس مقررات و ضوابط ساختمان‌های بنایی مسلح، استفاده از کدا"
+    },
+    {
+     "page": 9,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "دربخصوص بخت ساختمان‌های بنی محصورشده با کلاف لازم است کلیه ل"
+    },
+    {
+     "page": 9,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای تأمین ایمنی دهانه باز مربعی شکل به ابعاد 50×50 سانتی‌مت"
+    },
+    {
+     "page": 10,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "طبق مقررات ملّی ساختمان در تخریب و برچیدن ساختمان، کدام‌یک ا"
+    },
+    {
+     "page": 10,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "به‌ترتیب: آیا در محیط‌هایی مانند حمام و دوش پریزهای برق مورد"
+    }
+   ],
+   "fallbackPages": []
+  },
+  "1404-dey-arch-supervision": {
+   "examId": "1404-dey-arch-supervision",
+   "diffCount": 60,
+   "diffs": [
+    {
+     "page": 2,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از اشکال زیر نشان‌دهنده میله مهار در بتن شالوده می‌با"
+    },
+    {
+     "page": 2,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از گزینه‌های زیر صحیح می‌باشد؟"
+    },
+    {
+     "page": 2,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "به‌ترتیب: در یک ستون با مقطع مخلطل، سطح مقطع هسته فوْلادی مح"
+    },
+    {
+     "page": 2,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در دال‌های بتنی متکی بر تیرهای مخلطل با مقطع فوْلادی، آیا به"
+    },
+    {
+     "page": 3,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در ساختمان‌های بتنی عضوی که شالوده‌های سطحی جدا از هم را در "
+    },
+    {
+     "page": 3,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "مدمت زمان برای مقاومت در برابر آتش برای دال‌های توپر و دال‌ه"
+    },
+    {
+     "page": 3,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام‌یک از موارد زیر درخصوص دیواری که حیاط یک منزل مسکونی را"
+    },
+    {
+     "page": 3,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام‌یک از گزینه‌های زیر در اجرای دیوار بنایی محوطه صحیح است"
+    },
+    {
+     "page": 4,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در صورت نیاز به وادار، برای مهاجر خارج از صفحه دیوارها و انت"
+    },
+    {
+     "page": 4,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام یک از موارد زیر در مناطق با خطر زلزله صحیح است؟"
+    },
+    {
+     "page": 4,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام یک از گزینه‌های زیر در خصوص سازه‌های نگهبان و دیوارهای "
+    },
+    {
+     "page": 4,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در سیستم‌هایی که در سازه نگهبان نیاز به استفاده از مهار باشد"
+    },
+    {
+     "page": 4,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام یک از گزینه‌های زیر صحیح است؟"
+    },
+    {
+     "page": 5,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از موارد زیر می‌تواند به‌عنوان رک پله طبق مجموعه ضواب"
+    },
+    {
+     "page": 5,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "طبق ویرایش سوم ضوابط و مقررات شهردازی و معماری برای افراد دا"
+    },
+    {
+     "page": 5,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "طبق ضوابط و مقررات شهردازی و معماری برای افراد دارای معلولیت"
+    },
+    {
+     "page": 5,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "به‌ترتیب: در ساختمان‌های با سیستم قاب‌های سبک فولادی به‌عنوا"
+    },
+    {
+     "page": 5,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در سیستم‌های قاب فولادی سرد نورد شده حداکثر بار مرده و زنده "
+    },
+    {
+     "page": 5,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در ساختمان‌های نیمه پیش‌ساخته با صفحات بتنی پیش‌ساخته سه بعد"
+    },
+    {
+     "page": 6,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کاهش انرژی صوتی تراکسیل یافته به فضای مجاور چه نام دارد و در"
+    },
+    {
+     "page": 6,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "آیانصب حسگر جریان روی لوله آب گرم در دیگ آب گرم کوئیل دار که"
+    },
+    {
+     "page": 6,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در کدامیک از فضاهای مشخص شده در گزینه‌های زیر، حداقل هوای ور"
+    },
+    {
+     "page": 6,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در کدامیک از موقعیت‌های زیر از درهای خودکار بسته‌شو می‌توان "
+    },
+    {
+     "page": 6,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "درخصوص \"دمپرهای آتش و دود\" کدامیک از گزینه‌های زیر صحیح می‌ب"
+    },
+    {
+     "page": 7,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در فضای ورودی ساختمانی، پس از ورودی اصلی، کدامیک از پاسخ‌های"
+    },
+    {
+     "page": 7,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "پهنا در اصلی بالکن بیرونی که در انتهای مسیر خروج قرار دارد 8"
+    },
+    {
+     "page": 7,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در زمینی به عرض 10 متر (در جوار معبر) و طول 30 متر، ساختمانی"
+    },
+    {
+     "page": 7,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "طبق مبحث چهارم مقررات ملی ساختمان حداکثر ارتفاع مجاز ساختمان"
+    },
+    {
+     "page": 7,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "براساس مبحث چهارم مقررات ملی ساختمان در طراحی و ساخت مجتمع‌ه"
+    },
+    {
+     "page": 8,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در صورتی که لبه پام در تمام قسمت‌ها در یک تراز باشد، کدامیک "
+    },
+    {
+     "page": 9,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "براساس مقررات ملی ساختمان درخصوص تصرف‌های درمانی/مراقبتی کدا"
+    },
+    {
+     "page": 9,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "براساس مبحث چهارم مقررات ملی ساختمان به‌ترتیب: کدامیک از دره"
+    },
+    {
+     "page": 9,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "درخصوص ضوابط حفاظتی-انتظامی ساختمان‌ها، کدام مورد صحیح می‌با"
+    },
+    {
+     "page": 9,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدامیک از گزینه‌های زیر درخصوص بسته‌بندی میلگردها صحیح است؟"
+    },
+    {
+     "page": 10,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "به ترتیب آیا برای نگهداری سیمان‌های کیسه‌ای در مناطق خشک، کی"
+    },
+    {
+     "page": 10,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "به‌ترتیب: کاشی با کدامیک از مصالح پلاستیک، چوب جنگلی و آلومی"
+    },
+    {
+     "page": 10,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام توضیح درخصوص تهیه و یا استفاده از دوغاب سیمان صحیح است؟"
+    },
+    {
+     "page": 10,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام گزینه درخصوص استفاده از سیمان بنایی صحیح می‌باشد؟"
+    },
+    {
+     "page": 10,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "چنانچه در طبقات ساختمان بنایی محصور شده با کلاف، اختلاف سطح "
+    },
+    {
+     "page": 11,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای تامین روشنایی ایمنی، حداکثر چند نقطه روشنایی می‌تواند ا"
+    }
+   ],
+   "fallbackPages": []
+  },
+  "1404-dey-mech-execution": {
+   "examId": "1404-dey-mech-execution",
+   "diffCount": 60,
+   "diffs": [
+    {
+     "page": 2,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای آزمایش لوله‌کشی تأسیسات گرمایی با فشار طراحی ۴ بار، شرا"
+    },
+    {
+     "page": 2,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "ظرفیت هوادهی یک دستگاه پکیج یونیت سرمایی در سطح دریا برابر ب"
+    },
+    {
+     "page": 2,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک چیلر علایم زیر مشاهده شده است. این علایم می‌تواند مربو"
+    },
+    {
+     "page": 2,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام گزینه در مورد سطح فشار صدا (Sound Pressure) و سطح توان "
+    },
+    {
+     "page": 2,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در کدام مورد نصب سامانه‌های اندازه‌گیری مصرف انرژی الزامی نی"
+    },
+    {
+     "page": 3,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۶- اندازه لوله آب سرد برای فلانش تانک توالت غربی باید چند ای"
+    },
+    {
+     "page": 3,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۷- فاصله محور لوله تخلیه فاضلاب شرقی از دیوار پشت توالت باید"
+    },
+    {
+     "page": 3,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۸- ارتفاع علم فاضلاب از دهانه ورودی فاضلاب تا سقفون چند سانت"
+    },
+    {
+     "page": 3,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۹- فاصله شیر پیسوار آبسردکن از کف تمامشده باید چند سانتی‌متر"
+    },
+    {
+     "page": 3,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۰- در عبور لوله فولادی از دیوار آتش، کدام گزینه درخصوص لوله"
+    },
+    {
+     "page": 3,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۱- عرض مسیر عبور در تونل آدرور تاسیسات مکانیکی ساختمان باید"
+    },
+    {
+     "page": 3,
+     "slot": 6,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۲- اندازه لوله تخلیه شیر هواگیری دستی و خودکار در لوله‌کشی "
+    },
+    {
+     "page": 3,
+     "slot": 7,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۳- کدام مورد ممکن است باعث افزایش احتمال نفوذ هوا به داخل س"
+    },
+    {
+     "page": 4,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در نصب قطعه انساطی در لوله‌کشی فولادی، فاصله اولین تکیه‌گاه "
+    },
+    {
+     "page": 4,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "مناسب‌ترین نقطه برای نصب منبع انبساط بسته به سیستم تاسیسات گ"
+    },
+    {
+     "page": 4,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای زانویی 90 درجه دورردار کوتاه برای کanal چهارگوش به ابعا"
+    },
+    {
+     "page": 4,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "ضخامت ورق فولادی گالوانیزه برای ساخت تیغه جداکننده هوا باید "
+    },
+    {
+     "page": 4,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای ساخت دریچه ورود هوای بیرون به پهنای 2.8 متر و ارتفاع 1 "
+    },
+    {
+     "page": 4,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای ساخت دریچه بازدید روی کانال فولادی گرد با درز طولی به ق"
+    },
+    {
+     "page": 4,
+     "slot": 6,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای نصب ونتیلاتور روی بام (Roof Ventilator)، ارتفاع سکو از "
+    },
+    {
+     "page": 4,
+     "slot": 7,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در ساخت تکیه‌گاه از نوع آویز گوهاره‌ای برای کانال‌های چهارگو"
+    },
+    {
+     "page": 5,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "عمق سینی قطره‌گیر برای نصب کویل آب سردکننده در کانال هوا بای"
+    },
+    {
+     "page": 5,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در عبور لوله فاضلاب از داخل پی، کدام‌یک از گزینه‌های زیر قاب"
+    },
+    {
+     "page": 5,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در ورود آب سرد به کدام‌یک از تجهیزات زیر نصب شیر یک‌طرفه الز"
+    },
+    {
+     "page": 5,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک سیستم آبرسانی با لوله فولادی گالوانیزه بخشی از لوله با"
+    },
+    {
+     "page": 5,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک کانال به ابعاد 320×680 میلی‌متر مربع و کلاس فشار 1 اینچ آ"
+    },
+    {
+     "page": 5,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام موتورخانه لازم‌اً باید دارای دو در باشد؟"
+    },
+    {
+     "page": 6,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک مدرسه پسرانه ۳ طبقه، تعداد استفاده‌کنندگان از وسایل به"
+    },
+    {
+     "page": 6,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "عمق سطوح آب در منبع انبساط باز هنگام پر کردن اولیه سیستم بای"
+    },
+    {
+     "page": 6,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک پکیج گازسوز بدون فن با محفظه احتراق باز در یک آشپزخانه مس"
+    },
+    {
+     "page": 6,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در مورد لوله رابط گاز هنگامی که خارج از ملک و در ارتفاعی بال"
+    },
+    {
+     "page": 6,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "فاصله جدار بالای بخاری هرمتیک تا کابینت چوبی و کابینت فلزی ب"
+    },
+    {
+     "page": 6,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "حداقل و حداکثر فاصله دهانه دودکش بخاری دیواری گازسوز از کف م"
+    },
+    {
+     "page": 7,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "قطر دودکش دستگاه پکیج گازسوز با مکش طبیعی باید حداقل چند میل"
+    },
+    {
+     "page": 7,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "زمان مقاومت در برابر آتش مصالح پایه نگهدارنده دودکش قائم یک "
+    },
+    {
+     "page": 7,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام گزینه در مورد نصب پاریکیو گازسوز در حیاط یک ساختمان مسک"
+    },
+    {
+     "page": 7,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "ضریب انبساط طولی کدام جنس لوله از بقیه بیشتر است؟"
+    },
+    {
+     "page": 7,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "دودکش یک ساختمان توسط مجری گاز اجرا می‌شود. ناظر بدون ارائه "
+    },
+    {
+     "page": 7,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در طراحی تاسیسات مکانیکی کدام‌یک از ساختمان‌های زیر رعایت ال"
+    },
+    {
+     "page": 7,
+     "slot": 6,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام استاندارد در طراحی سیستم لوله قائم اطفاء حریق کاربرد دا"
+    }
+   ],
+   "fallbackPages": []
+  },
+  "1404-dey-mech-design": {
+   "examId": "1404-dey-mech-design",
+   "diffCount": 60,
+   "diffs": [
+    {
+     "page": 2,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک سیستم تهویه مطبوع در سطح دریا شرایط طراح داخل دمای خشک"
+    },
+    {
+     "page": 2,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در سوال قبل دمای هوای خروجی از کویل سیستم تهویه مطبوع تقریبا"
+    },
+    {
+     "page": 2,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "تانک بافر (Buffer Tank) و هیدرولیک سپراتور (Hydraulic Separa"
+    },
+    {
+     "page": 2,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در رطوبت‌زدن بخار در دستگاه‌های هوارسان، استفاده از Steam Ja"
+    },
+    {
+     "page": 2,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک مرکز کامپیوتر، استفاده از کدام نوع خاموش‌کننده دستی من"
+    },
+    {
+     "page": 2,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای محاسبه بارهای حداکثر سرمایی و گرمایی ساختمان، حداقل دما"
+    },
+    {
+     "page": 3,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "شکل زیر انشعاب هوا در یک سیستم کانال‌کشی را نشان می‌دهد. اند"
+    },
+    {
+     "page": 3,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "اندازه کفشوی تخلیه آب در تونل آدرور تأسیسات مکانیکی ساختمان "
+    },
+    {
+     "page": 3,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "علامت زیر در نقشه‌های تأسیسات مکانیکی ساختمان به چه معنا است"
+    },
+    {
+     "page": 3,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک سیستم تأسیسات گرمایی با ظرفیت دیگ 100,000 کیلوکالری بر"
+    },
+    {
+     "page": 3,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "مناسب‌ترین نقطه برای نصب منبع انبساط بسته به سیستم تأسیسات س"
+    },
+    {
+     "page": 3,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در صورت نیاز به پمپ آب تغذیه برای منبع انبساط بسته با استفاد"
+    },
+    {
+     "page": 4,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۳- دهانهٔ ورود هوای بیرون باید حداقل چند سانتی‌متر از سطح ب"
+    },
+    {
+     "page": 4,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۴- شکل زیر مسیر یک لوله‌کشی مسی با قطر خارجی 28 میلی‌متر را"
+    },
+    {
+     "page": 4,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۵- شکل زیر بخشی از یک سیستم جمع‌آوری فاضلاب را نشان می‌دهد."
+    },
+    {
+     "page": 4,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۶- در یک ساختمان مسکونی با 6 طبقه روی سطح زمین و 2 طبقه زیر"
+    },
+    {
+     "page": 5,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در سوال قبل، اگر آزمایش نشت لولـه‌کشی بیش از نصف وسایل بعداش"
+    },
+    {
+     "page": 5,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای ذخیره آب مصرفی در یک مجتمع مسکونی با 160 نفر ساکن، کدام"
+    },
+    {
+     "page": 5,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "ابعاد کانال تخلیه برای یک دستگاه کباب‌پز زغالی به طول 3 فوت "
+    },
+    {
+     "page": 5,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "از یک هواساز با حجم هوای برگشتی 7500 فوت مکعب بر دقیقه برای "
+    },
+    {
+     "page": 5,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در شکل زیر انواع دیسک‌های شیرکنترلی دوره کشیده شده است. به‌ت"
+    },
+    {
+     "page": 5,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "سرعت هوا در سطح دریچه گترل هوای مکانیکی گازهای سمی باید حداق"
+    },
+    {
+     "page": 6,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "دو فضای مجاور A و B به ترتیب دارای مساحت‌های 35 و 20 مترمربع"
+    },
+    {
+     "page": 6,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "دو عدد شیر با ضریب جریان (Cv) a و b به صورت موازی در مسیر جر"
+    },
+    {
+     "page": 6,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "دودکش یک دستگاه گازسوز به دلیل جانمایی غلط و نشتی، باعث بروز"
+    },
+    {
+     "page": 6,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "قطار لوله رابط گاز باید همواره ............ قطر لوله کلکتور "
+    },
+    {
+     "page": 6,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک فضا یک دستگاه گازسوز فن‌دار با محفظه احتراق بسته با ار"
+    },
+    {
+     "page": 6,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک دستگاه گازسوز با ارزش حرارتی ناخالص گاز ورودی 5,616 کیلوک"
+    },
+    {
+     "page": 6,
+     "slot": 6,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "قطر دودکش بخاری با محفظه احتراق باز باید حداقل چند میلی‌متر "
+    },
+    {
+     "page": 7,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۳۰- مطابق شکل زیر دو دستگاه گازسوز دارای دودکش مشترک هستند. "
+    },
+    {
+     "page": 7,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۳۱- روی دیوار یک آشپزخانه به طول 4.5 متر، پنجره‌ای به طول 1."
+    },
+    {
+     "page": 7,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۳۲- بر طبق مباحث هفتم مقررات ملّی ساختمان، کدام دسته از موار"
+    },
+    {
+     "page": 7,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۳۳- در نظر گرفتن کدام موارد برای پارکینگ‌های بسته الزامی است"
+    },
+    {
+     "page": 8,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای رعایت الزامات پدافند غیرعامل، در زمان بحران در کدامیک ا"
+    },
+    {
+     "page": 8,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در انتخاب فن برای دستگاه هواساز کدام گزینه در مورد بازده فنی"
+    },
+    {
+     "page": 8,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در محاسبات مصرف انرژی سالانه ساختمان‌ها، آب گرم مصرفی روزانه"
+    },
+    {
+     "page": 8,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای ارزیابی یک ساختمان مسکونی در جزیره کیش به روش تجویزی، ا"
+    },
+    {
+     "page": 8,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "حداقل مصرف گاز آب‌گرم‌کن گازی مخزن‌دار با بازده 80 درصد برای"
+    },
+    {
+     "page": 9,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "اگر برای ۳ دیگ دوگان‌سوز (۲ دیگ اصلی و ۱ دیگ رزرو) از مخزن س"
+    },
+    {
+     "page": 9,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "شکل زیر شبکه جمع‌آوری فاضلاب ۶ سینک آبدارخانه را نشان می‌دهد"
+    }
+   ],
+   "fallbackPages": []
+  },
+  "1404-dey-mech-supervision": {
+   "examId": "1404-dey-mech-supervision",
+   "diffCount": 60,
+   "diffs": [
+    {
+     "page": 2,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "حداقل رده انرژی برای کوچرهای آبی مورد استفاده در ساختمان یک "
+    },
+    {
+     "page": 2,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای یک فن‌کویل سقفی توکار در سطح دریا، ظرفیت سرمایش محسوس 2"
+    },
+    {
+     "page": 2,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کاهش رطوبت نسبی و دمای خشک هوای برون به ترتیب چه تأثیری روی "
+    },
+    {
+     "page": 2,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "دو مخزن ذخیره گازوئیل هرکدام به ظرفیت 1250 لیتر به‌صورت مواز"
+    },
+    {
+     "page": 2,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک برج خنک‌کن Range و Approach به‌ترتیب 6.4 و 8.3 درجه سل"
+    },
+    {
+     "page": 2,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "ضریب انبساط طولی کدام جنس لوله از بقیه بیشتر است؟"
+    },
+    {
+     "page": 3,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "علامت زیر در نقشه‌های تاسیسات مکانیکی ساختمان به چه معنا است"
+    },
+    {
+     "page": 3,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "ارتفاع دهانه خروجی فلanc تانک از کف تمام شده برای تولالت شرق"
+    },
+    {
+     "page": 3,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای نصب تولالت غربی دیواری (Wall Hang) فاصله نشیمنگاه تولال"
+    },
+    {
+     "page": 3,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "فاصله لوله فاضلاب خروجی از آب سردکن در محل اتصال به لوله کشی"
+    },
+    {
+     "page": 3,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای بام معمولی، استفاده از کدام نوع کفشوی آب باران مجاز است"
+    },
+    {
+     "page": 3,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کارآیی کدام نوع جداکنده هوا برای نصب روی دیگ آب گرم بالا تر "
+    },
+    {
+     "page": 3,
+     "slot": 6,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "عمق سطح آب در منبع انبساط باز هنگام پر کردن اولیه سیستم باید"
+    },
+    {
+     "page": 4,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۴- برای زانویی 45 درجه دورردار کوتاه برای کanal چهارگوش به "
+    },
+    {
+     "page": 4,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۵- حداکثر زاویه دو خم کانال کشی بدون تغییر در عرض کانال، چن"
+    },
+    {
+     "page": 4,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۶- کدام گزینه درخصوص نصب دمپر آتش روی دیوار آتش صحیح نیست؟"
+    },
+    {
+     "page": 4,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۷- برای ساخت کلانک باران‌گیر برای یک کانال تخلیه به ابعاد 5"
+    },
+    {
+     "page": 4,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۸- کدام نوع دریچه دسترسی روی کانال فولادی چهارگوش از نظر در"
+    },
+    {
+     "page": 4,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۹- برای نصب دستگاه فن یوتیلیتی (Utility) روی بام، ابعاد سکو"
+    },
+    {
+     "page": 4,
+     "slot": 6,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۲۰- حداکثر پهنای کانال چهارگوش قابل برای اتصال به دیوار با ا"
+    },
+    {
+     "page": 5,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۲۱-اندازه لوله تخلیه آب چگالیده برای نصب کویل آب سردکننده در"
+    },
+    {
+     "page": 5,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۲۲- شکل زیر بخشی از یک سیستم جمع‌آوری فاضلاب را نشان می‌دهد."
+    },
+    {
+     "page": 5,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۲۳- برای اجرای لوله فاضلاب کدام‌یک از موارد زیر نصب سیفون لا"
+    },
+    {
+     "page": 5,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۲۴- کدام روش جلوگیری از برگشت جریان امکان محافظت در برابر آل"
+    },
+    {
+     "page": 6,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای ضدعفونی کردن لوله‌کشی آب مصرفی از جنس PEX-Al-PEX، کدام "
+    },
+    {
+     "page": 6,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در شکل زیر یک هود مجهز به فیلتر روغن و کانال تخلیه آن نشان د"
+    },
+    {
+     "page": 6,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "حداکثر مساحت زیربنای کارگاه ساختمانی برای اینکه مجری دارای ص"
+    },
+    {
+     "page": 6,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "دو فضای مجاور A و B به‌ترتیب دارای مساحت‌های 40 و 30 مترمربع"
+    },
+    {
+     "page": 6,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "دو عدد شیر با ضرایب جریان (Cv) a و b به‌صورت سری در مسیر جری"
+    },
+    {
+     "page": 6,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک دستگاه گازسوز بدون فن با ظرفیت 100,000 بی‌تی‌یو بر ساعت د"
+    },
+    {
+     "page": 7,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک دستگاه گازسوز با ارزش حرارتی ناخالص گاز ورودی 36,000 بی ت"
+    },
+    {
+     "page": 7,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "فاصله جدار بخاری هرمتیک تا کفپوش محل نصب آن باید حداقل چند س"
+    },
+    {
+     "page": 7,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک دستگاه گازسوز بدون فن با ظرفیت 160,000 کیلوکالری بر ساعت،"
+    },
+    {
+     "page": 7,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "فاصله افقی یک دستگاه گازسوز بدون فن تا دودکش قائم (اتصال توس"
+    },
+    {
+     "page": 7,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "دودکش دستگاههای گازسوز یک ساختمان مسکونی 4 طبقه از مجاور دیو"
+    },
+    {
+     "page": 7,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در فرایند نصب یک پکیج گازسوز مسئولیت نهایی آزمایش عملکرد آن "
+    },
+    {
+     "page": 8,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "مقرر است برای گرمایش کانکس اقامت ناظر مقیم یک پروژه ساختمانی"
+    },
+    {
+     "page": 8,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "ناظر مسیر عبور لوله‌کشی گاز در یک ساختمان را دارای ایراد دان"
+    },
+    {
+     "page": 8,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "حداقل الزامات لازم از نظر پدافند غیرعامل برای مشعل‌های حرارت"
+    },
+    {
+     "page": 8,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام گزینه در مورد سیستم تأمین فشار مثبت شفت آسانسور صحیح اس"
+    }
+   ],
+   "fallbackPages": []
+  },
+  "1404-dey-surveying": {
+   "examId": "1404-dey-surveying",
+   "diffCount": 60,
+   "diffs": [
+    {
+     "page": 2,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱- مطابق شکل زیر، دو تونل مسطح در حال پی‌شروی هستند. زاویه ا"
+    },
+    {
+     "page": 2,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۲- در طراحی رمپ پارکینگ زیرزمین یک ساختمان، درصورتی که حداکث"
+    },
+    {
+     "page": 2,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۳- در یک دستگاه زاویه‌یاب ................... لزوماً عمود بر"
+    },
+    {
+     "page": 2,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۴- برای رفع خطای کلیماسیون در یک دستگاه ترازیاب باید ......."
+    },
+    {
+     "page": 2,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۵- کدام گزینه به‌عنوان خطای دستگاه‌های در ترازیابی محسوب می‌"
+    },
+    {
+     "page": 3,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک تراز‌یابی مستقیم، شاخص عقب به اندازه 3 درجه به سمت عقب"
+    },
+    {
+     "page": 3,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "حداکثر فاصله بین نقاط تراز‌یابی درجه یک چقدر است؟"
+    },
+    {
+     "page": 3,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "چنانچه عرف تبدیل یافته در یک بیضوی مرجع با فشردگی 1:300 براب"
+    },
+    {
+     "page": 3,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک شبانه‌روز نجومی حدود .......... از یک شبانه‌روز خورشیدی ."
+    },
+    {
+     "page": 3,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "اگر M و N به‌ترتیب شعاع‌های انحنای نصف‌النهاری و قائم اولیه "
+    },
+    {
+     "page": 3,
+     "slot": 5,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در کدام سیستم تصویر، ضریب مقیاس مستقل از طول ژئودتیک (λ) است"
+    },
+    {
+     "page": 4,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "شنب تقل نرمال چگونه تعیین می‌شود؟"
+    },
+    {
+     "page": 4,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "چنانچه فرکانس‌های f₁=1575 MHZ و f₂=1227 MHZ مربوط به سامانه "
+    },
+    {
+     "page": 4,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "بیشترین نویر مشاهده‌اتی در کدام نوع از معادلات مشاهدهات تفاض"
+    },
+    {
+     "page": 4,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در طراحی اولیه سامانه GPS، کدهای C/A و P روی کدام امواج L1 و"
+    },
+    {
+     "page": 4,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "اگر طول و آزیموت بین دو نقطه به‌ترتیب m 456.87 ±0.02 و 23°35"
+    },
+    {
+     "page": 5,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۷- کدام گزینه در مورد عدد آزادی در شبکه‌های نقشه‌برداری به "
+    },
+    {
+     "page": 5,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۸- انجام مشاهدات زاویه افقی در یک شبکه نقشه‌برداری کدام یک "
+    },
+    {
+     "page": 5,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۱۹- حاصل سرشکنی کمترین مربعات برای یک طول با سه نوبت اندازه‌"
+    },
+    {
+     "page": 5,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۲۰- مطابق شکل زیر با معلوم بودن ارتفاع نقاط A و B، درجه آزاد"
+    },
+    {
+     "page": 5,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "۲۱- قرائت‌های ترازیاب بر روی ۴ شاخص مستقر در گوشه‌های A، B، "
+    },
+    {
+     "page": 6,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "حسابیت تراز کروی یک ترازیاب با تقسیمات 2 میلی‌متری و شعاع ان"
+    },
+    {
+     "page": 6,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای اندازه‌گیری طول با دقت نسبی 1:30000 در یک منطقه با ضریب"
+    },
+    {
+     "page": 6,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "زاویه قائم یک امتداد در حالت دایره به چپ 77°22′10\" قرائت شده"
+    },
+    {
+     "page": 6,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "به منظور تهیه نقشه در سیستم تصویر UTM از یک پروژه عمرانی در "
+    },
+    {
+     "page": 6,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در شکل زیر زیرمان امتداد AB چند درجه است؟"
+    },
+    {
+     "page": 7,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک قطعه زمین به شکل متوازی‌الاضلاع به دلیل وجود مانع در ض"
+    },
+    {
+     "page": 7,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک قوس قائم با اقب‌های مساوی در فاصله افقی 50 متری از شرو"
+    },
+    {
+     "page": 7,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "سطح مقطع تونل به شکل زیر چند مترمربع است؟"
+    },
+    {
+     "page": 7,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "یک قطعه زمین به شکل ذوزنقه با طول کوچک 50 متر و طول بزرگ 100"
+    },
+    {
+     "page": 8,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در ترازیابی به شکل زیر، صفر شاخص در نقطه C در سقف است. اختلا"
+    },
+    {
+     "page": 8,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در شکل زیر برای پیاده کردن نقطه P از راس قوس، مقدار طول VP چ"
+    },
+    {
+     "page": 8,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "هرگاه طول نقطه ماکزیمم در یک قوس قائم با طول افق‌های مساوی و"
+    },
+    {
+     "page": 8,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در شکل زیر اختلاف حجم خاکبرداری و خاکریزی تقریباً چند مترمکع"
+    },
+    {
+     "page": 8,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "در یک مسیر راه از یک قوس دایره‌ای ساده با زاویه راس 30 درجه "
+    },
+    {
+     "page": 9,
+     "slot": 0,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "به منظور تهیه نقشه‌های دوبعدی از عوارض دارای ارتفاع به روش ف"
+    },
+    {
+     "page": 9,
+     "slot": 1,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "براساس تعرفه خدمات نقشه‌برداری، تفاوت ترازیابی درجه 3 و تراز"
+    },
+    {
+     "page": 9,
+     "slot": 2,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "برای پیاده کردن مختصات گوشه املاک در یک شهر مسکونی، کدام ردی"
+    },
+    {
+     "page": 9,
+     "slot": 3,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "کدام گزینه در خصوص وسعت منطقه‌ای هر برگ نقشه در مقیاس 1:250,"
+    },
+    {
+     "page": 9,
+     "slot": 4,
+     "stem_reason": "prefer-A",
+     "opts_reason": "prefer-A",
+     "A": "زمین مرجع کردن داده‌ها (Geo Referencing) عبارتست از:"
     }
    ],
    "fallbackPages": []

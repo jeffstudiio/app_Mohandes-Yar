@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 59, \"stem\": \"مناسب‌ترین سیستم نیروی برق برای تغذیه چراغ‌های روشنایی ایمنی در تالارهای همایش چه می‌باشد؟\", \"opts\": [\"IT\", \"TNS\", \"TT\", \"TNC\"], \"fig\": false}, {\"n\": 60, \"stem\": \"سطح مقطع هادی حفاظتی ورودی یک تابلو برابر سطح مقطع هادی فاز در نظر گرفته شده است. دلیل این کار چه می‌تواند باشد؟\", \"opts\": [\"عدم امکان متعادل کردن بارها بین فازها\", \"میزان هارمونییک سوم جریان تابلو بیشتر از مقدار 15% می‌باشد.\", \"قطع مطمئن مدارهای خروجی در زمان مطمئن\", \"گزینه‌های 1 و 2 هر دو صحیح است.\"], \"fig\": false}]}",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798220507,
+  "id": "2026122601414256c3d22bdd9a430c",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026122601414256c3d22bdd9a430c",
+  "usage": {
+    "completion_tokens": 217,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 8317,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8534
+  }
+}

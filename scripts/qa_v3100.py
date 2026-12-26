@@ -24,7 +24,8 @@ TYPED = None
 _tq = ROOT / "db" / "exam-questions" / f"{EXAM_ID}.json"
 if _tq.exists():
     TYPED = json.loads(_tq.read_text(encoding="utf-8"))
-TYPED_MODE = TYPED is not None and TYPED.get("schemaVersion") == 2
+# V3.12.0: هر payload تایپی معتبر (هر schemaVersion) یعنی حالت تایپی — هم‌راستا با fetchExamQuestions
+TYPED_MODE = TYPED is not None and bool(TYPED.get("questions"))
 
 N = int(EXAM["questionCount"])
 DUR = int(EXAM["durationMin"])

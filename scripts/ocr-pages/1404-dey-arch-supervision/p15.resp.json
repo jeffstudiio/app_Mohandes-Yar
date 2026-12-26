@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 57, \"stem\": \"-مسئله: با توجه به شکل زیر به سوالات ۵۷ و ۵۸ پاسخ دهید. (ساختمان واقع در اقلیم گرم و مرطوب)\", \"opts\": [], \"fig\": true}, {\"n\": 58, \"stem\": \"-مسئله: با توجه به شکل زیر به سوالات ۵۷ و ۵۸ پاسخ دهید. (ساختمان واقع در اقلیم گرم و مرطوب)\", \"opts\": [], \"fig\": true}]}",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798221903,
+  "id": "20261226020459e3e138823d094306",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261226020459e3e138823d094306",
+  "usage": {
+    "completion_tokens": 128,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 8216,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8344
+  }
+}

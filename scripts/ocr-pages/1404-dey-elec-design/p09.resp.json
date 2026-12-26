@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 31, \"stem\": \"- مسئله: مشخصات قیض برق یک مشترک بهشرح زیر می‌باشد.\\n\\nاز تاریخ ۱۴۰۳/۹/۲۰ تا تاریخ ۱۴۰۳/۱۱/۱۵ مدت ۵۵ روز\\n\\nشرح مصارف | شماره قبلی | شماره کنونی | ضریب | مصرف (کیلووات ساعت)\\nمیان‌باری | 185700 | 186200 | - | 600,000\\nاوج بار | 5700 | 5800 | - | 120,000\\nکم‌باری | 8150 | 8210 | - | 72,000\\nراکتیو | 13100 | 13550 | - | 540,000 کیلووار ساعت\\n\\n- قدرت قراردادی 800 kW\\n- به سوالات ۳۲ و ۳۳ پاسخ دهید.\", \"opts\": [\"720\", \"840\", \"800\", \"756\"], \"fig\": true}, {\"n\": 32, \"stem\": \"۳۲- چنانچه عدد ماکزیممتر این مشترک عدد 0.7 باشد، قدرت محاسبه شده قیض برق این مشترک چند کیلووات می‌باشد؟\", \"opts\": [\"720\", \"840\", \"800\", \"756\"], \"fig\": true}, {\"n\": 33, \"stem\": \"۳۳- ضریب بار این مشترک چه عددی می‌باشد؟\", \"opts\": [\"0.75\", \"0.71\", \"0.83\", \"0.79\"], \"fig\": true}, {\"n\": 34, \"stem\": \"۳۴- در کدام‌یک از شکل‌های زیر خط سوختن لوازم و یا تجهیزات برقی و نیز خطر برق‌گرفتگی در اثر قطع هادی PEN کمتر می‌باشد؟\", \"opts\": [\"۱) شکل ۱\", \"۲) شکل ۲\", \"۳) شکل ۳\", \"۴) شرايط هر سه شکل یکسان می‌باشد.\"], \"fig\": true}]}",
+        "reasoning_content": "Transcribe questions 32-34. Question 31 stem references table (table on page), fig=true? The table is part of problem statement — the stem includes the table; question 31 has a table → fig=true. Q32 same table? Q32 uses the table too (\"مشترک فوق\" refers to the table) — table on page for it → true. Q34 has figures → true.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798220049,
+  "id": "202612260133593b4b916494804139",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612260133593b4b916494804139",
+  "usage": {
+    "completion_tokens": 582,
+    "completion_tokens_details": {
+      "reasoning_tokens": 85
+    },
+    "prompt_tokens": 8317,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8899
+  }
+}
