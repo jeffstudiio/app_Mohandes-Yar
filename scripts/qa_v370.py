@@ -85,8 +85,8 @@ async def main():
         await page.locator('nav[aria-label="ناوبری اصلی"]').get_by_text("آزمون", exact=True).click()
         await page.wait_for_timeout(1400)
         body = await page.inner_text("body")
-        check(f"کارت رسمی: «۴۲ آزمون رسمی · به تفکیک سال، دوره، رشته و صلاحیت»",
-              f"۴۲ آزمون رسمی · به تفکیک سال، دوره، رشته و صلاحیت" in body, body[:200])
+        check(f"کارت رسمی: «۴۸ آزمون رسمی · به تفکیک سال، دوره، رشته و صلاحیت»",
+              f"۴۸ آزمون رسمی · به تفکیک سال، دوره، رشته و صلاحیت" in body, body[:200])
 
         # ── سال ۱۴۰۴ ──
         await page.get_by_role("button", name="آزمون‌های رسمی").first.click()

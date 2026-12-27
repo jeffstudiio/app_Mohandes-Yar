@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""QA نسخهٔ V3.13.2 — ثبت ۱۰ آزمون آبان ۱۴۰۳ در آرشیو رسمی (کلید رسمی + دفترچهٔ اسکن).
+"""QA نسخهٔ V3.13.2/3 — ثبت ۱۶ آزمون آبان ۱۴۰۳ در آرشیو رسمی (کلید رسمی + دفترچهٔ اسکن).
 
 چک‌ها روی dev:3000 (دادهٔ public/data) و فایل‌های واقعی:
-۱) آرشیو سرو‌شده ۴۲ آزمون با ۱۰ آزمون ۱۴۰۳-aban
+۱) آرشیو سرو‌شده ۴۸ آزمون با ۱۶ آزمون ۱۴۰۳-aban
 ۲) صحت فیلدها: سال/دوره/periodOrder/رشته/کدها/عنوان/سری/تاریخ/مدت/تعداد/برگزارکننده/نمرهٔ منفی
 ۳) کلید: پوشش کامل ۱..N بدون تکرار؛ مقادیر ۱..۴؛ حذف‌ها دقیق (بر پایهٔ وریفای بصری)
 ۴) صفحات دفترچه: تعداد فایل روی دیسک == طول paperPages؛ HTTP 200 صفحهٔ اول هر آزمون
 ۵) چک‌های مشخص کلید (وریفای بصری ترافیک و عمران-نظارت)
-۶) اپ: ریشهٔ dev و نسخهٔ 0.3.13.2 در package.json
+۶) اپ: ریشهٔ dev و نسخهٔ 0.3.13.3 در package.json
 """
 import json
 import pathlib
@@ -42,9 +42,9 @@ st, blob = http_get(f'{BASE}/data/official-exams.json')
 check('GET /data/official-exams.json = 200', st == 200)
 arch = json.loads(blob)
 exams = {e['id']: e for e in arch['exams']}
-check('آرشیو ۴۲ آزمون', len(arch['exams']) == 42, f'got {len(arch["exams"])}')
+check('آرشیو ۴۸ آزمون', len(arch['exams']) == 48, f'got {len(arch["exams"])}')
 aban = [e for e in arch['exams'] if e['id'].startswith('1403-aban-')]
-check('۱۰ آزمون آبان', len(aban) == 10, f'got {len(aban)}')
+check('۱۶ آزمون آبان', len(aban) == 16, f'got {len(aban)}')
 
 EXPECT = {
     '1403-aban-elec-execution': dict(disc='تاسیسات برقی', code='ELEC', qual='اجرا', qcode='EXECUTION',
@@ -77,6 +77,24 @@ EXPECT = {
     '1403-aban-civil-supervision': dict(disc='عمران', code='CIVIL', qual='نظارت', qcode='SUPERVISION',
                                         title='عمران (نظارت)', date='1403/08/18', dur=150, n=60, series='A',
                                         src='عمران-نظارت-آبان-1403-v2.pdf', cancelled=[13, 30, 51]),
+    '1403-aban-arch-execution': dict(disc='معماری', code='ARCH', qual='اجرا', qcode='EXECUTION',
+                                     title='معماری (اجرا)', date='1403/08/17', dur=150, n=60, series='A',
+                                     src='معماری-اجرا-آبان-1403-v2.pdf', cancelled=[27]),
+    '1403-aban-arch-supervision': dict(disc='معماری', code='ARCH', qual='نظارت', qcode='SUPERVISION',
+                                       title='معماری (نظارت)', date='1403/08/17', dur=150, n=60, series='A',
+                                       src='معماری-نظارت-آبان-1403-v2.pdf', cancelled=[]),
+    '1403-aban-mech-execution': dict(disc='تاسیسات مکانیکی', code='MECH', qual='اجرا', qcode='EXECUTION',
+                                     title='تاسیسات مکانیکی (اجرا)', date='1403/08/17', dur=150, n=60, series='A',
+                                     src='مکانیک-اجرا-آبان-1403-v2.pdf', cancelled=[33]),
+    '1403-aban-mech-design': dict(disc='تاسیسات مکانیکی', code='MECH', qual='طراحی', qcode='DESIGN',
+                                  title='تاسیسات مکانیکی (طراحی)', date='1403/08/18', dur=225, n=60, series='A',
+                                  src='مکانیک-طراحی-آبان-1403-v2.pdf', cancelled=[36]),
+    '1403-aban-mech-supervision': dict(disc='تاسیسات مکانیکی', code='MECH', qual='نظارت', qcode='SUPERVISION',
+                                       title='تاسیسات مکانیکی (نظارت)', date='1403/08/17', dur=150, n=60, series='A',
+                                       src='مکانیک-نظارت-آبان-1403-v2.pdf', cancelled=[48, 55, 59]),
+    '1403-aban-surveying': dict(disc='نقشه‌برداری', code='SURV', qual=None, qcode=None,
+                                title='نقشه‌برداری', date='1403/08/17', dur=195, n=60, series='A',
+                                src='نقشه-برداری-آبان-1403-v2.pdf', cancelled=[]),
 }
 
 for eid, x in EXPECT.items():
@@ -116,6 +134,24 @@ check('عمران-نظارت · q21=4 و q43=3 و q60=2 (حذف ۱۳/۳۰/۵۱)'
 ee = exams['1403-aban-elec-execution']['answers']
 check('برق-اجرا · q1=4 و q30=4 و q60=1 (بدون حذف)',
       ee.get('1') == 4 and ee.get('30') == 4 and ee.get('60') == 1)
+ae = exams['1403-aban-arch-execution']['answers']
+check('معماری-اجرا · q27 حذف و q57=4 و q1=1',
+      exams['1403-aban-arch-execution']['cancelled'] == [27] and ae.get('57') == 4 and ae.get('1') == 1)
+asup = exams['1403-aban-arch-supervision']['answers']
+check('معماری-نظارت · q1=1 و q60=3 (بدون حذف)',
+      asup.get('1') == 1 and asup.get('60') == 3)
+me = exams['1403-aban-mech-execution']['answers']
+check('مکانیک-اجرا · q33 حذف و q3=4 و q44=4',
+      exams['1403-aban-mech-execution']['cancelled'] == [33] and me.get('3') == 4 and me.get('44') == 4)
+md = exams['1403-aban-mech-design']['answers']
+check('مکانیک-طراحی · q36 حذف و q6=2 و q60=3',
+      exams['1403-aban-mech-design']['cancelled'] == [36] and md.get('6') == 2 and md.get('60') == 3)
+ms = exams['1403-aban-mech-supervision']['answers']
+check('مکانیک-نظارت · حذف ۴۸/۵۵/۵۹ و q18=1 و q60=4',
+      exams['1403-aban-mech-supervision']['cancelled'] == [48, 55, 59] and ms.get('18') == 1 and ms.get('60') == 4)
+sv = exams['1403-aban-surveying']['answers']
+check('نقشه‌برداری · q1=3 و q60=1 و ۱۹۵ دقیقه (بدون حذف)',
+      sv.get('1') == 3 and sv.get('60') == 1 and exams['1403-aban-surveying']['durationMin'] == 195)
 
 # درخت: سال ۱۴۰۳ جدید با دورهٔ آبان
 years = sorted({e['year'] for e in arch['exams']})
@@ -123,7 +159,7 @@ check('سال‌های آرشیو = {1403,1404}', years == [1403, 1404], f'got {
 
 # اپ
 pkg = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))
-check('package.json = 0.3.13.2', pkg['version'] == '0.3.13.2')
+check('package.json = 0.3.13.3', pkg['version'] == '0.3.13.3')
 st, blob = http_get(f'{BASE}/')
 check('ریشهٔ dev = 200', st == 200)
 

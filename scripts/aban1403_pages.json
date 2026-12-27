@@ -218,5 +218,127 @@
    "/exams/1403-aban-civil-supervision/p14.jpg",
    "/exams/1403-aban-civil-supervision/p15.jpg"
   ]
+ },
+ "1403-aban-arch-execution": {
+  "sourceFile": "معماری-اجرا-آبان-1403-v2.pdf",
+  "nPages": 16,
+  "paperPages": [
+   "/exams/1403-aban-arch-execution/p01.jpg",
+   "/exams/1403-aban-arch-execution/p02.jpg",
+   "/exams/1403-aban-arch-execution/p03.jpg",
+   "/exams/1403-aban-arch-execution/p04.jpg",
+   "/exams/1403-aban-arch-execution/p05.jpg",
+   "/exams/1403-aban-arch-execution/p06.jpg",
+   "/exams/1403-aban-arch-execution/p07.jpg",
+   "/exams/1403-aban-arch-execution/p08.jpg",
+   "/exams/1403-aban-arch-execution/p09.jpg",
+   "/exams/1403-aban-arch-execution/p10.jpg",
+   "/exams/1403-aban-arch-execution/p11.jpg",
+   "/exams/1403-aban-arch-execution/p12.jpg",
+   "/exams/1403-aban-arch-execution/p13.jpg",
+   "/exams/1403-aban-arch-execution/p14.jpg",
+   "/exams/1403-aban-arch-execution/p15.jpg",
+   "/exams/1403-aban-arch-execution/p16.jpg"
+  ]
+ },
+ "1403-aban-arch-supervision": {
+  "sourceFile": "معماری-نظارت-آبان-1403-v2.pdf",
+  "nPages": 15,
+  "paperPages": [
+   "/exams/1403-aban-arch-supervision/p01.jpg",
+   "/exams/1403-aban-arch-supervision/p02.jpg",
+   "/exams/1403-aban-arch-supervision/p03.jpg",
+   "/exams/1403-aban-arch-supervision/p04.jpg",
+   "/exams/1403-aban-arch-supervision/p05.jpg",
+   "/exams/1403-aban-arch-supervision/p06.jpg",
+   "/exams/1403-aban-arch-supervision/p07.jpg",
+   "/exams/1403-aban-arch-supervision/p08.jpg",
+   "/exams/1403-aban-arch-supervision/p09.jpg",
+   "/exams/1403-aban-arch-supervision/p10.jpg",
+   "/exams/1403-aban-arch-supervision/p11.jpg",
+   "/exams/1403-aban-arch-supervision/p12.jpg",
+   "/exams/1403-aban-arch-supervision/p13.jpg",
+   "/exams/1403-aban-arch-supervision/p14.jpg",
+   "/exams/1403-aban-arch-supervision/p15.jpg"
+  ]
+ },
+ "1403-aban-mech-execution": {
+  "sourceFile": "مکانیک-اجرا-آبان-1403-v2.pdf",
+  "nPages": 14,
+  "paperPages": [
+   "/exams/1403-aban-mech-execution/p01.jpg",
+   "/exams/1403-aban-mech-execution/p02.jpg",
+   "/exams/1403-aban-mech-execution/p03.jpg",
+   "/exams/1403-aban-mech-execution/p04.jpg",
+   "/exams/1403-aban-mech-execution/p05.jpg",
+   "/exams/1403-aban-mech-execution/p06.jpg",
+   "/exams/1403-aban-mech-execution/p07.jpg",
+   "/exams/1403-aban-mech-execution/p08.jpg",
+   "/exams/1403-aban-mech-execution/p09.jpg",
+   "/exams/1403-aban-mech-execution/p10.jpg",
+   "/exams/1403-aban-mech-execution/p11.jpg",
+   "/exams/1403-aban-mech-execution/p12.jpg",
+   "/exams/1403-aban-mech-execution/p13.jpg",
+   "/exams/1403-aban-mech-execution/p14.jpg"
+  ]
+ },
+ "1403-aban-mech-design": {
+  "sourceFile": "مکانیک-طراحی-آبان-1403-v2.pdf",
+  "nPages": 15,
+  "paperPages": [
+   "/exams/1403-aban-mech-design/p01.jpg",
+   "/exams/1403-aban-mech-design/p02.jpg",
+   "/exams/1403-aban-mech-design/p03.jpg",
+   "/exams/1403-aban-mech-design/p04.jpg",
+   "/exams/1403-aban-mech-design/p05.jpg",
+   "/exams/1403-aban-mech-design/p06.jpg",
+   "/exams/1403-aban-mech-design/p07.jpg",
+   "/exams/1403-aban-mech-design/p08.jpg",
+   "/exams/1403-aban-mech-design/p09.jpg",
+   "/exams/1403-aban-mech-design/p10.jpg",
+   "/exams/1403-aban-mech-design/p11.jpg",
+   "/exams/1403-aban-mech-design/p12.jpg",
+   "/exams/1403-aban-mech-design/p13.jpg",
+   "/exams/1403-aban-mech-design/p14.jpg",
+   "/exams/1403-aban-mech-design/p15.jpg"
+  ]
+ },
+ "1403-aban-mech-supervision": {
+  "sourceFile": "مکانیک-نظارت-آبان-1403-v2.pdf",
+  "nPages": 12,
+  "paperPages": [
+   "/exams/1403-aban-mech-supervision/p01.jpg",
+   "/exams/1403-aban-mech-supervision/p02.jpg",
+   "/exams/1403-aban-mech-supervision/p03.jpg",
+   "/exams/1403-aban-mech-supervision/p04.jpg",
+   "/exams/1403-aban-mech-supervision/p05.jpg",
+   "/exams/1403-aban-mech-supervision/p06.jpg",
+   "/exams/1403-aban-mech-supervision/p07.jpg",
+   "/exams/1403-aban-mech-supervision/p08.jpg",
+   "/exams/1403-aban-mech-supervision/p09.jpg",
+   "/exams/1403-aban-mech-supervision/p10.jpg",
+   "/exams/1403-aban-mech-supervision/p11.jpg",
+   "/exams/1403-aban-mech-supervision/p12.jpg"
+  ]
+ },
+ "1403-aban-surveying": {
+  "sourceFile": "نقشه-برداری-آبان-1403-v2.pdf",
+  "nPages": 14,
+  "paperPages": [
+   "/exams/1403-aban-surveying/p01.jpg",
+   "/exams/1403-aban-surveying/p02.jpg",
+   "/exams/1403-aban-surveying/p03.jpg",
+   "/exams/1403-aban-surveying/p04.jpg",
+   "/exams/1403-aban-surveying/p05.jpg",
+   "/exams/1403-aban-surveying/p06.jpg",
+   "/exams/1403-aban-surveying/p07.jpg",
+   "/exams/1403-aban-surveying/p08.jpg",
+   "/exams/1403-aban-surveying/p09.jpg",
+   "/exams/1403-aban-surveying/p10.jpg",
+   "/exams/1403-aban-surveying/p11.jpg",
+   "/exams/1403-aban-surveying/p12.jpg",
+   "/exams/1403-aban-surveying/p13.jpg",
+   "/exams/1403-aban-surveying/p14.jpg"
+  ]
  }
 }
