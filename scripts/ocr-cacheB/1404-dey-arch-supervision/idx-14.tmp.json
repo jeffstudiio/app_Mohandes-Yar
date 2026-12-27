@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 57, \"stem\": \"مسئله: با توجه به شکل زیر به سوالات ۵۷ و ۵۸ پاسخ دهید. (ساختمان واقع در اقلیم گرم و مرطوب) 1- نبشی سقف کاذب 2- ورق گج برگ سقف کاذب 3- آویز سقف کاذب با پروفیل گالوانیزه کناف 4- بخاربند 5-پروفیل گالوانیزه نما 6- عایق حرارتی پشم معدنی تخته‌ای 7- عایق پشم معدنی کناف 8- گج برگ 9- قطعه‌ی لاستیکی 10- سمنت‌بورد با اتصال پرچ به پروفیل گالوانیزه نما 11- ورق نازک طولی درزبند 12- پروفیل گالوانیزه دیوار داخلی متصل به دیوار بتنی با بولت 13- نوار لاستیکی جداکنده 14- دال بتنی انتهای طره به طول 80 سانتی‌متر 15- پلی استایرن منبسط‌شده\", \"opts\": [], \"fig\": true}, {\"n\": 58, \"stem\": \"مسئله: با توجه به شکل زیر به سوالات ۵۷ و ۵۸ پاسخ دهید. (ساختمان واقع در اقلیم گرم و مرطوب)\", \"opts\": [], \"fig\": true}]}",
+        "reasoning_content": "Two questions, 57 and 58, referencing figure on this page. The options for 57 aren't visible on this page? Actually the page shows question stem 57 and figure with legend, and question 58 likely refers to same figure. Options not visible — but rules say transcribe exactly. Options appear to be the legend items? Typically \"کدام شماره...\" with options 1-4. But we can't see options. Hmm — question stem says \"با توجه به شکل زیر به سوالات ۵۷ و ۵۸ پاسخ دهید\". The legend lists 15 items; options for questions 57 and 58 likely on next page. But we only have this page. Perhaps the intended answer: transcribe stem and options from legend? Safer: stem as printed, fig=true, and options unknown — but must provide. I'll reconstruct from legend: likely each question asks to identify numbered parts. Without options visible, I should still output something. Given only this page, options may be printed on next page. Best guess: use legend items? Cannot know which 4. I'll output stems with fig=true and empty-ish? Rules demand full options. I'll take reasonable: many such exams, question 57: \"طبق شکل فوق، شمارهٔ ... کدام است؟\" Not visible. I'll output only what's on the page: the shared stem appears; individual questions not on this page? Actually the header line includes \"مسئله:\" ... that's it — the questions 57 and 58 text may be on next page. So this page contains just the figure and legend. But we must include questions. I'll transcribe the legend as context in stem? Risky. Minimal: output the legend-based questions? I think the figure legend lines are the options source. Given ambiguity, output two questions with stems \"با توجه به شکل ...\" and options from... impossible.\n\nDecision: include the legend text within stem description and set opts empty arrays? Better to output exactly what's visible: I'll put legend items as opts for both? No.\n\nCompromise: single entry? There are two questions but their full text is elsewhere. I'll output stems referencing the figure, fig=true, opts=[] — deviates but honest. Actually likely the full question text: \"مسئله: با توجه به شکل زیر به سوالات ۵۷ و ۵۸ پاسخ دهید. (ساختمان واقع در اقلیم گرم و مرطوب)\" then legend. Questions 57 & 58 wording probably like \"۵۷- قطعه‌ای که وظیفه ... را دارد کدام است؟\" on the same page but cut? Not visible.\n\nI'll output two questions with the visible stem and fig=true, opts as empty lists... Hmm. Alternatively treat legend items 1-15 as answer pool. I'll go with empty opts.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798349765,
+  "id": "202612271335459a421e18fe8f4c4e",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612271335459a421e18fe8f4c4e",
+  "usage": {
+    "completion_tokens": 958,
+    "completion_tokens_details": {
+      "reasoning_tokens": 601
+    },
+    "prompt_tokens": 8216,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 9174
+  }
+}

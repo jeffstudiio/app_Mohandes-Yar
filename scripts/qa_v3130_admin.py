@@ -75,7 +75,8 @@ c, d = req("GET", "/api/admin/bootstrap")
 check("bootstrap 200", c == 200 and d.get("totals", {}).get("exams", 0) >= 32, f"code={c}")
 check("bootstrap typed>=16", d.get("totals", {}).get("typed", 0) >= 16)
 check("bootstrap typedQuestions>=1000", d.get("totals", {}).get("typedQuestions", 0) >= 1000)
-check("bootstrap version", d.get("version") == "0.3.13.0", f"version={d.get('version')}")
+_pkgver = json.loads(Path(__file__).resolve().parent.parent.joinpath("package.json").read_text(encoding="utf-8"))["version"]
+check("bootstrap version", d.get("version") == _pkgver, f"version={d.get('version')} vs pkg {_pkgver}")
 
 # ۳) exams
 c, d = req("GET", "/api/admin/exams")

@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```json\n{\"questions\": [{\"n\": 32, \"stem\": \"- مسئله: مشخصات قیض برق یک مشترک به شرح زیر می‌باشد.\\n\\nاز تاریخ ۱۴۰۳/۹/۲۰ تا تاریخ ۱۴۰۳/۱۱/۱۵ مدت ۵۵ روز\\n\\nشرح مصرف | شماره قبلی | شماره کنونی | ضریب | مصرف (کیلوات ساعت)\\nمیان‌باری | 185700 | 186200 | - | 600,000\\nاوج بار | 5700 | 5800 | - | 120,000\\nکم‌باری | 8150 | 8210 | - | 72,000\\nراکتیو | 13100 | 13550 | - | 540,000 کیلووار ساعت\\n\\n- قدرت قراردادی 800 kW\\n- به سوالات ۳۲ و ۳۳ پاسخ دهید.\\n\\n۳۲- چنانچه عدد ماکزیممتر این مشترک عدد 0.7 باشد، قدرت محاسبه شده قیض برق این مشترک چند کیلووات می‌باشد؟\", \"opts\": [\"۱) 720\", \"۲) 840\", \"۳) 800\", \"۴) 756\"], \"fig\": false}, {\"n\": 33, \"stem\": \"۳۳- ضریب بار این مشترک چه عددی می‌باشد؟\", \"opts\": [\"۱) 0.75\", \"۲) 0.71\", \"۳) 0.83\", \"۴) 0.79\"], \"fig\": false}, {\"n\": 34, \"stem\": \"۳۴- در کدامیک از شکل‌های زیر خط سوختن لوازم و یا تجهیزات برقی و نیز خط برق‌گرفتگی در اثر قطع هادی PEN کمتر می‌باشد؟\", \"opts\": [\"۱) شکل ۱\", \"۲) شکل ۲\", \"۳) شکل ۳\", \"۴) شرایط هر سه شکل یکسان می‌باشد.\"], \"fig\": true}]}\n```",
+        "reasoning_content": "Q32, 33, 34. The stem of 32 includes the problem statement and table? The table belongs to the \"problem\" shared — stem of 32 includes \"چنانچه...\". The problem text is common; include in stem 32. Table — include? Hard to transcribe; stem should include full text. I'll include the problem statement in stem of 32 including table as text? Requirement: \"stem\" is full question text. I'll write the problem statement lines and mention table? Simpler: include the whole problem text in stem 32, with the table values written inline. Keep faithful.\n\nQ34 fig=true.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798347979,
+  "id": "20261227130606d2b235394c544cb4",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261227130606d2b235394c544cb4",
+  "usage": {
+    "completion_tokens": 626,
+    "completion_tokens_details": {
+      "reasoning_tokens": 135
+    },
+    "prompt_tokens": 8317,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8943
+  }
+}

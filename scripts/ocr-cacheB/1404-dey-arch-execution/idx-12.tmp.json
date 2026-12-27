@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 53, \"stem\": \"با توجه به شکل زیر سوالات ۵۳ تا ۵۷ پاسخ دهید.\", \"opts\": [\"گزینه ۱\", \"گزینه ۲\", \"گزینه ۳\", \"گزینه ۴\"], \"fig\": true}]}",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798349576,
+  "id": "20261227133252b67e9ac1b22b440d",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261227133252b67e9ac1b22b440d",
+  "usage": {
+    "completion_tokens": 69,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 8216,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8285
+  }
+}
