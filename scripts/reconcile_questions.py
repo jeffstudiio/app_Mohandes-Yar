@@ -157,7 +157,15 @@ def reconcile(exam_id: str) -> dict | None:
 
 def main():
     report = {}
+    skipped = []
     for exam_id in EXAMS:
+        # آزمون‌هایی که هنوز هیچ OCR پایه‌ای ندارند (مثل ثبت‌شده‌های ۱۴۰۳) را رد کن، نه شکست کل
+        exam_cache = CACHE["A"] / exam_id
+        has_any_cache = exam_cache.exists() and any(exam_cache.glob("idx-*.json"))
+        if not has_any_cache:
+            print(f"-- skip {exam_id} (هنوز OCR ندارد)")
+            skipped.append(exam_id)
+            continue
         r = reconcile(exam_id)
         if r is None:
             print(f"شکست در {exam_id} — خروجی ننوشته شد")
@@ -168,7 +176,7 @@ def main():
                     "rule": "2-of-3 majority; else thinking pass (C>B>A)",
                     "exams": report}, ensure_ascii=False, indent=1), encoding="utf-8")
     total = sum(r["diffCount"] for r in report.values())
-    print(f"=== کل اختلاف‌های تطبیق‌شده: {total}")
+    print(f"=== کل اختلاف‌های تطبیق‌شده: {total} | skipped: {len(skipped)}")
 
 
 if __name__ == "__main__":

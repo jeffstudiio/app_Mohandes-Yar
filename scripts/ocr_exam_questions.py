@@ -176,7 +176,7 @@ def process_exam(exam_id: str, workers: int, budget_deadline, max_pages: int | N
     return exam, pdf_path, pages
 
 
-def merge_exam(exam_id: str) -> dict | None:
+def merge_exam(exam_id: str, save: bool = True) -> dict | None:
     """از چک‌پوینت‌ها سؤالات را merge و اعتبارسنجی می‌کند؛ خروجی فایل نهایی.
 
     شماره‌گذاری ترتیبی: سؤالات هر صفحه با شمارهٔ چاپ‌شده مرتب و سپس پیوسته با
@@ -254,6 +254,9 @@ def merge_exam(exam_id: str) -> dict | None:
         "sourceFile": exam["sourceFile"],
     }
     out_db = DB / "exam-questions"
+    if not save:
+        # حالت اعتبارسنجی صرف (--check): فایل نهایی (schemaVersion 2 از reconcile) دست‌نخورده می‌ماند
+        return None
     out_db.mkdir(exist_ok=True)
     (out_db / f"{exam_id}.json").write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
     PUB_DIR.mkdir(parents=True, exist_ok=True)
@@ -278,7 +281,7 @@ def main():
         if exam_id not in EXAMS:
             sys.exit(f"examId ناشناخته: {exam_id}")
         if args.check:
-            merge_exam(exam_id)
+            merge_exam(exam_id, save=False)
             continue
         exam, pdf_path, pages = process_exam(exam_id, args.workers, deadline, args.max_pages)
         pending = [i for i in range(len(pages)) if not page_checkpoint(exam_id, i).exists()]
