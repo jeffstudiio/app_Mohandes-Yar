@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 
 const CONTENT_VERSION = "محتوای واقعی APK نسخه ۱.۰.۰ + متن کامل ۲۳ مبحث مقررات (۱۴۰۴) + ۳ کتاب تخصصی";
-const APP_VERSION = "V3.13.5 · Build ۱۴۰۴.۱۰";
+const APP_VERSION = "V3.14.0 · Build ۱۴۰۴.۱۰";
 
 export default function Settings({ bootstrap }: { bootstrap: Bootstrap | null }) {
   const router = useRouter();

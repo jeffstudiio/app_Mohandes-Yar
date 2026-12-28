@@ -7,7 +7,7 @@
 ۳) کلید: پوشش کامل ۱..N بدون تکرار؛ مقادیر ۱..۴؛ حذف‌ها دقیق (بر پایهٔ وریفای بصری)
 ۴) صفحات دفترچه: تعداد فایل روی دیسک == طول paperPages؛ HTTP 200 صفحهٔ اول هر آزمون
 ۵) چک‌های مشخص کلید (وریفای بصری ترافیک و عمران-نظارت)
-۶) اپ: ریشهٔ dev و نسخهٔ 0.3.13.3 در package.json
+۶) اپ: ریشهٔ dev و نسخهٔ 0.3.14.0 در package.json
 """
 import json
 import pathlib
@@ -159,7 +159,7 @@ check('سال‌های آرشیو = {1403,1404}', years == [1403, 1404], f'got {
 
 # اپ
 pkg = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))
-check('package.json = 0.3.13.3', pkg['version'] == '0.3.13.3')
+check('package.json = 0.3.14.0', pkg['version'] == '0.3.14.0')
 st, blob = http_get(f'{BASE}/')
 check('ریشهٔ dev = 200', st == 200)
 
