@@ -6,8 +6,10 @@
 // تصاویر دفترچه (public/exams/<id>/pNN.jpg) lazy و فقط حین مطالعه بارگیری می‌شوند.
 // V3.8.0: سؤالات تایپی (رونویسی vision از دفترچهٔ رسمی — scripts/ocr_exam_questions.py)
 // در فایل جدا db/exam-questions/<id>.json با نگاشت سؤال→صفحهٔ دفترچه؛ lazy + کش آفلاین.
+// V3.13.5: واکشی مقاوم چندمسیره + no-cache آرشیو — ریشه‌ای رفع «آرشیو خالی» روی
+// WebView با کش کهنه یا هر هاست/مسیری غیر از مسیر بیلد (static-data.ts).
 
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+import { fetchStaticData, staticAssetPath } from "./static-data";
 
 export type OfficialExam = {
   id: string;
@@ -50,22 +52,21 @@ const EMPTY_ARCHIVE: OfficialArchive = { schemaVersion: 1, generatedAt: "", exam
 
 let cacheP: Promise<OfficialArchive> | null = null;
 
-/** آرشیو را یک‌بار می‌گیرد و کش می‌کند؛ آفلاین/خطا → آرشیو خالی (UI حالت خالی دارد) */
+/** آرشیو را یک‌بار می‌گیرد و کش می‌کند؛ آفلاین/خطا → آرشیو خالی (UI حالت خالی دارد).
+ *  V3.13.5: no-cache — پاسخ 404/خالیِ کش‌شدهٔ WebView هرگز دوباره آرشیو را خالی نشان ندهد؛
+ *  فایل کوچک است و revalidation روی GitHub Pages با 304 ارزان است. */
 export function fetchOfficialArchive(): Promise<OfficialArchive> {
   if (!cacheP) {
-    cacheP = fetch(`${BASE}/data/official-exams.json`)
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json() as Promise<OfficialArchive>;
-      })
+    cacheP = fetchStaticData<OfficialArchive>("official-exams.json", { cache: "no-cache" })
+      .then((a) => (Array.isArray(a?.exams) ? a : EMPTY_ARCHIVE))
       .catch(() => EMPTY_ARCHIVE);
   }
   return cacheP;
 }
 
-/** مسیر کامل تصویر دفترچه — BASE_PATH در دیپلوی GitHub Pages لازم است */
+/** مسیر کامل تصویر دفترچه — از مسیر برندهٔ کشف‌شدهٔ static-data (V3.13.5) */
 export function examImagePath(p: string): string {
-  return `${BASE}${p}`;
+  return staticAssetPath(p);
 }
 
 export type PeriodGroup = { period: string; periodOrder: number; exams: OfficialExam[] };
@@ -222,11 +223,7 @@ export function fetchExamQuestions(examId: string): Promise<ExamQuestions | null
   const store = lsGet(examId);
   const entry: QCache = {
     store,
-    live: fetch(`${BASE}/data/exam-questions/${examId}.json`)
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json() as Promise<ExamQuestions>;
-      })
+    live: fetchStaticData<ExamQuestions>(`exam-questions/${examId}.json`)
       .then((d) => {
         if (d?.examId !== examId || !Array.isArray(d.questions) || !d.questions.length) throw new Error("bad payload");
         entry.store = d;

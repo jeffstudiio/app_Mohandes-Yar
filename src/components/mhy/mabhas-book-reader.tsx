@@ -16,6 +16,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MhyQuestion } from "@/lib/mhy/content-core";
 import { api } from "@/lib/mhy/api";
+import { fetchStaticData } from "@/lib/mhy/static-data";
 import { useMhy, mabhasTitle } from "@/lib/mhy/store";
 import { faNum } from "@/lib/mhy/engines";
 import { LoadingBlock, EmptyState, SearchField, Eyebrow, ProgressBar, CheckBadge, MabhasCover, BidiText } from "./ui";
@@ -102,13 +103,9 @@ export default function MabhasBookReader({
   const [m2Questions, setM2Questions] = useState<MhyQuestion[]>([]);
 
   useEffect(() => {
-    const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-    const url = src ? `${BASE}${src}` : `${BASE}/data/mabhas${mabhas}-structure.json`;
-    fetch(url, { cache: "force-cache" })
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json();
-      })
+    // V3.13.5: واکشی چندمسیرهٔ مقاوم — فایل ساختار کتاب روی هر هاست/مسیری بار می‌شود
+    const rel = src ? src.replace(/^\/data\//, "") : `mabhas${mabhas}-structure.json`;
+    fetchStaticData<Mabhas2Book>(rel, { cache: "force-cache" })
       .then((j) => setBook(j))
       .catch(() => setError("ساختار کتاب بارگذاری نشد."));
     if (!isGuide) setLastStudy({ mabhas, bandId: null, kind: "regulation", at: Date.now() });

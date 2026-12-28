@@ -7,6 +7,7 @@ import { useMhy, mabhasTitle, competencyOfCode, DEFAULT_EXAM_1405 } from "@/lib/
 import { useExamRuntime } from "@/lib/mhy/exam-runtime";
 import { faNum, mabhasMastery, daysUntil, type QLite } from "@/lib/mhy/engines";
 import { jalaliLabel, jalaliFullLabel } from "@/lib/mhy/jalali";
+import { fetchStaticData } from "@/lib/mhy/static-data";
 import { Eyebrow, ReshteAvatar, Skeleton } from "./ui";
 import { ExamDateSheet } from "./exam-date-sheet";
 import { WeeklyActivitySheet } from "./weekly-activity-sheet";
@@ -117,8 +118,8 @@ export default function Dashboard({
   });
   useEffect(() => {
     let dead = false;
-    fetch(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/data/news.json`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("no-news"))))
+    // V3.13.5: واکشی چندمسیرهٔ مقاوم — روی هر هاست/مسیری کار می‌کند
+    fetchStaticData<{ items?: NewsItem[] }>("news.json", { cache: "no-store" })
       .then((j: { items?: NewsItem[] }) => {
         const items = (j.items ?? []).filter((n) => n?.title && n?.link).slice(0, 40);
         if (!items.length) return;

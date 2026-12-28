@@ -8,6 +8,7 @@
 import * as core from "./content-core";
 import type { Bootstrap, MhyQuestion, QuestionFilter, SearchHit, MhyBand, MhyLesson } from "./content-core";
 import { BOOT_STATIC } from "./boot-static";
+import { fetchStaticData } from "./static-data";
 
 const STATIC = process.env.NEXT_PUBLIC_DATA_MODE === "static";
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -18,9 +19,10 @@ function store(): Promise<core.ContentStore> {
   if (!storeP) {
     // تایم‌اوت بلند — content.json حجیم است؛ روی شبکهٔ ضعیف (ایران/GitHub Pages)
     // تایم‌اوت کوتاه دقیقاً همان باگ «انتخاب رشته باز نمی‌شود» را می‌سازد
+    // V3.13.5: واکشی چندمسیرهٔ مقاوم — روی هر هاست/مسیری کار می‌کند (static-data.ts)
     storeP = Promise.all([
-      fetchJson(`${BASE}/data/content.json`, 60000).then((j) => j as unknown),
-      fetchJson(`${BASE}/data/regulations.json`, 60000).then((j) => j as unknown),
+      fetchJsonStatic("content.json", 60000).then((j) => j as unknown),
+      fetchJsonStatic("regulations.json", 60000).then((j) => j as unknown),
     ]).then(([content, regulations]) => core.createStore(content as never, regulations as never));
   }
   return storeP;
@@ -51,6 +53,17 @@ async function fetchJson(url: string, timeoutMs = 9000): Promise<unknown> {
     const r = await fetch(url, { signal: ctrl.signal });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return r.json();
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+/** V3.13.5 — fetchJson برای فایل‌های data/ با کشف چندمسیره (تایم‌اوت روی هر تلاش) */
+async function fetchJsonStatic(rel: string, timeoutMs: number): Promise<unknown> {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    return await fetchStaticData(rel, { signal: ctrl.signal });
   } finally {
     clearTimeout(t);
   }
@@ -169,10 +182,7 @@ export const api = {
   async specialBook(bookId: string): Promise<{ bookId: string; title: string; bands: MhyBand[] } | null> {
     try {
       if (STATIC) {
-        const all = await fetch(`${BASE}/data/special-books.json`).then((r) => {
-          if (!r.ok) throw new Error("special-books.json load failed");
-          return r.json();
-        });
+        const all = await fetchJsonStatic("special-books.json", 30000) as Record<string, { title: string; bands: MhyBand[] }>;
         const b = all?.[bookId];
         return b ? { bookId, title: b.title, bands: b.bands } : null;
       }
