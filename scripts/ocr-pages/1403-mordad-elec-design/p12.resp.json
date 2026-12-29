@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 34, \"stem\": \"-مسئله: سیستم توزیع برق پروژه‌ای مطابق شکل زیر می‌باشد. پروژه دارای دو موتورخانه می‌باشد. که هر موتورخانه شامل 8 موتور به ظرفیت هر کدام 50 kW با مشخصات زیر می‌باشد. P= 50 kW، cosφ= 0.88، η= 0.95، 400 V، N=8. جریان راه‌اندازی موتورها در حالت‌های مختلف بشرح زیر می‌باشد. راه‌اندازی به‌صورت مستقیم IStart/IN=6، راه‌اندازی به‌صورت ستاره-مثلث IStart/IN=2، تغذیه از طریق VFD IStart/IN=1.25، تغذیه از طریق سافت استارتر (راه‌انداز نرم) IStart/IN=3. - ساخت استارت‌ها (راه‌اندازهای نرم) دارای با‌ی‌پس داخلی می‌باشند. به سوالات 34 و 35 پاسخ دهید. 34- چنانچه موتورهای موتورخانه شماره 1 به‌صورت مستقیم راه‌اندازی شده و نیز موتورهای موتورخانه شماره 2 از طریق VFD تغذیه گردند، حداقل قدرت قطع کلیدهای CB1، CB2، CB3 و CB4 چقدر می‌باشد؟\", \"opts\": [\"1) CB4=75 kA و CB3=50 kA، CB2=50 kA، CB1=40 kA\", \"2) CB4=50 kA و CB3=50 kA، CB2=50 kA، CB1=40 kA\", \"3) CB4=50 kA و CB3=50 kA، CB2=40 kA، CB1=40 kA\", \"4) CB4=75 kA و CB3=75 kA، CB2=40 kA، CB1=40 kA\"], \"fig\": true}, {\"n\": 35, \"stem\": \"35- چنانچه موتورهای موتورخانه شماره 1 به‌صورت مستقیم راه‌اندازی شده و نیر موتورهای موتورخانه شماره 2 از طریق سافت استارتر (راه‌اندازی نرم) تغذیه گردند، حداقل قدرت قطع کلیدهای CB1، CB2، CB3 و CB4 چقدر می‌باشد؟\", \"opts\": [\"1) CB4=50 kA و CB3=50 kA، CB2=50 kA، CB1=40 kA\", \"2) CB4=50 kA و CB3=50 kA، CB2=40 kA، CB1=40 kA\", \"3) CB4=75 kA و CB3=50 kA، CB2=50 kA، CB1=40 kA\", \"4) CB4=75 kA و CB3=75 kA، CB2=75 kA، CB1=40 kA\"], \"fig\": false}]}",
+        "reasoning_content": "Two questions 34 and 35 share common stem; question 34 has fig=true. Question 35 refers to same figure — include stem text? Just transcribe stems as printed; question 35 stem begins \"چنانچه...\". Common stem belongs to 34.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798576384,
+  "id": "202612300432530d651bef2fc740c3",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612300432530d651bef2fc740c3",
+  "usage": {
+    "completion_tokens": 778,
+    "completion_tokens_details": {
+      "reasoning_tokens": 56
+    },
+    "prompt_tokens": 8317,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 9095
+  }
+}

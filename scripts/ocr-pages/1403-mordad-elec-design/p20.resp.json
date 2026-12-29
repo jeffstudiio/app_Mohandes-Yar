@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 59, \"stem\": \"کدامیک از سیستم‌های نیروی زیر در ساختمانی که شبکه کامپیوتر و فن‌آوری اطلاعات (IT) بصورت گسترده در آن استفاده می‌شود، مناسب می‌باشد؟\", \"opts\": [\"TNS\", \"TNS و TT\", \"TNS و TNC\", \"TT و TNC\"], \"fig\": false}, {\"n\": 60, \"stem\": \"رده‌بندی‌های مرکز داده بر چه اساس تعیین می‌گردد؟\", \"opts\": [\"براساس نیاز طرح و بهره‌بردار\", \"براساس نوع سیستم نیروی زمین (TN، TT و ...)\", \"براساس مشخصات، امنیت، تداوم فعالیت و غیره\", \"گزینه‌های ۱ و ۳ هر دو صحیح است.\"], \"fig\": false}]}",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798576445,
+  "id": "20261230043401b26f39bfeb964840",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261230043401b26f39bfeb964840",
+  "usage": {
+    "completion_tokens": 200,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 8216,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8416
+  }
+}

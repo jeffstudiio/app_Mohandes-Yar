@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 29, \"stem\": \"یک مجتمع مسکونی دارای 120 واحد مسکونی با کنتور 32 آمپر تکفاز برای هر واحد و یک کنتور با ظرفیت 120 کیلووات برای مصرف مشاعات مفروض است.\\nبه سوالات ۳۰ و ۳۱ پاسخ دهید.\", \"opts\": [], \"fig\": false}, {\"n\": 30, \"stem\": \"نقطه شروع برای محاسبه افت ولتاژ در یک مدار نهایی روشنایی پارکینگ چه می‌باشد؟\", \"opts\": [\"تابلو فشار ضعیف ترانسفورماتور پُست عمومی\", \"تابلو فشار ضعیف ترانسفورماتور اختصاصی ساختمان\", \"تابلو کنتوری\", \"تابلو توزیع خیابانی (شالتر)\"], \"fig\": false}, {\"n\": 31, \"stem\": \"کدام‌یک از شکل‌های زیر، دیاگرام تک‌خطی پُست برق این ساختمان می‌باشد؟\", \"opts\": [\"شکل 1\", \"شکل 2\", \"شکل 3\", \"هیچکدام\"], \"fig\": true}, {\"n\": 32, \"stem\": \"مناسب‌ترین مکان برای نصب دو فیدر ورودی با آمپراژ 1600A جهت داشتن کمترین ابعاد شینه تابلو چه نقطه‌ای می‌باشد؟ (ضریب همزمانی بارهای خروجی تابلو عدد یک می‌باشد)\", \"opts\": [\"A و G\", \"B و E\", \"B و F\", \"هر دو فیدر در نقطه D\"], \"fig\": true}, {\"n\": 33, \"stem\": \"افت ولتاژ در مسیرهای a، b و c چند درصد می‌باشد؟\", \"opts\": [\"a=4% ، b=2% و c=1%\", \"a=4% ، b=2% و c=2%\", \"a=4% ، b=1% و c=2%\", \"a=5% ، b=2% و c=1%\"], \"fig\": true}]}",
+        "reasoning_content": "Transcribe questions 30-33 (and preamble of 29? The first text is part of question 29 stem \"به سوالات ۲۰ و ۳۱ پاسخ دهید\" — actually stem includes the case text; I'll include it as question 29? The question number isn't shown clearly but likely ۲۹ continuing. The text \"به سوالات ۳۰ و ۳۱ پاسخ دهید\" suggests previous question 29. I'll include the case as question 29 with its stem.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798576373,
+  "id": "202612300432433e1565f2268d4fc1",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612300432433e1565f2268d4fc1",
+  "usage": {
+    "completion_tokens": 618,
+    "completion_tokens_details": {
+      "reasoning_tokens": 111
+    },
+    "prompt_tokens": 8317,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8935
+  }
+}

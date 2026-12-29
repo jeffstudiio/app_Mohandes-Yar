@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"answers\": []}",
+        "reasoning_content": "No target questions (59) visible; questions shown 1–6, 31–36.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798579218,
+  "id": "202612300520157967e52d379d469d",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612300520157967e52d379d469d",
+  "usage": {
+    "completion_tokens": 27,
+    "completion_tokens_details": {
+      "reasoning_tokens": 21
+    },
+    "prompt_tokens": 7673,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 7700
+  }
+}

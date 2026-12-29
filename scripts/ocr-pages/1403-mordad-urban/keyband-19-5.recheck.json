@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"answers\": [{\"n\": 50, \"a\": 3}, {\"n\": 51, \"a\": 4}, {\"n\": 52, \"a\": 2}, {\"n\": 53, \"a\": 2}, {\"n\": 54, \"a\": 1}, {\"n\": 55, \"a\": 1}, {\"n\": 20, \"a\": 3}, {\"n\": 21, \"a\": 1}, {\"n\": 22, \"a\": 4}, {\"n\": 23, \"a\": 2}, {\"n\": 24, \"a\": 1}, {\"n\": 25, \"a\": 2}]}",
+        "reasoning_content": "List not provided beyond example? The user's list seems missing; visible numbers 50-55, 20-25. Example asked 59. No list given—maybe just read all? I'll output visible: 50→3, 51→4, 52→2, 53→2, 54→1, 55→1, 20→3, 21→1, 22→4, 23→2, 24→1, 25→2. But instruction says only listed ones; none listed except example 59. Hmm. Safer: output all visible.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798579269,
+  "id": "202612300521038250b0fc93324369",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612300521038250b0fc93324369",
+  "usage": {
+    "completion_tokens": 277,
+    "completion_tokens_details": {
+      "reasoning_tokens": 128
+    },
+    "prompt_tokens": 7673,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 7950
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"answers\": [{\"n\": 37, \"a\": 2}, {\"n\": 38, \"a\": 4}, {\"n\": 39, \"a\": 2}, {\"n\": 40, \"a\": 3}, {\"n\": 41, \"a\": 1}, {\"n\": 42, \"a\": 3}, {\"n\": 43, \"a\": 4}]}",
+        "reasoning_content": "Questions 37–43 visible. User gave no list; return visible ones? Instruction: read only cells whose number in list; list not provided explicitly (example only). Return all visible.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798579332,
+  "id": "20261230052209f7c3f91451e744f6",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261230052209f7c3f91451e744f6",
+  "usage": {
+    "completion_tokens": 128,
+    "completion_tokens_details": {
+      "reasoning_tokens": 39
+    },
+    "prompt_tokens": 7673,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 7801
+  }
+}

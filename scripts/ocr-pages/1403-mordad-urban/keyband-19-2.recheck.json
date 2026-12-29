@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"answers\": [{\"n\": 1, \"a\": 1}, {\"n\": 2, \"a\": 4}, {\"n\": 3, \"a\": 2}, {\"n\": 4, \"a\": 3}, {\"n\": 5, \"a\": 1}, {\"n\": 6, \"a\": 2}, {\"n\": 31, \"a\": 2}, {\"n\": 32, \"a\": 3}, {\"n\": 33, \"a\": 1}, {\"n\": 34, \"a\": 4}, {\"n\": 35, \"a\": 2}, {\"n\": 36, \"a\": 3}]}",
+        "reasoning_content": "No list given; questions 31–36 and 1–6 visible. No target list provided—read all visible? The prompt says \"فهرست زیر\" but no list. I'll output all visible.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798579238,
+  "id": "202612300520347542807d8a8f453c",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612300520347542807d8a8f453c",
+  "usage": {
+    "completion_tokens": 194,
+    "completion_tokens_details": {
+      "reasoning_tokens": 45
+    },
+    "prompt_tokens": 7673,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 7867
+  }
+}

@@ -81,9 +81,9 @@ for eid in PAGES:
 st, blob = http_get(f'{BASE}/')
 check('ریشهٔ dev = 200', st == 200, f'st={st}')
 pkg = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))
-check('نسخهٔ 0.3.17.0', pkg['version'] == '0.3.17.0', pkg['version'])
+check('نسخهٔ 0.3.18.0', pkg['version'] == '0.3.18.0', pkg['version'])
 stt = (ROOT / 'src' / 'components' / 'mhy' / 'settings.tsx').read_text(encoding='utf-8')
-check('APP_VERSION V3.17.0', 'V3.17.0' in stt)
+check('APP_VERSION V3.18.0', 'V3.18.0' in stt)
 
 print(f'\n==== QA نتیجه: {ok} پاس / {fail} خطا ====')
 sys.exit(1 if fail else 0)

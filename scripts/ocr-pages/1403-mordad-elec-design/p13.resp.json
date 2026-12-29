@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 36, \"stem\": \"- مشکله: شدت روشنایی نقطه‌ای سطح کار یک فضا مطابق شکل زیر است.\\nبا توجه به شکل زیر به سوالات ۳۶ تا ۳۸ پاسخ دهید.\\nشدت روشنایی متوسط سطح کار چند لوکس می‌باشد؟\", \"opts\": [\"650\", \"750\", \"700\", \"850\"], \"fig\": true}, {\"n\": 37, \"stem\": \"شدت روشنایی محیط مجاور سطح کار چند لوکس می‌باشد؟\", \"opts\": [\"250\", \"280\", \"300\", \"500\"], \"fig\": true}, {\"n\": 38, \"stem\": \"شدت روشنایی محیط زمینه چند لوکس می‌باشد؟\", \"opts\": [\"93\", \"165\", \"100\", \"110\"], \"fig\": true}, {\"n\": 39, \"stem\": \"- مشکله: با توجه به اطلاعات زیر به سوالات ۳۹ و ۴۰ پاسخ دهید.\\n• ارتفاع کف به کف طبقه همکف و طبقه اول یک ساختمان تجاری 6 متر می‌باشد.\\n• زاویه شیب پلکان برقی 30 درجه می‌باشد.\\n• عرض پله برقی 1 متر می‌باشد.\\n• عمق پله، پلکان برقی 40 سانتی‌متر می‌باشد.\\n• حداکثر زمان سفر (Travel Time) برای رسیدن از طبقه همکف به طبقه اول و یا بالعکس 20 ثانیه می‌باشد.\\nحداقل و حداکثر تعداد افراد جابه‌جا شده در ساعت چقدر می‌باشد؟\", \"opts\": [\"6200 و 10800\", \"9350 و 10800\", \"10800 و 13500\", \"10800 و 10125\"], \"fig\": false}, {\"n\": 40, \"stem\": \"حداقل زمان سفر Travel Time چند ثانیه می‌باشد؟\", \"opts\": [\"12\", \"18\", \"14\", \"16\"], \"fig\": false}]}",
+        "reasoning_content": "The page has a stem (مشکله) plus questions 36-40. Include stem? Schema only questions. The first item is a problem statement without number; questions 36-40. Question 36-38 refer to figure. I'll include the مشکل text as a question? Better: include it as part of stem of 36? Rules say transcribe exactly; only questions. I'll include the مشکل as stem for 36-38? Safer: include it as an entry with n? Not numbered. I'll put it into stems of 36,37,38? That duplicates. Perhaps include it as its own question with n=36 and move others? Hmm. Simplest: include the مشکل text within stems of questions 36-38 prefixed. But \"عیناً\" — I'll add the مشکل text to stem of 36 only? Ambiguous. I'll include it as a separate \"question\" with n=36? No.\n\nDecision: include the مشکل text in stems of 36,37,38 (each references it). Actually more standard transcription: stem of 36 includes the whole مشکل. But then 37,38 rely on figure too (fig=true). I'll prefix مشکل to 36 only and set fig true for 36-38.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798576396,
+  "id": "20261230043304bf431005be8143b3",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261230043304bf431005be8143b3",
+  "usage": {
+    "completion_tokens": 763,
+    "completion_tokens_details": {
+      "reasoning_tokens": 273
+    },
+    "prompt_tokens": 8216,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8979
+  }
+}

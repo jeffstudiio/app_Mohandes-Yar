@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"answers\": [{\"n\": 37, \"a\": 1}, {\"n\": 38, \"a\": 4}, {\"n\": 39, \"a\": 3}, {\"n\": 40, \"a\": 2}, {\"n\": 41, \"a\": 4}, {\"n\": 42, \"a\": 2}, {\"n\": 7, \"a\": 1}, {\"n\": 8, \"a\": 1}, {\"n\": 9, \"a\": 3}, {\"n\": 10, \"a\": 3}, {\"n\": 11, \"a\": 1}, {\"n\": 12, \"a\": 2}]}",
+        "reasoning_content": "Image contains questions 37,38,39,40,41,42 and 7,8,9,10,11,12. Asked list seems empty? The prompt gives no explicit list... only example. There's no target list; but \"فقط سلول‌هایی را که شمارهٔ سؤالشان در فهرست زیر است\" — list missing. Safer: read all visible? The example mentions 59. No list provided, so output visible answers? I'll output all.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798579260,
+  "id": "2026123005205466e289ba048b478c",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026123005205466e289ba048b478c",
+  "usage": {
+    "completion_tokens": 256,
+    "completion_tokens_details": {
+      "reasoning_tokens": 107
+    },
+    "prompt_tokens": 7673,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 7929
+  }
+}

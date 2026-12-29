@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"answers\": [{\"n\": 56, \"a\": 4}, {\"n\": 57, \"a\": 3}, {\"n\": 58, \"a\": 1}, {\"n\": 59, \"a\": 1}, {\"n\": 60, \"a\": 1}, {\"n\": 26, \"a\": 4}, {\"n\": 27, \"a\": 1}, {\"n\": 28, \"a\": 2}, {\"n\": 29, \"a\": 3}, {\"n\": 30, \"a\": 4}]}",
+        "reasoning_content": "No list given explicitly? The prompt says list but only example. Read 56-60, 26-30.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798579273,
+  "id": "202612300521098fa793b1a6594823",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612300521098fa793b1a6594823",
+  "usage": {
+    "completion_tokens": 150,
+    "completion_tokens_details": {
+      "reasoning_tokens": 25
+    },
+    "prompt_tokens": 7490,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 7640
+  }
+}

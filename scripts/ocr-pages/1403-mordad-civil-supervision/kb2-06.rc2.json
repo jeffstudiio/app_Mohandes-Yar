@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"answers\": []}",
+        "reasoning_content": "Questions visible: 38→4, 39→2, 40→3, 8→1, 9→2, 10→4. Requested: 43 not present.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798579822,
+  "id": "202612300530206a1af475689b4844",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612300530206a1af475689b4844",
+  "usage": {
+    "completion_tokens": 48,
+    "completion_tokens_details": {
+      "reasoning_tokens": 42
+    },
+    "prompt_tokens": 4384,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 4432
+  }
+}

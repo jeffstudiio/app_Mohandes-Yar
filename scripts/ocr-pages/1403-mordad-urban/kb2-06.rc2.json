@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"answers\": []}",
+        "reasoning_content": "No list given; visible questions 38,39,40,8,9,10. Target 43 not present.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798579377,
+  "id": "202612300522548d3299983da24bbb",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612300522548d3299983da24bbb",
+  "usage": {
+    "completion_tokens": 32,
+    "completion_tokens_details": {
+      "reasoning_tokens": 26
+    },
+    "prompt_tokens": 4384,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 4416
+  }
+}

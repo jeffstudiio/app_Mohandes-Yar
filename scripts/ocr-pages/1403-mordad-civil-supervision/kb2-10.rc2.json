@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"answers\": []}",
+        "reasoning_content": "Question 43 isn't in list? Visible: 49→3, 50→2, 51→3, 19→1, 20→4, 21→2. 43 not present.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798579830,
+  "id": "202612300530283b6bb1e954084604",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612300530283b6bb1e954084604",
+  "usage": {
+    "completion_tokens": 52,
+    "completion_tokens_details": {
+      "reasoning_tokens": 46
+    },
+    "prompt_tokens": 4384,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 4436
+  }
+}

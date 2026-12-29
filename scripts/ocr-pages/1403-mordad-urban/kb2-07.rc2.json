@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"answers\": []}",
+        "reasoning_content": "سؤال ۴۲ پاسخ ۲. ۴۳ نیست؟ سمت چپ: ۴۰→۲، ۴۱→۴، ۴۲→۲. سمت راست ۱۰→۲... فهرست فقط ۴۳؟ خروجی خالی؟ ۴۳ دیده نمی‌شود؛ فقط ۴۲ هست. پس [].",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798579380,
+  "id": "202612300522570084f0ea4684466e",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612300522570084f0ea4684466e",
+  "usage": {
+    "completion_tokens": 87,
+    "completion_tokens_details": {
+      "reasoning_tokens": 81
+    },
+    "prompt_tokens": 4384,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 4471
+  }
+}

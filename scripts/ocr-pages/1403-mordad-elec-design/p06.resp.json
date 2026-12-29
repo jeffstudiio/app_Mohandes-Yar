@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 121, \"stem\": \"به سوالات ۱۲ تا ۱۴ پاسخ دهید.\\n\\n۱۲-چنانچه موتور به‌صورت مستقیم راه‌اندازی شود، کابل تغذیه موتور برابر کدام گزینه است؟\", \"opts\": [\"4×35 mm²\", \"4×70 mm²\", \"4×50 mm²\", \"4×95 mm²\"], \"fig\": true}, {\"n\": 130, \"stem\": \"۱۳-چنانچه موتور از طریق راه‌انداز نرم (Soft Starter) تغذیه گردد، کابل تغذیه موتور برابر کدام گزینه است؟\", \"opts\": [\"4×95 mm²\", \"4×70 mm²\", \"4×50 mm²\", \"4×35 mm²\"], \"fig\": true}, {\"n\": 131, \"stem\": \"۱۴-چنانچه موتور از طریق VFD تغذیه گردد، کابل تغذیه موتور برابر کدام گزینه است؟\", \"opts\": [\"4×95 mm²\", \"4×70 mm²\", \"4×50 mm²\", \"4×35 mm²\"], \"fig\": true}]}",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798576329,
+  "id": "202612300432031590f50897a84537",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612300432031590f50897a84537",
+  "usage": {
+    "completion_tokens": 281,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 8216,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8497
+  }
+}

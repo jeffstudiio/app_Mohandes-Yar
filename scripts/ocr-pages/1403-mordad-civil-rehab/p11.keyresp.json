@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"keys\": [{\"n\": 1, \"a\": 2}, {\"n\": 2, \"a\": 4}, {\"n\": 3, \"a\": 2}, {\"n\": 4, \"a\": 3}, {\"n\": 5, \"a\": 4}, {\"n\": 6, \"a\": 1}, {\"n\": 7, \"a\": 1}, {\"n\": 8, \"a\": 3}, {\"n\": 9, \"a\": 4}, {\"n\": 10, \"a\": 1}, {\"n\": 11, \"a\": 3}, {\"n\": 12, \"a\": 2}, {\"n\": 13, \"a\": 1}, {\"n\": 14, \"a\": 2}, {\"n\": 15, \"a\": 3}, {\"n\": 16, \"a\": 4}, {\"n\": 17, \"a\": 3}, {\"n\": 18, \"a\": 1}, {\"n\": 19, \"a\": 2}, {\"n\": 20, \"a\": 4}, {\"n\": 21, \"a\": 3}, {\"n\": 22, \"a\": 1}, {\"n\": 23, \"a\": 2}, {\"n\": 24, \"a\": 4}, {\"n\": 25, \"a\": 4}, {\"n\": 26, \"a\": 1}, {\"n\": 27, \"a\": 3}, {\"n\": 28, \"a\": 2}, {\"n\": 29, \"a\": 1}, {\"n\": 30, \"a\": 4}], \"cancelled\": []}",
+        "reasoning_content": "Read table 1-30.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798578925,
+  "id": "20261230051519a82fc449260f469c",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261230051519a82fc449260f469c",
+  "usage": {
+    "completion_tokens": 377,
+    "completion_tokens_details": {
+      "reasoning_tokens": 8
+    },
+    "prompt_tokens": 8235,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8612
+  }
+}

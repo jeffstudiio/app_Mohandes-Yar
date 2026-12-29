@@ -1,0 +1,36 @@
+{
+ "method": "visual-zoom of printed key table",
+ "fixes": {
+  "1403-mordad-elec-supervision": [
+   {
+    "q": "59",
+    "vision_fullpage": 2,
+    "verified": 3
+   }
+  ],
+  "1403-mordad-urban": [
+   {
+    "q": "43",
+    "vision_fullpage": 3,
+    "verified": 1
+   },
+   {
+    "q": "44",
+    "vision_fullpage": 1,
+    "verified": 3
+   },
+   {
+    "q": "48",
+    "vision_fullpage": 3,
+    "verified": 2
+   }
+  ],
+  "1403-mordad-civil-supervision": [
+   {
+    "q": "31",
+    "vision_fullpage": 2,
+    "verified": 3
+   }
+  ]
+ }
+}

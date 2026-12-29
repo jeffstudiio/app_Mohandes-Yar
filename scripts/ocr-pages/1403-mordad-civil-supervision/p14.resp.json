@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 60, \"stem\": \"براساس مفاد شرایط عمومی قرارداد برای قراردادهای اجرای ساختمان حداکثر اختیارات صاحب‌کار در کاهش یا افزایش مبلغ قرارداد بدون انعقاد قرارداد الحاقی چقدر است؟\", \"opts\": [\"هرگونه افزایش مبلغ قرارداد توسط صاحب‌کار منوط به موافقت مجری می‌باشد.\", \"حداکثر 25 درصد مبلغ قرارداد\", \"صاحب‌کار می‌تواند تا 25 درصد مقدیر کارهای اجرایی را کاهش یا افزایش دهد.\", \"حداکثر 20 درصد مبلغ قرارداد\"], \"fig\": false}]}",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798578845,
+  "id": "2026123005140045158766ca8c4a8e",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026123005140045158766ca8c4a8e",
+  "usage": {
+    "completion_tokens": 163,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 8317,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8480
+  }
+}

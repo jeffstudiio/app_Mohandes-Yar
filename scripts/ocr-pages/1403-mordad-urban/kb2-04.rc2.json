@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"answers\": [{\"n\": 43, \"a\": 2}]}",
+        "reasoning_content": "43 appears: row 32|33, 31|1, 34|4, right side 4|2, 2|3, 3|2... Question 43: right column shows \"۳\" with answer \"۲\". So n=43, a=2.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798579372,
+  "id": "20261230052249446263d5dead457f",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261230052249446263d5dead457f",
+  "usage": {
+    "completion_tokens": 78,
+    "completion_tokens_details": {
+      "reasoning_tokens": 61
+    },
+    "prompt_tokens": 4384,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 4462
+  }
+}

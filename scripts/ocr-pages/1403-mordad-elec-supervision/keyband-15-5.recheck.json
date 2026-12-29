@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"answers\": []}",
+        "reasoning_content": "List to read: presumably questions 59 etc. Image shows 50-55 and 20-25. Requested list seems just 59? But 59 not visible. Output only found numbers matching list — the list isn't given beyond example. I'll output answers for visible? Instruction: only cells whose numbers in the list. No list given explicitly, so safest output empty? The example shows 59. 59 not in image. Return {\"answers\": []}.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798579228,
+  "id": "20261230052024a2322497e2274865",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261230052024a2322497e2274865",
+  "usage": {
+    "completion_tokens": 103,
+    "completion_tokens_details": {
+      "reasoning_tokens": 97
+    },
+    "prompt_tokens": 7673,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 7776
+  }
+}

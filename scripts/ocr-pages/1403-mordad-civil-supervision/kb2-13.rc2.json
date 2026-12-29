@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"answers\": []}",
+        "reasoning_content": "Question 43 appears: right table shows ۴↔۲۷? Actually columns: left table rows: ۳↔۵۷, ۱↔۵۸, ۴↔۵۹. Right table: ۴↔۲۷, ۲↔۲۸, ۱↔۲۹, and bottom partial ۳↔۳۰. Question 43 not visible.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798579836,
+  "id": "202612300530330af40fa8aa8b4919",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612300530330af40fa8aa8b4919",
+  "usage": {
+    "completion_tokens": 90,
+    "completion_tokens_details": {
+      "reasoning_tokens": 84
+    },
+    "prompt_tokens": 4384,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 4474
+  }
+}

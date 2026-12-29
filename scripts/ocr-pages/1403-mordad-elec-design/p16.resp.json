@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 38, \"stem\": \"مناسب‌ترین سایز کابل تغذیه تابلوی P1 از تابلوی MDP (مسیر AB) در شکل ۱ چچه می‌باشد؟\", \"opts\": [\"16 mm²\", \"10 mm²\", \"25 mm²\", \"6 mm²\"], \"fig\": true}, {\"n\": 39, \"stem\": \"مناسب‌ترین سایز کابل تغذیه تابلوی P1 از تابلوی MDP (مسیر AB) در شکل ۲ چچه می‌باشد؟\", \"opts\": [\"25 mm²\", \"10 mm²\", \"16 mm²\", \"6 mm²\"], \"fig\": true}]}",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798576415,
+  "id": "2026123004333001423e0bdd794a84",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026123004333001423e0bdd794a84",
+  "usage": {
+    "completion_tokens": 162,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 8216,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8378
+  }
+}

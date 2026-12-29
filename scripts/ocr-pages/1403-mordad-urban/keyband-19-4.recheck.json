@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"answers\": [{\"n\": 59, \"a\": 1}]}",
+        "reasoning_content": "Question 59 answer is 1 (bottom left column, \"۴۹ → ۱\").",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798579263,
+  "id": "20261230052100ee80db89632c4484",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261230052100ee80db89632c4484",
+  "usage": {
+    "completion_tokens": 37,
+    "completion_tokens_details": {
+      "reasoning_tokens": 20
+    },
+    "prompt_tokens": 7673,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 7710
+  }
+}

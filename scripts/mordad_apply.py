@@ -49,8 +49,13 @@ for eid in MORDAD_PDF_IDS:
             ocr_by_n[q["n"]] = {**q, "page": i + 1}
     else:
         gaps = [n for n in range(1, N + 1) if n not in ocr_by_n]
-        # ۱) qPage
-        qpage = {str(n): ocr_by_n[n]["page"] - 1 for n in range(1, N + 1) if n in ocr_by_n}
+        # ۱) qPage — از نگاشت فازی نهایی (mordad_gapfix) اگر موجود است
+        qf_path = ROOT / "scripts" / "mordad_qpage_final.json"
+        if qf_path.exists():
+            qf = json.loads(qf_path.read_text(encoding="utf-8"))
+            qpage = {str(n): int(v) for n, v in (qf.get(eid) or {}).items() if str(n).isdigit()}
+        else:
+            qpage = {str(n): ocr_by_n[n]["page"] - 1 for n in range(1, N + 1) if n in ocr_by_n}
         old_qp = typed.get("qPage") or {}
         typed["qPage"] = qpage
         # ۲) fig union

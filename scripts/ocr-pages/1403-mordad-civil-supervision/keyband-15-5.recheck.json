@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"answers\": [{\"n\": 50, \"a\": 2}, {\"n\": 51, \"a\": 3}, {\"n\": 52, \"a\": 1}, {\"n\": 53, \"a\": 4}, {\"n\": 54, \"a\": 1}, {\"n\": 55, \"a\": 3}, {\"n\": 56, \"a\": 2}, {\"n\": 20, \"a\": 4}, {\"n\": 21, \"a\": 2}, {\"n\": 22, \"a\": 2}, {\"n\": 23, \"a\": 1}, {\"n\": 24, \"a\": 3}, {\"n\": 25, \"a\": 4}, {\"n\": 26, \"a\": 1}]}",
+        "reasoning_content": "No list of question numbers given beyond example. Visible: 50–56 and 20–26. User didn't provide a target list; presumably include all visible. Return all.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798579340,
+  "id": "20261230052215b74497df191a457b",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261230052215b74497df191a457b",
+  "usage": {
+    "completion_tokens": 211,
+    "completion_tokens_details": {
+      "reasoning_tokens": 38
+    },
+    "prompt_tokens": 7673,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 7884
+  }
+}

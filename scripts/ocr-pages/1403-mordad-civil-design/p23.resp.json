@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 59, \"stem\": \"در تیر نشان داده شده در شکل زیر به ازای کدامیک از مقادیر زیر لنگر خمشی در تکیه‌گاه A برابر صفر خواهد بود؟ از تغییر طول محوری و تغییر شکل برشی تیر صرفنظر شود.\", \"opts\": [\"qL/P = 1\", \"qL/P = 8\", \"qL/P = 4\", \"qL/P = 2\"], \"fig\": true}, {\"n\": 60, \"stem\": \"در سازهٔ شکل زیر اگر از تغییر طول محوری و تغییر شکل برشی اغما صرفنظر شود، مقدار جابه‌جایی افقی در محل اثر بار P مطابق کدامیک از مقادیر زیر است؟ صلیبیت خمشی تمامی اعضا یکسان و برابر EI است.\", \"opts\": [\"5PL³/12EI\", \"3PL³/2EI\", \"2PL³/3EI\", \"7PL³/12EI\"], \"fig\": true}]}",
+        "reasoning_content": "Transcribe two questions with math in options. Use plain text for fractions like qL/P.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798578693,
+  "id": "20261230051128725f4bb54aef4d15",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261230051128725f4bb54aef4d15",
+  "usage": {
+    "completion_tokens": 260,
+    "completion_tokens_details": {
+      "reasoning_tokens": 20
+    },
+    "prompt_tokens": 8216,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8476
+  }
+}
