@@ -1,0 +1,280 @@
+{
+ "1403-mordad-elec-execution": {
+  "ocrQ": 60,
+  "typedQ": 60,
+  "N": 60,
+  "gaps": [],
+  "lowSim": [
+   [
+    12,
+    0.24
+   ],
+   [
+    17,
+    0.48
+   ],
+   [
+    18,
+    0.5
+   ],
+   [
+    19,
+    0.53
+   ],
+   [
+    22,
+    0.44
+   ],
+   [
+    39,
+    0.45
+   ],
+   [
+    58,
+    0.47
+   ]
+  ],
+  "optMiss": [],
+  "figNew": [
+   13,
+   17,
+   18,
+   19,
+   25
+  ],
+  "keyDiff": [],
+  "keyPage": null,
+  "qpage_filled": 60,
+  "issues": [
+   "کلید PDF در کش نیست"
+  ]
+ },
+ "1403-mordad-elec-design": {
+  "ocrQ": 8,
+  "typedQ": 60,
+  "N": 60,
+  "gaps": [
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16
+  ],
+  "lowSim": [
+   [
+    4,
+    0.48
+   ],
+   [
+    7,
+    0.33
+   ]
+  ],
+  "optMiss": [],
+  "figNew": [
+   5,
+   7
+  ],
+  "keyDiff": [],
+  "keyPage": null,
+  "qpage_filled": 8,
+  "issues": [
+   "کلید PDF در کش نیست"
+  ]
+ },
+ "1403-mordad-elec-supervision": {
+  "ocrQ": 0,
+  "typedQ": 60,
+  "N": 60,
+  "gaps": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "lowSim": [],
+  "optMiss": [],
+  "figNew": [],
+  "keyDiff": [],
+  "keyPage": null,
+  "qpage_filled": 0,
+  "issues": [
+   "کلید PDF در کش نیست"
+  ]
+ },
+ "1403-mordad-traffic": {
+  "ocrQ": 0,
+  "typedQ": 60,
+  "N": 60,
+  "gaps": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "lowSim": [],
+  "optMiss": [],
+  "figNew": [],
+  "keyDiff": [],
+  "keyPage": null,
+  "qpage_filled": 0,
+  "issues": [
+   "کلید PDF در کش نیست"
+  ]
+ },
+ "1403-mordad-urban": {
+  "ocrQ": 0,
+  "typedQ": 60,
+  "N": 60,
+  "gaps": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "lowSim": [],
+  "optMiss": [],
+  "figNew": [],
+  "keyDiff": [],
+  "keyPage": null,
+  "qpage_filled": 0,
+  "issues": [
+   "کلید PDF در کش نیست"
+  ]
+ },
+ "1403-mordad-civil-execution": {
+  "ocrQ": 0,
+  "typedQ": 60,
+  "N": 60,
+  "gaps": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "lowSim": [],
+  "optMiss": [],
+  "figNew": [],
+  "keyDiff": [],
+  "keyPage": null,
+  "qpage_filled": 0,
+  "issues": [
+   "کلید PDF در کش نیست"
+  ]
+ },
+ "1403-mordad-civil-rehab": {
+  "ocrQ": 0,
+  "typedQ": 30,
+  "N": 30,
+  "gaps": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "lowSim": [],
+  "optMiss": [],
+  "figNew": [],
+  "keyDiff": [],
+  "keyPage": null,
+  "qpage_filled": 0,
+  "issues": [
+   "کلید PDF در کش نیست"
+  ]
+ },
+ "1403-mordad-civil-excavation": {
+  "ocrQ": 0,
+  "typedQ": 30,
+  "N": 30,
+  "gaps": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "lowSim": [],
+  "optMiss": [],
+  "figNew": [],
+  "keyDiff": [],
+  "keyPage": null,
+  "qpage_filled": 0,
+  "issues": [
+   "کلید PDF در کش نیست"
+  ]
+ },
+ "1403-mordad-civil-design": {
+  "ocrQ": 0,
+  "typedQ": 60,
+  "N": 60,
+  "gaps": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "lowSim": [],
+  "optMiss": [],
+  "figNew": [],
+  "keyDiff": [],
+  "keyPage": null,
+  "qpage_filled": 0,
+  "issues": [
+   "کلید PDF در کش نیست"
+  ]
+ },
+ "1403-mordad-civil-supervision": {
+  "ocrQ": 0,
+  "typedQ": 60,
+  "N": 60,
+  "gaps": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "lowSim": [],
+  "optMiss": [],
+  "figNew": [],
+  "keyDiff": [],
+  "keyPage": null,
+  "qpage_filled": 0,
+  "issues": [
+   "کلید PDF در کش نیست"
+  ]
+ }
+}

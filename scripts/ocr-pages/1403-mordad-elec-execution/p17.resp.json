@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": []}",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798537493,
+  "id": "2026122917444925753c7ec75f4737",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026122917444925753c7ec75f4737",
+  "usage": {
+    "completion_tokens": 7,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 8317,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8324
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 7, \"stem\": \"تعداد باتری‌های UPS کامپیوترهای کل بیمارستان با توجه به اطلاعات زیر چه می‌باشد؟\\n- ضریب توان UPS=0.9\\n- راندمان اینورتر UPS=0.9\\n- زمان پشتیبانی UPS= ۱۵ دقیقه\\n- ولتاژ باس DC=12 ولت\\n- آمپر ساعت باتری‌ها=100Ah\", \"opts\": [\"۱) 49 عدد باتری 12 ولت 100 آمبر ساعت\", \"۲) 32 عدد باتری 12 ولت 100 آمبر ساعت\", \"۳) 42 عدد باتری 12 ولت 100 آمبر ساعت\", \"۴) هیچکدام\"], \"fig\": true}, {\"n\": 8, \"stem\": \"با توجه به اطلاعات زیر تعداد باتری‌های UPS اتاق‌های عمل بخش جراحی چند برابر تعداد باتری‌های UPS کامپیوترهای کل بیمارستان می‌باشد؟\\n- ضریب توان UPS=0.9\\n- راندمان اینورتر UPS=0.9\\n- زمان پشتیبانی UPS= ۱ ساعت\\n- ولتاژ باس DC=12 ولت\\n- آمپر ساعت باتری‌ها=100Ah\", \"opts\": [\"۱) 4\", \"۲) 1.5\", \"۳) 2.67\", \"۴) 2.5\"], \"fig\": false}]}",
+        "reasoning_content": "Two questions: 7 and 8. Include full stem with data list and table reference. Q7 has table on page → fig=true. Q8 fig=false? Q8 refers to data list, no table needed. I'll put full stems.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798537523,
+  "id": "202612291745156933213a53da422e",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612291745156933213a53da422e",
+  "usage": {
+    "completion_tokens": 393,
+    "completion_tokens_details": {
+      "reasoning_tokens": 52
+    },
+    "prompt_tokens": 8216,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8609
+  }
+}
