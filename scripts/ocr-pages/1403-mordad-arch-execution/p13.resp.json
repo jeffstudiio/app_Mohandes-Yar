@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"questions\": [{\"n\": 54, \"stem\": \"کدام‌یک از گزینه‌های زیر مربوط به شکل صحیح است؟\", \"opts\": [\"جزئیات 3 تا 8 صحیح ولی جدا کردن کف‌سازی در محل اتصال به دیوار با فوم صحیح نیست.\", \"جزئیات 3 تا 8 و جدا کردن کف‌سازی در دیوارهای گچ‌برگ با فوم صحیح هستند.\", \"جزئیات 3 تا 8 و جدا کردن کف‌سازی در محل اتصال به دیوار با فوم صحیح نیستند.\", \"جزئیات 3 تا 8 صحیح نیستند ولی جدا کردن کف‌سازی در محل اتصال به دیوار با فوم صحیح است.\"], \"fig\": true}]}",
+        "reasoning_content": "Only one question (54) on this page.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798643700,
+  "id": "20261230231455d2e354edfc0e4dea",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261230231455d2e354edfc0e4dea",
+  "usage": {
+    "completion_tokens": 194,
+    "completion_tokens_details": {
+      "reasoning_tokens": 11
+    },
+    "prompt_tokens": 8317,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8511
+  }
+}

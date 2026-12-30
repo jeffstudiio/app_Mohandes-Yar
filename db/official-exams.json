@@ -4010,8 +4010,25 @@
     "60": 4
    },
    "cancelled": [],
-   "paperPages": [],
-   "sourceFile": "معماری-اجرا-مرداد-1403.txt"
+   "paperPages": [
+    "/exams/1403-mordad-arch-execution/p01.jpg",
+    "/exams/1403-mordad-arch-execution/p02.jpg",
+    "/exams/1403-mordad-arch-execution/p03.jpg",
+    "/exams/1403-mordad-arch-execution/p04.jpg",
+    "/exams/1403-mordad-arch-execution/p05.jpg",
+    "/exams/1403-mordad-arch-execution/p06.jpg",
+    "/exams/1403-mordad-arch-execution/p07.jpg",
+    "/exams/1403-mordad-arch-execution/p08.jpg",
+    "/exams/1403-mordad-arch-execution/p09.jpg",
+    "/exams/1403-mordad-arch-execution/p10.jpg",
+    "/exams/1403-mordad-arch-execution/p11.jpg",
+    "/exams/1403-mordad-arch-execution/p12.jpg",
+    "/exams/1403-mordad-arch-execution/p13.jpg",
+    "/exams/1403-mordad-arch-execution/p14.jpg",
+    "/exams/1403-mordad-arch-execution/p15.jpg",
+    "/exams/1403-mordad-arch-execution/p16.jpg"
+   ],
+   "sourceFile": "معماری-اجرا-مرداد-1403.pdf"
   },
   {
    "id": "1403-mordad-arch-supervision",
@@ -4092,8 +4109,24 @@
     "60": 1
    },
    "cancelled": [],
-   "paperPages": [],
-   "sourceFile": "معماری-نظارت-مرداد-1403.txt"
+   "paperPages": [
+    "/exams/1403-mordad-arch-supervision/p01.jpg",
+    "/exams/1403-mordad-arch-supervision/p02.jpg",
+    "/exams/1403-mordad-arch-supervision/p03.jpg",
+    "/exams/1403-mordad-arch-supervision/p04.jpg",
+    "/exams/1403-mordad-arch-supervision/p05.jpg",
+    "/exams/1403-mordad-arch-supervision/p06.jpg",
+    "/exams/1403-mordad-arch-supervision/p07.jpg",
+    "/exams/1403-mordad-arch-supervision/p08.jpg",
+    "/exams/1403-mordad-arch-supervision/p09.jpg",
+    "/exams/1403-mordad-arch-supervision/p10.jpg",
+    "/exams/1403-mordad-arch-supervision/p11.jpg",
+    "/exams/1403-mordad-arch-supervision/p12.jpg",
+    "/exams/1403-mordad-arch-supervision/p13.jpg",
+    "/exams/1403-mordad-arch-supervision/p14.jpg",
+    "/exams/1403-mordad-arch-supervision/p15.jpg"
+   ],
+   "sourceFile": "معماری-نظارت-مرداد-1403.pdf"
   },
   {
    "id": "1403-mordad-mech-execution",
@@ -4174,8 +4207,21 @@
     "60": 3
    },
    "cancelled": [],
-   "paperPages": [],
-   "sourceFile": "مکانیک-اجرا-مرداد-1403.txt"
+   "paperPages": [
+    "/exams/1403-mordad-mech-execution/p01.jpg",
+    "/exams/1403-mordad-mech-execution/p02.jpg",
+    "/exams/1403-mordad-mech-execution/p03.jpg",
+    "/exams/1403-mordad-mech-execution/p04.jpg",
+    "/exams/1403-mordad-mech-execution/p05.jpg",
+    "/exams/1403-mordad-mech-execution/p06.jpg",
+    "/exams/1403-mordad-mech-execution/p07.jpg",
+    "/exams/1403-mordad-mech-execution/p08.jpg",
+    "/exams/1403-mordad-mech-execution/p09.jpg",
+    "/exams/1403-mordad-mech-execution/p10.jpg",
+    "/exams/1403-mordad-mech-execution/p11.jpg",
+    "/exams/1403-mordad-mech-execution/p12.jpg"
+   ],
+   "sourceFile": "مکانیک-اجرا-مرداد-1403.pdf"
   },
   {
    "id": "1403-mordad-mech-design",
@@ -4256,8 +4302,23 @@
     "60": 3
    },
    "cancelled": [],
-   "paperPages": [],
-   "sourceFile": "مکانیک-طراحی-مرداد-1403.txt"
+   "paperPages": [
+    "/exams/1403-mordad-mech-design/p01.jpg",
+    "/exams/1403-mordad-mech-design/p02.jpg",
+    "/exams/1403-mordad-mech-design/p03.jpg",
+    "/exams/1403-mordad-mech-design/p04.jpg",
+    "/exams/1403-mordad-mech-design/p05.jpg",
+    "/exams/1403-mordad-mech-design/p06.jpg",
+    "/exams/1403-mordad-mech-design/p07.jpg",
+    "/exams/1403-mordad-mech-design/p08.jpg",
+    "/exams/1403-mordad-mech-design/p09.jpg",
+    "/exams/1403-mordad-mech-design/p10.jpg",
+    "/exams/1403-mordad-mech-design/p11.jpg",
+    "/exams/1403-mordad-mech-design/p12.jpg",
+    "/exams/1403-mordad-mech-design/p13.jpg",
+    "/exams/1403-mordad-mech-design/p14.jpg"
+   ],
+   "sourceFile": "مکانیک-طراحی-مرداد-1403.pdf"
   },
   {
    "id": "1403-mordad-mech-supervision",
@@ -4338,8 +4399,22 @@
     "60": 3
    },
    "cancelled": [],
-   "paperPages": [],
-   "sourceFile": "مکانیک-نظارت-مرداد-1403.txt"
+   "paperPages": [
+    "/exams/1403-mordad-mech-supervision/p01.jpg",
+    "/exams/1403-mordad-mech-supervision/p02.jpg",
+    "/exams/1403-mordad-mech-supervision/p03.jpg",
+    "/exams/1403-mordad-mech-supervision/p04.jpg",
+    "/exams/1403-mordad-mech-supervision/p05.jpg",
+    "/exams/1403-mordad-mech-supervision/p06.jpg",
+    "/exams/1403-mordad-mech-supervision/p07.jpg",
+    "/exams/1403-mordad-mech-supervision/p08.jpg",
+    "/exams/1403-mordad-mech-supervision/p09.jpg",
+    "/exams/1403-mordad-mech-supervision/p10.jpg",
+    "/exams/1403-mordad-mech-supervision/p11.jpg",
+    "/exams/1403-mordad-mech-supervision/p12.jpg",
+    "/exams/1403-mordad-mech-supervision/p13.jpg"
+   ],
+   "sourceFile": "مکانیک-نظارت-مرداد-1403.pdf"
   },
   {
    "id": "1403-mordad-surveying",
@@ -4422,8 +4497,22 @@
    "cancelled": [
     58
    ],
-   "paperPages": [],
-   "sourceFile": "نقشه-برداری-مرداد-1403.txt"
+   "paperPages": [
+    "/exams/1403-mordad-surveying/p01.jpg",
+    "/exams/1403-mordad-surveying/p02.jpg",
+    "/exams/1403-mordad-surveying/p03.jpg",
+    "/exams/1403-mordad-surveying/p04.jpg",
+    "/exams/1403-mordad-surveying/p05.jpg",
+    "/exams/1403-mordad-surveying/p06.jpg",
+    "/exams/1403-mordad-surveying/p07.jpg",
+    "/exams/1403-mordad-surveying/p08.jpg",
+    "/exams/1403-mordad-surveying/p09.jpg",
+    "/exams/1403-mordad-surveying/p10.jpg",
+    "/exams/1403-mordad-surveying/p11.jpg",
+    "/exams/1403-mordad-surveying/p12.jpg",
+    "/exams/1403-mordad-surveying/p13.jpg"
+   ],
+   "sourceFile": "نقشه-برداری-مرداد-1403.pdf"
   },
   {
    "id": "1403-aban-elec-execution",

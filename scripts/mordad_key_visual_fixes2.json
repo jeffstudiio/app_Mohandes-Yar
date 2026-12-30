@@ -1,0 +1,53 @@
+{
+ "method": "visual-zoom of printed key table (wave-2)",
+ "fixes": {
+  "1403-mordad-arch-execution": [
+   {
+    "q": "38",
+    "vision_fullpage": 4,
+    "verified": 3
+   }
+  ],
+  "1403-mordad-arch-supervision": [
+   {
+    "q": "32",
+    "vision_fullpage": 2,
+    "verified": 3
+   }
+  ],
+  "1403-mordad-mech-supervision": [
+   {
+    "q": "5",
+    "vision_fullpage": 2,
+    "verified": 3
+   },
+   {
+    "q": "9",
+    "vision_fullpage": 2,
+    "verified": 3
+   },
+   {
+    "q": "10",
+    "vision_fullpage": 2,
+    "verified": 3
+   },
+   {
+    "q": "60",
+    "vision_fullpage": 2,
+    "verified": 3
+   }
+  ],
+  "1403-mordad-surveying": [
+   {
+    "q": "25",
+    "vision_fullpage": 2,
+    "verified": 3
+   },
+   {
+    "q": "31",
+    "vision_fullpage": 2,
+    "verified": 3
+   }
+  ]
+ }
+}
