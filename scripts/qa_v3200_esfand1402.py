@@ -74,9 +74,11 @@ KEYS = {eid: extract_keys_independent(me['src']) for eid, me in META_EXPECT.item
 # ── A) آرشیو ───────────────────────────────────────────────────────────────────
 arch = json.loads(ARCH.read_text(encoding='utf-8'))
 exams = {e['id']: e for e in arch['exams']}
-check(len(arch['exams']) == 74, f"A1 تعداد کل آرشیو {len(arch['exams'])} ≠ 74")
+# پچ V3.21.0: آرشیو با موج ۲ به ۸۰ رسید؛ این QA کف را چک می‌کند
+check(len(arch['exams']) >= 74, f"A1 تعداد کل آرشیو {len(arch['exams'])} < 74")
 esf_ids = sorted(i for i in exams if i.startswith('1402-esfand-'))
-check(len(esf_ids) == 10, f"A2 تعداد اسفند {len(esf_ids)} ≠ 10")
+# پچ V3.21.0: پس از موج ۲، اسفند ۱۶ آزمون است؛ این QA فقط موج ۱ را پوشش می‌دهد
+check(len(esf_ids) >= 10, f"A2 تعداد اسفند {len(esf_ids)} < 10")
 for eid, me in META_EXPECT.items():
     e = exams.get(eid)
     check(e is not None, f"A3 {eid} در آرشیو نیست")
@@ -104,7 +106,7 @@ for eid, me in META_EXPECT.items():
           f"A21 {eid} کلید ⇔ جدول مستقل نمی‌خواند")
 
 # ── B+C) فایل‌های سؤالات ───────────────────────────────────────────────────────
-for eid in esf_ids:
+for eid in [i for i in esf_ids if i in META_EXPECT]:  # پچ V3.21.0: فقط موج ۱
     p = DBQ / f'{eid}.json'
     check(p.exists(), f"B1 {eid}.json نیست")
     if not p.exists():
